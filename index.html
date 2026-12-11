@@ -222,10 +222,46 @@ main section[id] { scroll-margin-top: 84px; }
 .event-stat span { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .event-links { display: flex; gap: 20px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .event-links a { padding-block: 10px; }
+.slider .slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.slider .slides::-webkit-scrollbar { display: none; }
+.slider .slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+.event:hover .slider img { transform: none; }
+.slide-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+.slide-btn svg { width: 26px; height: 26px; }
+.slide-btn:hover { transform: translateY(-50%) scale(1.15); }
+.slide-btn.prev { left: 8px; } .slide-btn.next { right: 8px; }
+.slide-btn[disabled] { opacity: .35; cursor: default; }
+.slide-count { position: absolute; right: 10px; bottom: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
 .reel { overflow: hidden; margin-block: 8px; border-radius: 4px; }
 .reel-track { display: flex; gap: 12px; width: max-content; will-change: transform; }
 .reel figure { margin: 0; height: clamp(200px, 24vw, 320px); aspect-ratio: var(--ar); max-width: 80vw; border-radius: 4px; overflow: hidden; flex: none; }
 @media (max-width: 760px) { .events-grid { grid-template-columns: 1fr; } }
+
+/* Special events (Christmas & NYE): filled by the script, each drops off the morning after its date */
+.club-events { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+.club-events[hidden] { display: none; }
+.club-events > .label { color: var(--gold); font-family: var(--display); font-weight: 900; font-size: clamp(30px, 3.4vw, 48px); letter-spacing: .01em; line-height: 1; }
+.xe-wrap { position: relative; min-width: 0; --xe-w: clamp(170px, 16vw, 220px); }
+.xe-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
+.xe-row::-webkit-scrollbar { display: none; }
+.xe { flex: 0 0 var(--xe-w); display: grid; gap: 6px; align-content: start; min-width: 0; scroll-snap-align: start; }
+.xe-arrow { position: absolute; top: calc(var(--xe-w) * .625); transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; filter: drop-shadow(0 1px 3px rgba(0,0,0,.8)); z-index: 1; }
+.xe-arrow svg { width: 30px; height: 30px; }
+.xe-arrow:hover { transform: translateY(-50%) scale(1.15); }
+.xe-arrow.prev { left: 0; } .xe-arrow.next { right: 0; }
+.xe-arrow[hidden] { display: none; }
+.xe figure { margin: 0 0 4px; position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, currentColor 10%, transparent); }
+.xe img { width: 100%; height: 100%; object-fit: cover; }
+.xe-tag { position: absolute; left: 8px; top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: var(--gold); color: #1A1006; border-radius: 999px; padding: 4px 10px; }
+.xe-date { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.xe h4 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(24px, 2.2vw, 32px); line-height: .95; margin: 0; }
+.xe p { font-size: 13px; line-height: 1.45; opacity: .8; }
+@media (max-width: 700px) { .xe-wrap { --xe-w: calc(50vw - 31px); } .xe-row { gap: 12px; } }
+.event-extra { display: grid; gap: 48px; min-width: 0; }
+.event-extra[hidden] { display: none; }
+@media (min-width: 761px) { .events-grid .event-extra { grid-column: 1; grid-row: 2; } .events-grid .event-side { grid-column: 2; grid-row: 1 / span 2; }
+  .events-grid { gap: 40px 48px; } .events-grid .event { gap: 12px; } .events-grid .event-img { width: min(100%, 320px); } .events-grid .event h3 { font-size: clamp(34px, 3.4vw, 54px); } .events-grid .reel figure { height: clamp(150px, 15vw, 210px); } .events-grid .event-stat b { font-size: clamp(40px, 4vw, 60px); } }
+.event-nye .event-img { aspect-ratio: 3 / 4; }
 
 /* Close */
 .member-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px 48px; align-items: center; }
@@ -517,6 +553,7 @@ main section[id] { scroll-margin-top: 84px; }
             <span class="hours">22:00 – 04:00 · Main Wing, The Davis Bangkok</span><div class="v-links"><a href="https://www.instagram.com/baccaratbangkok/" target="_blank" rel="noopener">@baccaratbangkok</a><a href="https://baccarat.menu.24blvd.com/" target="_blank" rel="noopener">Drinks menu</a><a href="https://baccarat.menu.24blvd.com/#floorplan" target="_blank" rel="noopener">Floor plan</a></div>
           </div>
           <div class="club-img"><img class="shot" src="img/baccarat.jpg" width="800" height="533" loading="lazy" alt="A packed dance floor under a disco ball at Baccarat"></div>
+          <div class="club-events" data-venue="Baccarat" hidden></div>
         </article>
         <article class="club" tabindex="0" data-img="img/upperhouse.jpg">
           <h3>Upper House</h3>
@@ -526,6 +563,7 @@ main section[id] { scroll-margin-top: 84px; }
             <span class="hours">22:00 – 04:00 · 2nd floor, 24 BLVD</span><div class="v-links"><a href="https://www.instagram.com/upperhousebangkok/" target="_blank" rel="noopener">@upperhousebangkok</a><a href="https://upperhouse.menu.24blvd.com/" target="_blank" rel="noopener">Drinks menu</a><a href="https://upperhouse.menu.24blvd.com/#floorplan" target="_blank" rel="noopener">Floor plan</a></div>
           </div>
           <div class="club-img"><img class="shot" src="img/upperhouse.jpg" width="900" height="600" loading="lazy" alt="A crowd in red light at Upper House"></div>
+          <div class="club-events" data-venue="Upper House" hidden></div>
         </article>
         <article class="club" tabindex="0" data-img="img/savoy.jpg">
           <h3>House of Savoy</h3>
@@ -535,6 +573,7 @@ main section[id] { scroll-margin-top: 84px; }
             <span class="hours">22:00 – 04:00 · SILQ Hotel, 5 min walk</span><div class="v-links"><a href="https://www.instagram.com/houseofsavoybangkok/" target="_blank" rel="noopener">@houseofsavoybangkok</a><a href="https://houseofsavoy.menu.24blvd.com/" target="_blank" rel="noopener">Drinks menu</a><a href="https://houseofsavoy.menu.24blvd.com/#floorplan" target="_blank" rel="noopener">Floor plan</a></div>
           </div>
           <div class="club-img"><img class="shot" src="img/savoy.jpg" width="900" height="600" loading="lazy" alt="DJ lights over the crowd at House of Savoy"></div>
+          <div class="club-events" data-venue="House of Savoy" hidden></div>
         </article>
       </div>
       <div class="abroad">
@@ -562,21 +601,12 @@ main section[id] { scroll-margin-top: 84px; }
           <p>From November through December the boulevard fills with Christmas lights and seasonal decorations against the architecture of The Davis Bangkok. The year ends with the 24 BLVD Ball Drop NYE Celebration: music, entertainment and the countdown.</p>
           <div class="event-links"><a href="https://www.instagram.com/24blvdbangkok/" target="_blank" rel="noopener">@24blvdbangkok</a><a href="https://maps.app.goo.gl/wRyAS1Wbr13CrtxB9" target="_blank" rel="noopener">Map</a></div>
         </article>
-        <article class="event">
-          <div class="event-img"><img class="shot" src="img/burning-city.jpg" width="615" height="820" loading="lazy" alt="Masked stilt performers and fire at Burning City"><span class="event-tag">Every Halloween</span></div>
+        <div class="event-extra" id="blvdEvents" data-venue="24 BLVD" hidden></div>
+        <article class="event event-side">
+          <div class="event-img slider" id="bcSlider" aria-roledescription="carousel" aria-label="Burning City photos"><div class="slides" id="bcSlides" tabindex="0"><img class="shot" src="img/burning-city.jpg" width="615" height="820" loading="lazy" alt="Masked stilt performers and fire at Burning City"><img class="shot" src="img/ev-300e.jpg" width="900" height="719" loading="lazy" alt="A packed crowd under red stage lights"><img class="shot" src="img/ev-ef91.jpg" width="615" height="820" loading="lazy" alt="Crowd beneath palm fronds and red lights"><img class="shot" src="img/ev-f805.jpg" width="615" height="820" loading="lazy" alt="A performer with sparklers beside a Baccarat sign"><img class="shot" src="img/ev-f6b8.jpg" width="900" height="719" loading="lazy" alt="Phones raised in a crowd under a chandelier"><img class="shot" src="img/ev-0568.jpg" width="658" height="820" loading="lazy" alt="Two guests posing in stage smoke"><img class="shot" src="img/ev-b2e6.jpg" width="656" height="820" loading="lazy" alt="A crowd in orange light inside a warehouse-style space"></div><span class="event-tag">Every Halloween</span><button class="slide-btn prev" id="bcPrev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="slide-btn next" id="bcNext" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span class="slide-count" id="bcCount" aria-live="polite">1 / 7</span></div>
           <span class="hours">Halloween · Sukhumvit 24</span>
           <h3>Burning City</h3>
           <p>Thailand's biggest, wildest Halloween street party. The whole street turns into the end of the world, with seven venues, local and international lineups, art installations and live performances.</p>
-          <div class="reel" aria-label="Photos from past events">
-            <div class="reel-track" id="reel">
-              <figure style="--ar: 900 / 719"><img class="shot" src="img/ev-300e.jpg" width="900" height="719" loading="lazy" alt="A packed crowd under red stage lights"></figure>
-              <figure style="--ar: 615 / 820"><img class="shot" src="img/ev-ef91.jpg" width="615" height="820" loading="lazy" alt="Crowd beneath palm fronds and red lights"></figure>
-              <figure style="--ar: 615 / 820"><img class="shot" src="img/ev-f805.jpg" width="615" height="820" loading="lazy" alt="A performer with sparklers beside a Baccarat sign"></figure>
-              <figure style="--ar: 900 / 719"><img class="shot" src="img/ev-f6b8.jpg" width="900" height="719" loading="lazy" alt="Phones raised in a crowd under a chandelier"></figure>
-              <figure style="--ar: 658 / 820"><img class="shot" src="img/ev-0568.jpg" width="658" height="820" loading="lazy" alt="Two guests posing in stage smoke"></figure>
-              <figure style="--ar: 656 / 820"><img class="shot" src="img/ev-b2e6.jpg" width="656" height="820" loading="lazy" alt="A crowd in orange light inside a warehouse-style space"></figure>
-            </div>
-          </div>
           <div class="event-stat"><div><b class="count" data-to="16000">16,000</b><span>Guests in 2026</span></div></div>
           <div class="event-links"><a href="https://www.instagram.com/burningcitybangkok/" target="_blank" rel="noopener">@burningcitybangkok</a><a href="https://www.facebook.com/profile.php?id=61566049057328" target="_blank" rel="noopener">Facebook</a></div>
         </article>
@@ -590,7 +620,7 @@ main section[id] { scroll-margin-top: 84px; }
         <span class="label">Become a member</span>
         <h2>24 BLVD Friends &amp; Family</h2>
         <p class="lede">Join 24 BLVD Friends &amp; Family in the app for events, promotions, day and night passes, and table bookings.</p>
-        <a class="pill" href="#member">Get the app [App Store / Google Play links]</a>
+        <span class="pill">Coming soon</span>
       </div>
       <figure class="member-img"><img class="shot" src="img/friends-family.jpg" width="976" height="736" loading="lazy" alt="Two friends with drinks at a table at 24 BLVD"></figure>
     </div>
@@ -638,7 +668,6 @@ main section[id] { scroll-margin-top: 84px; }
   var track = document.getElementById('track');
   var dishImgs = [].slice.call(track.querySelectorAll('.dish-img img'));
   var reveal = document.getElementById('reveal');
-  var reel = document.getElementById('reel');
   var speeds = [].slice.call(document.querySelectorAll('[data-speed]'));
   var dineCount = document.getElementById('dineCount');
   var clockTime = document.getElementById('clockTime');
@@ -700,13 +729,6 @@ main section[id] { scroll-margin-top: 84px; }
       });
     }
 
-    if (!reduce) {
-      // Event photos slide sideways as the section passes.
-      var rb = reel.getBoundingClientRect();
-      var rp = clamp((vh - rb.top) / (vh + rb.height));
-      var travel = Math.max(0, reel.scrollWidth - reel.parentNode.clientWidth);
-      reel.style.transform = 'translate3d(' + (-travel * rp).toFixed(1) + 'px,0,0)';
-    }
 
     var extraW = Math.max(0, track.scrollWidth - window.innerWidth);
     var dp = extraW > 0 ? clamp((y - (dine.getBoundingClientRect().top + y) - dineHold()) / (extraW * SLOW)) : 0;
@@ -801,6 +823,89 @@ main section[id] { scroll-margin-top: 84px; }
     });
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  // Burning City photos: one thumbnail, arrows to move through them
+  (function () {
+    var box = document.getElementById('bcSlides'); if (!box) return;
+    var n = box.children.length, prev = document.getElementById('bcPrev'), next = document.getElementById('bcNext'), count = document.getElementById('bcCount');
+    function at() { return Math.round(box.scrollLeft / box.clientWidth); }
+    function go(i) { box.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * box.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
+    function sync() { var i = at(); count.textContent = (i + 1) + ' / ' + n; prev.disabled = i === 0; next.disabled = i === n - 1; }
+    prev.addEventListener('click', function () { go(at() - 1); });
+    next.addEventListener('click', function () { go(at() + 1); });
+    box.addEventListener('scroll', sync, { passive: true });
+    box.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); go(at() - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); go(at() + 1); } });
+    sync();
+  })();
+
+  // Special events: read live from each club's drinks menu site, so adding or removing an event there
+  // changes this page too. Each event also drops off at 06:00 (Bangkok) the morning after its date.
+  (function () {
+    var SITES = { 'Baccarat': 'https://baccarat.menu.24blvd.com/', 'Upper House': 'https://upperhouse.menu.24blvd.com/', 'House of Savoy': 'https://houseofsavoy.menu.24blvd.com/', '24 BLVD': 'https://24blvd.menu.24blvd.com/' };
+    var PAGES = { '24 BLVD': 'drinks.html' };
+    // Used only if a drinks menu site cannot be reached.
+    var BACKUP = [
+      { venue: '24 BLVD', date: '2026-12-31', label: 'New Year\u2019s Eve · Thu 31 Dec', title: 'The New Year Ball Drop', sub: 'Find the teddy bear for free shots', img: 'ev-24blvd-1231' },
+      { venue: 'Baccarat', date: '2026-12-25', label: 'Christmas · Fri 25 Dec', title: 'Fred Canal', sub: 'Supported by Randy Seidman', img: 'ev-baccarat-1225' },
+      { venue: 'Baccarat', date: '2026-12-26', label: 'Baccarat Worldwide · Sat 26 Dec', title: 'Le Twins', sub: 'Baccarat Worldwide', img: 'ev-baccarat-1226' },
+      { venue: 'Baccarat', date: '2026-12-28', label: 'New Year’s Week · Mon 28 Dec', title: 'Sam Collins', sub: 'Baccarat Worldwide · New Year’s Week Special', img: 'ev-baccarat-1228' },
+      { venue: 'Baccarat', date: '2026-12-29', label: 'New Year’s Week · Tue 29 Dec', title: 'Dor Milda', sub: 'Special guest · New Year’s Week Special', img: 'ev-dormilda-nyweek' },
+      { venue: 'Baccarat', date: '2026-12-31', label: 'New Year’s Eve · Thu 31 Dec', title: 'Onfaya', sub: 'Baccarat presents New Year 2027 · with Wildealer, Monkey Business, Karty, Claudine, Cameron Glasgow, I33', img: 'ev-baccarat-1231-ny' },
+      { venue: 'Upper House', date: '2026-12-25', label: 'Christmas · Fri 25 Dec', title: 'Papazyk', sub: 'This Christmas Special · Supported by Kaku / 8Botsboyz / Sndy', img: 'ev-upperhouse-1225' },
+      { venue: 'Upper House', date: '2026-12-31', label: 'New Year’s Eve · Thu 31 Dec', title: 'Dor Milda', sub: 'Special guest · New Year’s Week Special', img: 'ev-dormilda-nyweek' },
+      { venue: 'House of Savoy', date: '2026-12-25', label: 'Christmas · Fri 25 Dec', title: 'Am Not Joy', sub: 'Forgive me Santa this Xmas · Supported by Tøkyødøme / Mikepck / Whatyouwanttod', img: 'ev-houseofsavoy-1225' },
+      { venue: 'House of Savoy', date: '2026-12-30', label: 'New Year’s Week · Wed 30 Dec', title: 'Dor Milda', sub: 'Special guest · New Year’s Week Special', img: 'ev-dormilda-nyweek' },
+      { venue: 'House of Savoy', date: '2026-12-31', label: 'New Year’s Eve · Thu 31 Dec', title: 'Nartee x Jetskee', sub: 'New Year’s Eve 2027', img: 'ev-houseofsavoy-1231' }
+    ];
+    var q = new URLSearchParams(location.search).get('special');
+    var day = q || new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+    function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+    function ARROW(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+    // Arrows appear only when a row has more posters than fit across the page.
+    function arrows(box) {
+      var row = box.querySelector('.xe-row'), prev = box.querySelector('.xe-arrow.prev'), next = box.querySelector('.xe-arrow.next');
+      function sync() { var max = row.scrollWidth - row.clientWidth; prev.hidden = row.scrollLeft < 4; next.hidden = row.scrollLeft > max - 4; }
+      function step(dir) { row.scrollBy({ left: dir * Math.max(180, row.clientWidth * 0.8), behavior: reduce ? 'auto' : 'smooth' }); }
+      prev.addEventListener('click', function () { step(-1); });
+      next.addEventListener('click', function () { step(1); });
+      row.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+      window.addEventListener('load', sync);
+      sync();
+    }
+    function showRow(box, list, base) {
+      var live = list.filter(function (e) { return e && e.venue === box.dataset.venue && e.date >= day; });
+      if (!live.length) { box.hidden = true; box.innerHTML = ''; }
+      else {
+        box.innerHTML = '<span class="label">Special events</span><div class="xe-wrap"><button class="xe-arrow prev" type="button" aria-label="Previous events" hidden>' + ARROW('M15 5l-7 7 7 7') + '</button><button class="xe-arrow next" type="button" aria-label="More events" hidden>' + ARROW('M9 5l7 7-7 7') + '</button><div class="xe-row">' + live.map(function (e) {
+          return '<article class="xe"><figure><img src="' + esc(base + e.img) + '.webp" alt="' + esc(e.title) + ', ' + esc(e.label) + '" loading="lazy">' + (e.date === day ? '<span class="xe-tag">Tonight</span>' : '') + '</figure><span class="xe-date">' + esc(e.label) + '</span><h4>' + esc(e.title) + '</h4><p>' + esc(e.sub) + '</p></article>';
+        }).join('') + '</div></div>';
+        box.hidden = false;
+        arrows(box);
+      }
+      window.dispatchEvent(new Event('resize'));
+    }
+    // 24 BLVD's own events (the New Year Ball Drop) sit below the Christmas card, as full event cards.
+    function showCards(box, list, base) {
+      var live = list.filter(function (e) { return e && e.venue === box.dataset.venue && e.date >= day; });
+      box.innerHTML = live.map(function (e) {
+        var parts = String(e.label || '').split(' · '), tag = parts.length > 1 ? parts.shift() : '', when = parts.join(' · ');
+        return '<article class="event event-nye"><div class="event-img"><img class="shot" src="' + esc(base + e.img) + '.webp" alt="Poster for ' + esc(e.title) + ', ' + esc(e.label) + '" loading="lazy">' + (tag ? '<span class="event-tag">' + esc(e.date === day ? 'Tonight' : tag) + '</span>' : '') + '</div><span class="hours">' + esc(when ? when + ' · ' : '') + esc(e.venue) + '</span><h3>' + esc(e.title) + '</h3><p>' + esc(e.sub) + '</p><div class="event-links"><a href="https://www.instagram.com/24blvdbangkok/" target="_blank" rel="noopener">@24blvdbangkok</a></div></article>';
+      }).join('');
+      box.hidden = !live.length;
+      window.dispatchEvent(new Event('resize'));
+    }
+    document.querySelectorAll('.club-events, .event-extra').forEach(function (box) {
+      var show = box.classList.contains('event-extra') ? showCards : showRow;
+      var site = SITES[box.dataset.venue];
+      if (!site || !window.fetch) { show(box, BACKUP, 'img/'); return; }
+      fetch(site + (PAGES[box.dataset.venue] || ''), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (html) {
+        var m = html.match(/const EVENTS\s*=\s*(\[[\s\S]*?\])\s*;/);
+        if (!m) { show(box, [], ''); return; }   // the menu has no events list any more: show none here either
+        show(box, JSON.parse(m[1]), site + 'img/');
+      }).catch(function () { show(box, BACKUP, 'img/'); });
+    });
+  })();
 
 })();
 </script>
