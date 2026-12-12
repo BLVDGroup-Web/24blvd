@@ -19,6 +19,32 @@ window.addEventListener('load', function () { setTimeout(function () {
   var sp = document.getElementById('special'); if (sp && getComputedStyle(sp).display !== 'none') gtag('event', 'featured_bottles_shown', { venue: '24 BLVD website' });
   if (document.querySelector('.xe-pop')) gtag('event', 'events_popup_shown', { venue: '24 BLVD website' });
 }, 2000); });
+// special events: count each event poster people actually see (events section, pop-up, 24blvd.com) and each tap on one
+(function () {
+  var V = '24 BLVD website', SEL = '#events .xe-card, .xe-pop .xe-it, .club-events .xe, .events-grid .event', seen = {};
+  function info(c) {
+    var t = c.querySelector('h3,h4,b'), d = c.querySelector('.xe-label,.xe-date,.hours,span');
+    var vb = c.closest('.xe-venue,[data-venue]'), vn = vb && (vb.getAttribute('data-venue') || (vb.querySelector('.xe-vh span') || {}).textContent);
+    return { event_title: t ? t.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : '', event_date: d ? d.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '',
+      event_venue: (vn || V.replace(' website', '')).trim(), placement: c.closest('.xe-pop') ? 'pop-up' : V === '24 BLVD website' ? '24blvd.com' : 'events section', venue: V };
+  }
+  function send(n, c, extra) {
+    var p = info(c); if (!p.event_title) return;
+    for (var k in extra || {}) p[k] = extra[k];
+    if (n === 'event_view') { var key = p.placement + '|' + p.event_title; if (seen[key]) return; seen[key] = 1; }
+    gtag('event', n, p);
+  }
+  var io = window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); send('event_view', x.target); } });
+  }, { threshold: 0.35 });
+  function scan() { if (io) document.querySelectorAll(SEL).forEach(function (c) { if (!c.getAttribute('data-gaw')) { c.setAttribute('data-gaw', '1'); io.observe(c); } }); }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest(SEL); if (!c) return;
+    var a = e.target.closest('a'); send('event_tap', c, { link: a ? (a.textContent || '').trim().slice(0, 40) : 'poster' });
+  }, true);
+  var n = 0, timer = setInterval(function () { scan(); if (++n > 30) clearInterval(timer); }, 1000);
+  window.addEventListener('load', scan);
+})();
 </script>
 
 <meta charset="utf-8">
