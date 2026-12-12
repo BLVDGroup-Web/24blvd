@@ -1,6 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- Google Analytics (BLVD Menus) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5P019K7690"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-5P019K7690', { venue: '24 BLVD website', preview: new URLSearchParams(location.search).has('special') ? 'yes' : 'no' });
+// count taps on the floor plan, special events and pop-up buttons
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a,button'); if (!a) return;
+  var h = a.getAttribute('href') || '', t = (a.textContent || '').trim().slice(0, 60);
+  var name = /floorplan/i.test(h + t) ? 'floorplan_click' : /events/i.test(h + t) || a.classList.contains('xe-more') || a.classList.contains('xe-it') ? 'events_click' : null;
+  if (name) gtag('event', name, { venue: '24 BLVD website', label: t });
+}, true);
+window.addEventListener('load', function () { setTimeout(function () {
+  var sp = document.getElementById('special'); if (sp && getComputedStyle(sp).display !== 'none') gtag('event', 'featured_bottles_shown', { venue: '24 BLVD website' });
+  if (document.querySelector('.xe-pop')) gtag('event', 'events_popup_shown', { venue: '24 BLVD website' });
+}, 2000); });
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meet Me At 24</title>
