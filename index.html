@@ -83,8 +83,8 @@ window.addEventListener('load', function () { setTimeout(function () {
     es.forEach(function (x) {
       if (!x.isIntersecting) return;
       var el = x.target; io.unobserve(el); if (done[el.id]) return; done[el.id] = 1;
-      var h = el.querySelector('h2,h3'), name = el.getAttribute('data-label') || el.getAttribute('data-name') || el.getAttribute('aria-label') || (h ? h.textContent : '') || el.id;
-      gtag('event', 'section_view', { section: el.id, section_name: name.replace(/\s+/g, ' ').trim().slice(0, 60), venue: V });
+      var h = el.querySelector('h2,h3'), name = el.getAttribute('data-label') || el.getAttribute('data-name') || el.getAttribute('aria-label') || (h ? (h.innerText || h.textContent) : '') || el.id;
+      gtag('event', 'section_view', { section: el.id, section_name: name.replace(/\s+/g, ' ').replace(/\s*&\s*/g, ' & ').replace(/\s*\/\s*$/, '').trim().slice(0, 60), venue: V });
     });
   }, { rootMargin: '-45% 0px -45% 0px' });
   function scan() { document.querySelectorAll('section[id]').forEach(function (el) { if (!el.getAttribute('data-gas')) { el.setAttribute('data-gas', '1'); io.observe(el); } }); }
