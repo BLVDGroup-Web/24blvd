@@ -102,7 +102,12 @@
       : sb.auth.signInWithPassword({ email: email, password: pass });
     p.then(function (r) {
       ST.busy = false;
-      if (r.error) { ST.authMsg = esc(r.error.message); return renderAuth(); }
+      if (r.error) {
+        ST.authMsg = r.error.code === 'signup_disabled' || /signups not allowed/i.test(r.error.message || '')
+          ? 'New staff accounts are switched off right now. Ask an admin to set up your account.'
+          : r.error.code === 'invalid_credentials' ? 'Wrong email or password.' : esc(r.error.message);
+        return renderAuth();
+      }
       if (!r.data.session) { ST.authMode = 'signin'; ST.authMsg = 'Account created. Check your email to confirm it, then sign in.'; return renderAuth(); }
       loadMe();
     }, function (e) { ST.busy = false; ST.authMsg = esc(errMsg(e)); renderAuth(); });
@@ -472,7 +477,7 @@
     var num = function (k, label, min, max, step) { return '<label class="field"><span>' + label + '</span><input type="number" data-set="' + k + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + esc(s[k]) + '"></label>'; };
     var txt = function (k, label) { return '<label class="field"><span>' + label + '</span><input data-set="' + k + '" value="' + esc(s[k] || '') + '"></label>'; };
     var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    var guestUrl = location.origin + '/' + (v.id === 'hone' ? 'hone/' : 'book/?venue=' + encodeURIComponent(v.id));
+    var guestUrl = location.origin + ((CFG.pages && CFG.pages[v.id]) || '/book/?venue=' + encodeURIComponent(v.id));
     return '<section class="panel"><h2>Settings · ' + esc(v.name) + '</h2>' +
       '<p class="note" style="padding-top:0">Guest booking page: <a href="' + esc(guestUrl) + '" target="_blank" rel="noopener">' + esc(guestUrl) + '</a></p>' +
       '<div class="section"><h3>Venue</h3><form id="set-form" novalidate><div class="grid2">' +

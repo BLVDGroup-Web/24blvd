@@ -271,6 +271,7 @@
       'DESCRIPTION:' + txt(t('ref') + ' ' + r.ref + '\n' + t('manage') + ': ' + manage), 'END:VEVENT', 'END:VCALENDAR'];
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
   }
+  function guestPage(id) { return (CFG.pages && CFG.pages[id]) || '/book/?venue=' + encodeURIComponent(id); }
   function manageUrl(token) { return location.origin + '/book/manage/?t=' + encodeURIComponent(token); }
 
   function renderDone() {
@@ -323,7 +324,7 @@
       html += '<p class="note">' + esc(t('cannot_cancel')) + ' ' + contact + '</p>';
     }
     if (b.map_url) html += '<a class="btn ghost" href="' + esc(b.map_url) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>';
-    if (b.venue_id) html += '<a class="linkbtn" href="/' + esc(b.venue_id) + '/" style="display:inline-block;margin-top:10px">' + esc(t('book_again')) + '</a>';
+    if (b.venue_id) html += '<a class="linkbtn" href="' + esc(guestPage(b.venue_id)) + '" style="display:inline-block;margin-top:10px">' + esc(t('book_again')) + '</a>';
     app.innerHTML = shell(html + '</section>');
   }
 
