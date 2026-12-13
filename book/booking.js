@@ -1,0 +1,474 @@
+/* 24 BLVD booking engine — guest pages (book + manage). Works for any venue switched on in the staff page.
+   All rules (hours, free tables, cut-offs) live in the database; this page only asks and shows.
+   Every date and time is venue time (Asia/Bangkok), whatever the guest's phone is set to. */
+(function () {
+  'use strict';
+  var CFG = window.BOOKING_CONFIG || {};
+  var TZ = CFG.timezone || 'Asia/Bangkok';
+  var body = document.body;
+  var app = document.getElementById('app');
+  var q = new URLSearchParams(location.search);
+  var MODE = body.getAttribute('data-mode') || 'book';
+  var VENUE_ID = body.getAttribute('data-venue') || q.get('venue') || '';
+  var PHOTO = body.getAttribute('data-photo') || '';
+
+  // ---------- words ----------
+  var W = {
+    en: {
+      book: 'Book a table', loading: 'Loading', when: 'When', guests: 'Guests', other_date: 'Other date',
+      time: 'Time', details: 'Your details', counter: 'Counter', table: 'Table', private: 'Private room',
+      counter_note: 'Seats at the counter', table_note: 'Tables in the dining room',
+      bkk_time: 'Times are Bangkok time.', closed_day: 'Closed on this date. Please pick another day.',
+      full_day: 'Fully booked for {n} on this date. Try another date, or send a request.',
+      name: 'Name', phone: 'Phone', email: 'Email (optional)', occasion: 'Occasion', notes: 'Allergies or notes',
+      occ_none: 'None', occ_birthday: 'Birthday', occ_anniversary: 'Anniversary', occ_business: 'Business',
+      consent: 'I agree that {venue} may keep my name, phone and email to manage this booking.',
+      privacy: 'Privacy note',
+      privacy_text: 'We use your details only to hold and manage this booking and to contact you about it. Only the venue team can see them. To have them deleted, contact the venue.',
+      confirm: 'Confirm booking', booking: 'Booking…', change: 'Change',
+      booked: 'You’re booked', ref: 'Booking reference', date: 'Date', at: 'Time', party: 'Guests', seat: 'Seating',
+      where: 'Where', g1: '1 guest', gn: '{n} guests',
+      hold: 'We hold your table for {n} minutes after your booking time.',
+      add_cal: 'Add to calendar', manage: 'Change or cancel', directions: 'Directions',
+      save_link: 'Keep this page or the link above: it’s how you change or cancel your booking.',
+      big_group: 'Private room or {n}+ guests? Send a request',
+      req_title: 'Send a request', req_intro: 'For groups of {n} or more and the private room, send a request and the team will call you to confirm.',
+      req_party: 'Number of guests', req_time: 'Preferred time', req_private: 'I’d like the private room',
+      send: 'Send request', sending: 'Sending…', req_sent: 'Request sent', req_sent_text: 'The team will call you to confirm. Your reference:',
+      back: 'Back to booking', book_again: 'Make another booking',
+      your_booking: 'Your booking', cancel: 'Cancel booking', cancel_again: 'Tap again to cancel', cancelling: 'Cancelling…',
+      cancelled_ok: 'Your booking is cancelled.',
+      s_confirmed: 'Confirmed', s_requested: 'Request received — we’ll call you', s_cancelled: 'Cancelled', s_seated: 'Seated',
+      s_finished: 'Finished', s_no_show: 'Missed', s_declined: 'Not available',
+      cannot_cancel: 'This booking can’t be cancelled online any more.',
+      unavailable: 'Online booking isn’t open for this venue yet.', no_link: 'This link isn’t complete. Please open the link from your confirmation.',
+      e_slot_full: 'Someone just took that time. Please pick another.',
+      e_duplicate: 'There’s already a booking for this phone number on this date.',
+      e_too_late: 'That time is too soon to book online. Please pick a later time.',
+      e_too_far: 'That date is too far ahead to book online.', e_party_size: 'Please choose the number of guests again.',
+      e_consent_required: 'Please tick the box to agree, then confirm.', e_invalid_input: 'Please check your name, phone number and email.',
+      e_venue_closed: 'Closed on this date. Please pick another day.', e_not_found: 'We couldn’t find this booking.',
+      e_cancel_closed: 'It’s too late to cancel online.', e_network: 'Connection problem. Please try again.'
+    },
+    th: {
+      book: 'จองโต๊ะ', loading: 'กำลังโหลด', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
+      time: 'เวลา', details: 'ข้อมูลของคุณ', counter: 'เคาน์เตอร์', table: 'โต๊ะ', private: 'ห้องส่วนตัว',
+      counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะในห้องอาหาร',
+      bkk_time: 'เวลาตามเวลาประเทศไทย', closed_day: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น',
+      full_day: 'วันนี้เต็มสำหรับ {n} ท่าน ลองเลือกวันอื่น หรือส่งคำขอจอง',
+      name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล (ไม่บังคับ)', occasion: 'โอกาสพิเศษ', notes: 'แพ้อาหาร หรือหมายเหตุ',
+      occ_none: 'ไม่มี', occ_birthday: 'วันเกิด', occ_anniversary: 'วันครบรอบ', occ_business: 'ธุรกิจ',
+      consent: 'ฉันยินยอมให้ {venue} เก็บชื่อ เบอร์โทร และอีเมลของฉันเพื่อจัดการการจองนี้',
+      privacy: 'ประกาศความเป็นส่วนตัว',
+      privacy_text: 'เราใช้ข้อมูลของคุณเพื่อจัดการการจองนี้และติดต่อคุณเกี่ยวกับการจองเท่านั้น มีเพียงทีมงานของร้านที่เห็นข้อมูลนี้ หากต้องการให้ลบข้อมูล กรุณาติดต่อร้าน',
+      confirm: 'ยืนยันการจอง', booking: 'กำลังจอง…', change: 'แก้ไข',
+      booked: 'จองเรียบร้อย', ref: 'หมายเลขการจอง', date: 'วันที่', at: 'เวลา', party: 'จำนวนคน', seat: 'ที่นั่ง',
+      where: 'สถานที่', g1: '1 ท่าน', gn: '{n} ท่าน',
+      hold: 'เราจะเก็บโต๊ะไว้ให้ {n} นาทีหลังเวลาจอง',
+      add_cal: 'เพิ่มในปฏิทิน', manage: 'เปลี่ยนหรือยกเลิก', directions: 'เส้นทาง',
+      save_link: 'เก็บหน้านี้หรือลิงก์ด้านบนไว้ ใช้สำหรับเปลี่ยนหรือยกเลิกการจอง',
+      big_group: 'ห้องส่วนตัว หรือ {n} ท่านขึ้นไป? ส่งคำขอจอง',
+      req_title: 'ส่งคำขอจอง', req_intro: 'สำหรับกลุ่ม {n} ท่านขึ้นไปและห้องส่วนตัว ส่งคำขอแล้วทีมงานจะโทรหาคุณเพื่อยืนยัน',
+      req_party: 'จำนวนคน', req_time: 'เวลาที่ต้องการ', req_private: 'ต้องการห้องส่วนตัว',
+      send: 'ส่งคำขอ', sending: 'กำลังส่ง…', req_sent: 'ส่งคำขอแล้ว', req_sent_text: 'ทีมงานจะโทรหาคุณเพื่อยืนยัน หมายเลขอ้างอิง:',
+      back: 'กลับไปหน้าจอง', book_again: 'จองอีกครั้ง',
+      your_booking: 'การจองของคุณ', cancel: 'ยกเลิกการจอง', cancel_again: 'แตะอีกครั้งเพื่อยกเลิก', cancelling: 'กำลังยกเลิก…',
+      cancelled_ok: 'ยกเลิกการจองแล้ว',
+      s_confirmed: 'ยืนยันแล้ว', s_requested: 'ได้รับคำขอแล้ว — เราจะโทรหาคุณ', s_cancelled: 'ยกเลิกแล้ว', s_seated: 'เข้าร้านแล้ว',
+      s_finished: 'เสร็จสิ้น', s_no_show: 'ไม่มาตามนัด', s_declined: 'ไม่สามารถรับจองได้',
+      cannot_cancel: 'การจองนี้ไม่สามารถยกเลิกออนไลน์ได้แล้ว',
+      unavailable: 'ร้านนี้ยังไม่เปิดให้จองออนไลน์', no_link: 'ลิงก์ไม่ครบ กรุณาเปิดลิงก์จากหน้ายืนยันการจอง',
+      e_slot_full: 'เวลานี้เพิ่งมีคนจองไป กรุณาเลือกเวลาอื่น',
+      e_duplicate: 'เบอร์นี้มีการจองในวันนี้แล้ว',
+      e_too_late: 'เวลานี้ใกล้เกินไปสำหรับการจองออนไลน์ กรุณาเลือกเวลาถัดไป',
+      e_too_far: 'วันที่นี้ไกลเกินไปสำหรับการจองออนไลน์', e_party_size: 'กรุณาเลือกจำนวนคนอีกครั้ง',
+      e_consent_required: 'กรุณาติ๊กช่องยินยอม แล้วกดยืนยัน', e_invalid_input: 'กรุณาตรวจสอบชื่อ เบอร์โทร และอีเมล',
+      e_venue_closed: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น', e_not_found: 'ไม่พบการจองนี้',
+      e_cancel_closed: 'ไม่สามารถยกเลิกออนไลน์ได้แล้ว', e_network: 'การเชื่อมต่อมีปัญหา กรุณาลองอีกครั้ง'
+    }
+  };
+  var lang = (function () {
+    var s = null; try { s = localStorage.getItem('blvd_lang'); } catch (e) {}
+    if (q.get('lang') === 'th' || q.get('lang') === 'en') return q.get('lang');
+    if (s === 'th' || s === 'en') return s;
+    return /^th/i.test(navigator.language || '') ? 'th' : 'en';
+  })();
+  function t(k, v) {
+    var s = (W[lang] && W[lang][k]) || W.en[k] || k;
+    return v ? s.replace(/\{(\w+)\}/g, function (_, x) { return v[x] == null ? '' : v[x]; }) : s;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+
+  // ---------- dates (strings 'YYYY-MM-DD' in venue time) ----------
+  function utcNoon(ymd) { var p = ymd.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); }
+  function addDays(ymd, n) { var d = utcNoon(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function loc() { return lang === 'th' ? 'th-TH' : 'en-GB'; }
+  function fmtDay(ymd, opt) { return new Intl.DateTimeFormat(loc(), Object.assign({ timeZone: 'UTC' }, opt)).format(utcNoon(ymd)); }
+  function longDate(ymd) { return fmtDay(ymd, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function venueTime(iso) { return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); }
+  function guests(n) { return n === 1 ? t('g1') : t('gn', { n: n }); }
+
+  // ---------- API ----------
+  function rpc(name, params) {
+    return fetch(CFG.url + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: CFG.key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(params || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok) { var e = new Error((j && j.message) || 'network'); e.code = (j && j.message) || 'network'; throw e; }
+        return j;
+      });
+    }, function () { var e = new Error('network'); e.code = 'network'; throw e; });
+  }
+  function errText(e) { var k = 'e_' + (e && e.code); return W.en[k] ? t(k) : t('e_network'); }
+
+  function track(name, extra) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, Object.assign({ venue: S.venue ? S.venue.name : VENUE_ID }, extra || {})); } catch (e) {}
+  }
+
+  // ---------- state ----------
+  var S = {
+    venue: null, date: null, party: 2, time: null, area: null, avail: null, availFor: '',
+    view: 'book', busy: false, error: '', result: null, showOther: false,
+    form: { name: '', phone: '', email: '', occasion: '', notes: '', consent: false, rparty: '', rtime: '19:00', rprivate: false }
+  };
+
+  function shell(inner) {
+    return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
+      '<button class="pill lang" type="button" data-act="lang">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button></div></header>' +
+      '<main>' + inner + foot() + '</main>';
+  }
+  function foot() {
+    var v = S.venue;
+    return '<footer class="foot"><span>' + esc(v && v.location_note || '24 BLVD · Sukhumvit 24, Bangkok') + '</span>' +
+      '<span>' + esc(t('bkk_time')) + '</span></footer>';
+  }
+  function hero() {
+    var v = S.venue, tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
+    return '<section class="hero"><div><span class="label">' + esc(t('book')) + '</span><h1>' + esc(v.name) + '</h1>' +
+      (tag ? '<p class="tag">' + esc(tag) + '</p>' : '') +
+      (v.location_note ? '<p class="meta label">' + esc(v.location_note) + '</p>' : '') + '</div>' +
+      (PHOTO ? '<figure><img src="' + esc(PHOTO) + '" alt="" width="800" height="856"></figure>' : '') + '</section>';
+  }
+  function alertBox() { return S.error ? '<div class="alert" role="alert">' + S.error + '</div>' : ''; }
+
+  // ---------- render: book ----------
+  function render() {
+    document.documentElement.lang = lang;
+    if (MODE === 'manage') return renderManage();
+    if (!S.venue) { app.innerHTML = shell(S.error ? alertBox() : '<p class="loading">' + esc(t('loading')) + '…</p>'); return; }
+    if (S.view === 'done') return renderDone();
+    if (S.view === 'reqdone') return renderReqDone();
+    var html = hero() + stepWhen();
+    if (S.view === 'request') html += stepRequest();
+    else { html += stepTime(); if (S.time) html += stepDetails(); }
+    app.innerHTML = shell(html);
+  }
+
+  function stepWhen() {
+    var v = S.venue, closed = v.closed_dates || [], chips = '', inStrip = false;
+    for (var i = 0; i < 14; i++) {
+      var d = addDays(v.today, i);
+      if (d > v.max_date) break;
+      if (d === S.date) inStrip = true;
+      chips += dateChip(d, closed.indexOf(d) >= 0);
+    }
+    if (S.date && !inStrip) chips += dateChip(S.date, false);
+    chips += '<button class="chip more" type="button" data-act="other">' + esc(t('other_date')) + '</button>';
+    var party = '';
+    for (var n = 1; n <= v.max_online_party; n++) {
+      party += '<button class="sq" type="button" data-party="' + n + '" aria-pressed="' + (S.view !== 'request' && S.party === n) + '">' + n + '</button>';
+    }
+    party += '<button class="sq" type="button" data-party="7+" aria-pressed="' + (S.view === 'request') + '">' + (v.max_online_party + 1) + '+</button>';
+    return '<section class="step"><h2><span class="num">01</span>' + esc(t('when')) + '</h2>' +
+      '<div class="dates" role="group" aria-label="' + esc(t('when')) + '">' + chips + '</div>' +
+      (S.showOther ? '<div class="other-date"><input type="date" id="other-date" min="' + v.today + '" max="' + v.max_date + '" value="' + esc(S.date || '') + '"></div>' : '') +
+      '<p class="label sub">' + esc(t('guests')) + '</p><div class="party" role="group" aria-label="' + esc(t('guests')) + '">' + party + '</div>' +
+      '</section>';
+  }
+  function dateChip(d, closed) {
+    return '<button class="chip" type="button" data-date="' + d + '" aria-pressed="' + (d === S.date) + '"' + (closed ? ' disabled' : '') +
+      ' aria-label="' + esc(longDate(d)) + '"><span>' + esc(fmtDay(d, { weekday: 'short' })) + '</span><b>' + esc(fmtDay(d, { day: 'numeric' })) +
+      '</b><span>' + esc(fmtDay(d, { month: 'short' })) + '</span></button>';
+  }
+
+  function stepTime() {
+    var html = '<section class="step" id="step-time"><h2><span class="num">02</span>' + esc(t('time')) + '</h2>';
+    var key = S.date + '|' + S.party, a = S.avail;
+    if (!a || S.availFor !== key) return html + '<p class="loading">' + esc(t('loading')) + '…</p></section>';
+    if (a.closed) {
+      html += '<p class="note">' + esc(t('closed_day')) + '</p>';
+    } else {
+      var any = false, areas = ['counter', 'table'];
+      areas.forEach(function (ar) {
+        var list = a.slots && a.slots[ar]; if (!list || !list.length) return;
+        var open = list.some(function (s) { return s.ok; }); any = any || open;
+        html += '<div class="area" data-area="' + ar + '"><div class="area-head"><span class="label">' + esc(t(ar)) + '</span><span class="dim">' +
+          esc(t(ar + '_note')) + '</span></div><div class="times">' +
+          list.map(function (s) {
+            var on = S.time === s.t && S.area === ar;
+            return '<button type="button" data-time="' + s.t + '" data-area="' + ar + '"' + (s.ok ? '' : ' disabled') + ' aria-pressed="' + on + '">' + s.t + '</button>';
+          }).join('') + '</div></div>';
+      });
+      if (!any) html += '<p class="note">' + esc(t('full_day', { n: S.party })) + '</p>';
+    }
+    html += (S.time ? '' : alertBox()) + '<button class="linkbtn" type="button" data-act="request">' + esc(t('big_group', { n: S.venue.max_online_party + 1 })) + '</button>';
+    return html + '</section>';
+  }
+
+  function guestFields() {
+    var f = S.form, v = S.venue;
+    return '<div class="fields two">' +
+      field('f-name', t('name'), '<input id="f-name" name="name" autocomplete="name" required maxlength="100" value="' + esc(f.name) + '">') +
+      field('f-phone', t('phone'), '<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="08x xxx xxxx" value="' + esc(f.phone) + '">') +
+      '</div><div class="fields">' +
+      field('f-email', t('email'), '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" value="' + esc(f.email) + '">') +
+      (S.view === 'request' ? '' : field('f-occasion', t('occasion'), '<select id="f-occasion" name="occasion">' +
+        ['', 'birthday', 'anniversary', 'business'].map(function (o) {
+          return '<option value="' + o + '"' + (f.occasion === o ? ' selected' : '') + '>' + esc(t('occ_' + (o || 'none'))) + '</option>';
+        }).join('') + '</select>')) +
+      field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000">' + esc(f.notes) + '</textarea>') +
+      '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
+      esc(t('consent', { venue: v.name })) + '</span></label>' +
+      '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text')) + '</p></details>' +
+      '<div class="hp" aria-hidden="true"><label>Website <input id="f-hp" name="website" tabindex="-1" autocomplete="off"></label></div>' +
+      '</div>';
+  }
+  function field(id, label, control) { return '<label class="field" for="' + id + '"><span>' + esc(label) + '</span>' + control + '</label>'; }
+
+  function stepDetails() {
+    return '<section class="step" id="step-details"><h2><span class="num">03</span>' + esc(t('details')) + '</h2>' +
+      '<div class="summary"><span>' + esc(longDate(S.date)) + '</span><span>' + esc(S.time) + '</span><span>' + esc(guests(S.party)) +
+      '</span><span>' + esc(t(S.area)) + '</span></div>' +
+      '<form id="book-form" novalidate>' + guestFields() + alertBox() +
+      '<button class="btn" id="confirm" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(S.busy ? t('booking') : t('confirm')) + '</button></form></section>';
+  }
+
+  function stepRequest() {
+    var f = S.form, v = S.venue;
+    return '<section class="step" id="step-request"><h2 class="req"><span class="num">02</span>' + esc(t('req_title')) + '</h2>' +
+      '<p class="hint" style="margin:0 0 18px">' + esc(t('req_intro', { n: v.max_online_party + 1 })) + '</p>' +
+      '<form id="req-form" novalidate><div class="fields two">' +
+      field('r-party', t('req_party'), '<input id="r-party" type="number" inputmode="numeric" min="1" max="200" required value="' + esc(f.rparty || (v.max_online_party + 1)) + '">') +
+      field('r-time', t('req_time'), '<input id="r-time" type="time" step="900" required value="' + esc(f.rtime) + '">') + '</div>' +
+      (v.has_private ? '<label class="check" style="margin:14px 0 4px"><input type="checkbox" id="r-private"' + (f.rprivate ? ' checked' : '') + '><span>' + esc(t('req_private')) + '</span></label>' : '') +
+      '<div class="summary"><span>' + esc(longDate(S.date)) + '</span></div>' +
+      guestFields() + alertBox() +
+      '<button class="btn" id="send-request" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(S.busy ? t('sending') : t('send')) + '</button>' +
+      '<button class="linkbtn" type="button" data-act="back">' + esc(t('back')) + '</button></form></section>';
+  }
+
+  function icsHref(r) {
+    var v = S.venue, manage = manageUrl(r.token);
+    function z(iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+    function txt(s) { return String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); }
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//24 BLVD//Booking//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:' + r.ref + '@24blvd.com', 'DTSTAMP:' + z(new Date().toISOString()), 'DTSTART:' + z(r.starts_at), 'DTEND:' + z(r.ends_at || r.starts_at),
+      'SUMMARY:' + txt(v.name + ' · ' + guests(r.party_size)), 'LOCATION:' + txt(v.location_note),
+      'DESCRIPTION:' + txt(t('ref') + ' ' + r.ref + '\n' + t('manage') + ': ' + manage), 'END:VEVENT', 'END:VCALENDAR'];
+    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
+  }
+  function manageUrl(token) { return location.origin + '/book/manage/?t=' + encodeURIComponent(token); }
+
+  function renderDone() {
+    var r = S.result, v = S.venue;
+    app.innerHTML = shell('<section class="done"><span class="label">' + esc(v.name) + '</span><h2>' + esc(t('booked')) + '</h2>' +
+      '<span class="label dim">' + esc(t('ref')) + '</span><div class="ref">' + esc(r.ref) + '</div>' +
+      '<dl class="facts"><div><dt>' + esc(t('date')) + '</dt><dd>' + esc(longDate(S.date)) + '</dd></div>' +
+      '<div><dt>' + esc(t('at')) + '</dt><dd>' + esc(venueTime(r.starts_at)) + '</dd></div>' +
+      '<div><dt>' + esc(t('party')) + '</dt><dd>' + esc(guests(r.party_size)) + '</dd></div>' +
+      '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(r.area)) + '</dd></div>' +
+      (v.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(v.location_note) + '</dd></div>' : '') + '</dl>' +
+      '<p class="note">' + esc(t('hold', { n: v.late_hold_minutes })) + '</p>' +
+      '<div class="actions"><a class="btn ics" href="' + icsHref(r) + '" download="' + esc(r.ref) + '.ics">' + esc(t('add_cal')) + '</a>' +
+      '<a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a>' +
+      (v.map_url ? '<a class="btn ghost" href="' + esc(v.map_url) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>' : '') + '</div>' +
+      '<p class="note">' + esc(t('save_link')) + '</p>' +
+      '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
+    window.scrollTo(0, 0);
+  }
+  function renderReqDone() {
+    var r = S.result, v = S.venue;
+    app.innerHTML = shell('<section class="done"><span class="label">' + esc(v.name) + '</span><h2>' + esc(t('req_sent')) + '</h2>' +
+      '<p class="note">' + esc(t('req_sent_text')) + '</p><div class="ref">' + esc(r.ref) + '</div>' +
+      '<div class="actions" style="margin-top:22px"><a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a></div>' +
+      '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- render: manage ----------
+  var M = { booking: null, armed: false, busy: false, error: '', loaded: false };
+  function renderManage() {
+    if (!M.loaded) { app.innerHTML = shell(M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '<p class="loading">' + esc(t('loading')) + '…</p>'); return; }
+    var b = M.booking;
+    var contact = b.contact_note ? (b.contact_url ? '<a href="' + esc(b.contact_url) + '" target="_blank" rel="noopener">' + esc(b.contact_note) + '</a>' : esc(b.contact_note)) : '';
+    var html = '<section class="done manage-card"><span class="label">' + esc(b.venue_name) + '</span><h2>' + esc(t('your_booking')) + '</h2>' +
+      '<span class="status label ' + esc(b.status) + '">' + esc(t('s_' + b.status)) + '</span>' +
+      '<div class="ref" style="margin-top:10px">' + esc(b.ref) + '</div>' +
+      '<dl class="facts"><div><dt>' + esc(t('date')) + '</dt><dd>' + esc(longDate(b.local_date)) + '</dd></div>' +
+      '<div><dt>' + esc(t('at')) + '</dt><dd>' + esc(b.local_time) + '</dd></div>' +
+      '<div><dt>' + esc(t('party')) + '</dt><dd>' + esc(guests(b.party_size)) + '</dd></div>' +
+      (b.area ? '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(b.area)) + '</dd></div>' : '') +
+      (b.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(b.location_note) + '</dd></div>' : '') + '</dl>' +
+      (M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '');
+    if (b.status === 'cancelled') {
+      html += '<p class="note">' + esc(t('cancelled_ok')) + '</p>';
+    } else if (b.can_cancel) {
+      html += '<button class="btn' + (M.armed ? ' armed' : '') + '" id="cancel" type="button"' + (M.busy ? ' disabled' : '') + '>' +
+        esc(M.busy ? t('cancelling') : M.armed ? t('cancel_again') : t('cancel')) + '</button>';
+    } else if (b.status === 'confirmed' || b.status === 'requested') {
+      html += '<p class="note">' + esc(t('cannot_cancel')) + ' ' + contact + '</p>';
+    }
+    if (b.map_url) html += '<a class="btn ghost" href="' + esc(b.map_url) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>';
+    if (b.venue_id) html += '<a class="linkbtn" href="/' + esc(b.venue_id) + '/" style="display:inline-block;margin-top:10px">' + esc(t('book_again')) + '</a>';
+    app.innerHTML = shell(html + '</section>');
+  }
+
+  // ---------- data ----------
+  function loadAvail() {
+    var key = S.date + '|' + S.party;
+    S.availFor = ''; S.avail = null; render();
+    return rpc('booking_availability', { p_venue: VENUE_ID, p_date: S.date, p_party: S.party }).then(function (a) {
+      if (key !== S.date + '|' + S.party) return;
+      S.avail = a; S.availFor = key;
+      if (S.time && !(a.slots && a.slots[S.area] || []).some(function (s) { return s.t === S.time && s.ok; })) { S.time = null; S.area = null; }
+      render();
+    }, function (e) { S.error = esc(errText(e)); S.avail = { closed: false, slots: {} }; S.availFor = key; render(); });
+  }
+  function firstOpen(v) {
+    for (var i = 0; i <= 60; i++) { var d = addDays(v.today, i); if (d > v.max_date) break; if ((v.closed_dates || []).indexOf(d) < 0) return d; }
+    return v.today;
+  }
+
+  function readForm() {
+    var g = function (id) { var el = document.getElementById(id); return el ? el : null; };
+    var f = S.form;
+    if (g('f-name')) f.name = g('f-name').value;
+    if (g('f-phone')) f.phone = g('f-phone').value;
+    if (g('f-email')) f.email = g('f-email').value;
+    if (g('f-occasion')) f.occasion = g('f-occasion').value;
+    if (g('f-notes')) f.notes = g('f-notes').value;
+    if (g('f-consent')) f.consent = g('f-consent').checked;
+    if (g('r-party')) f.rparty = g('r-party').value;
+    if (g('r-time')) f.rtime = g('r-time').value;
+    if (g('r-private')) f.rprivate = g('r-private').checked;
+    return { hp: g('f-hp') ? g('f-hp').value : '' };
+  }
+
+  function submitBooking() {
+    if (S.busy) return;
+    var extra = readForm(), f = S.form;
+    S.busy = true; S.error = ''; render();
+    rpc('booking_create', {
+      p_venue: VENUE_ID, p_date: S.date, p_time: S.time, p_party: S.party, p_area: S.area,
+      p_name: f.name, p_phone: f.phone, p_email: f.email, p_occasion: f.occasion, p_notes: f.notes,
+      p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp
+    }).then(function (r) {
+      S.busy = false; S.result = r; S.view = 'done'; track('booking_complete', { party_size: r.party_size }); render();
+    }, function (e) {
+      S.busy = false; S.error = esc(errText(e));
+      if (e.code === 'slot_full' || e.code === 'too_late') { S.time = null; S.area = null; loadAvail().then(scrollToTimes); }
+      else render();
+    });
+  }
+  function submitRequest() {
+    if (S.busy) return;
+    var extra = readForm(), f = S.form;
+    S.busy = true; S.error = ''; render();
+    rpc('booking_request', {
+      p_venue: VENUE_ID, p_date: S.date, p_time: f.rtime, p_party: parseInt(f.rparty, 10) || 0, p_private: !!f.rprivate,
+      p_name: f.name, p_phone: f.phone, p_email: f.email, p_notes: f.notes, p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp
+    }).then(function (r) {
+      S.busy = false; S.result = r; S.view = 'reqdone'; track('request_submit', { party_size: parseInt(f.rparty, 10) || 0 }); render();
+    }, function (e) { S.busy = false; S.error = esc(errText(e)); render(); });
+  }
+  function scrollToTimes() { var el = document.getElementById('step-time'); if (el) el.scrollIntoView({ block: 'start' }); }
+
+  // ---------- events ----------
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button, a'); if (!b || !app.contains(b)) return;
+    if (b.tagName === 'BUTTON' && b.disabled) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'lang') {
+      if (MODE !== 'manage') readForm();
+      lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {}
+      return render();
+    }
+    if (MODE === 'manage') { if (b.id === 'cancel') return manageCancel(); return; }
+    if (b.hasAttribute('data-date')) {
+      readForm(); S.date = b.getAttribute('data-date'); S.time = null; S.area = null; S.error = '';
+      if (S.view === 'request') return render();
+      return loadAvail();
+    }
+    if (b.hasAttribute('data-party')) {
+      readForm(); var p = b.getAttribute('data-party'); S.error = '';
+      if (p === '7+') { S.view = 'request'; S.time = null; return render(); }
+      S.view = 'book'; S.party = +p; S.time = null; S.area = null; return loadAvail();
+    }
+    if (b.hasAttribute('data-time')) {
+      readForm(); var first = !S.time;
+      S.time = b.getAttribute('data-time'); S.area = b.getAttribute('data-area'); S.error = '';
+      if (first) track('booking_start');
+      render();
+      var d = document.getElementById('step-details'); if (d) d.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (act === 'other') { S.showOther = !S.showOther; render(); var od = document.getElementById('other-date'); if (od) { od.focus(); try { od.showPicker(); } catch (x) {} } return; }
+    if (act === 'request') { readForm(); S.view = 'request'; S.error = ''; S.time = null; render(); var r = document.getElementById('step-request'); if (r) r.scrollIntoView({ block: 'start' }); return; }
+    if (act === 'back') { readForm(); S.view = 'book'; S.error = ''; return loadAvail(); }
+    if (act === 'again') { S.view = 'book'; S.result = null; S.time = null; S.area = null; S.error = ''; return loadAvail(); }
+  });
+  app.addEventListener('change', function (e) {
+    if (e.target.id === 'other-date' && e.target.value) {
+      var d = e.target.value, v = S.venue;
+      if (d < v.today || d > v.max_date) return;
+      readForm(); S.date = d; S.time = null; S.area = null; S.showOther = false;
+      if (S.view === 'request') return render();
+      loadAvail();
+    }
+  });
+  app.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target.id === 'book-form') submitBooking();
+    if (e.target.id === 'req-form') submitRequest();
+  });
+
+  function manageCancel() {
+    if (M.busy) return;
+    if (!M.armed) { M.armed = true; M.error = ''; renderManage(); setTimeout(function () { if (M.armed && !M.busy) { M.armed = false; renderManage(); } }, 6000); return; }
+    M.busy = true; renderManage();
+    rpc('booking_cancel', { p_token: q.get('t') }).then(function (b) {
+      M.busy = false; M.armed = false; M.booking = b; M.error = ''; track('booking_cancel'); renderManage();
+    }, function (e) {
+      M.busy = false; M.armed = false;
+      var b = M.booking, contact = b.contact_note ? (b.contact_url ? ' <a href="' + esc(b.contact_url) + '" target="_blank" rel="noopener">' + esc(b.contact_note) + '</a>' : ' ' + esc(b.contact_note)) : '';
+      M.error = esc(errText(e)) + (e.code === 'cancel_closed' ? contact : '');
+      if (e.code === 'cancel_closed') b.can_cancel = false;
+      renderManage();
+    });
+  }
+
+  // ---------- start ----------
+  if (!CFG.url || !CFG.key) { app.textContent = 'Booking is not configured.'; return; }
+  if (MODE === 'manage') {
+    render();
+    var tok = q.get('t');
+    if (!tok) { M.error = esc(t('no_link')); return renderManage(); }
+    rpc('booking_get', { p_token: tok }).then(function (b) {
+      M.booking = b; M.loaded = true;
+      if (!q.get('lang') && b.lang && !(function () { try { return localStorage.getItem('blvd_lang'); } catch (e) { return null; } })()) lang = b.lang;
+      renderManage();
+    }, function (e) { M.error = esc(errText(e)); renderManage(); });
+    return;
+  }
+  render();
+  if (!VENUE_ID) { S.error = esc(t('unavailable')); return render(); }
+  rpc('booking_public_venue', { p_venue: VENUE_ID }).then(function (v) {
+    S.venue = v; S.date = firstOpen(v); document.title = t('book') + ' · ' + v.name + ' · 24 BLVD';
+    if (q.get('party') === '7+' || q.get('request') === '1') { S.view = 'request'; return render(); }
+    loadAvail();
+  }, function (e) { S.error = esc(e.code === 'not_found' ? t('unavailable') : errText(e)); render(); });
+})();
