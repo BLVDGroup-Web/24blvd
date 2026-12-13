@@ -84,22 +84,23 @@
     app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Staff</span></div></header>' +
       '<main><section class="authbox"><span class="label">24 BLVD</span><h1>' + (signup ? 'Create account' : 'Staff sign in') + '</h1>' +
       '<form id="auth-form" class="fields" novalidate>' +
-      '<label class="field" for="a-email"><span>Email</span><input id="a-email" type="email" autocomplete="email" required></label>' +
+      (signup ? '<label class="field" for="a-code"><span>Invite code (from your manager)</span><input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + esc(ST.authCode || '') + '"></label>' : '') +
+      '<label class="field" for="a-email"><span>Email</span><input id="a-email" type="email" autocomplete="email" required value="' + esc(ST.authEmail || '') + '"></label>' +
       '<label class="field" for="a-pass"><span>Password' + (signup ? ' (at least 8 characters)' : '') + '</span><input id="a-pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required minlength="' + (signup ? 8 : 1) + '"></label>' +
       (ST.authMsg ? '<div class="alert" role="alert">' + ST.authMsg + '</div>' : '') +
       '<button class="btn" id="a-signin" type="submit"' + (ST.busy ? ' disabled' : '') + '>' + (signup ? 'Create account' : 'Sign in') + '</button></form>' +
-      '<p class="note">' + (signup ? 'Already have an account? ' : 'New to the team? Create an account, then enter the invite code your manager gave you. ') +
+      '<p class="note">' + (signup ? 'Already have an account? ' : 'New to the team? Create your account with the invite code from your manager. ') +
       '<button class="linkbtn" type="button" data-act="authmode">' + (signup ? 'Sign in' : 'Create account') + '</button></p></section></main>';
-    var em = document.getElementById('a-email'); if (em) em.focus();
+    var em = document.getElementById(ST.authEmail ? 'a-pass' : (signup ? 'a-code' : 'a-email')); if (em) em.focus();
   }
   function doAuth() {
     if (ST.busy) return;
     var email = document.getElementById('a-email').value.trim(), pass = document.getElementById('a-pass').value;
+    var codeIn = document.getElementById('a-code'); ST.authEmail = email; if (codeIn) ST.authCode = codeIn.value;
     if (!email || !pass) { ST.authMsg = 'Enter your email and password.'; return renderAuth(); }
+    if (ST.authMode === 'signup') return joinWithCode(email, pass);
     ST.busy = true; ST.authMsg = ''; renderAuth();
-    var p = ST.authMode === 'signup'
-      ? sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + '/book/staff/' } })
-      : sb.auth.signInWithPassword({ email: email, password: pass });
+    var p = sb.auth.signInWithPassword({ email: email, password: pass });
     p.then(function (r) {
       ST.busy = false;
       if (r.error) {
@@ -111,6 +112,33 @@
       if (!r.data.session) { ST.authMode = 'signin'; ST.authMsg = 'Account created. Check your email to confirm it, then sign in.'; return renderAuth(); }
       loadMe();
     }, function (e) { ST.busy = false; ST.authMsg = esc(errMsg(e)); renderAuth(); });
+  }
+
+  // New staff: the booking-join function creates the account only for a valid, unused invite code.
+  var JOIN_ERR = {
+    invalid_invite: 'That code is wrong, used or expired. Ask your manager for a new one.',
+    email_exists: 'This email already has an account. Sign in instead, then enter the code.',
+    weak_password: 'Use a password of at least 8 characters.',
+    invalid_input: 'Check the code and the email address.'
+  };
+  function joinWithCode(email, pass) {
+    var codeEl = document.getElementById('a-code'), code = codeEl ? codeEl.value : '';
+    if (!code.trim()) { ST.authMsg = 'Enter the invite code from your manager.'; return renderAuth(); }
+    if (pass.length < 8) { ST.authMsg = JOIN_ERR.weak_password; return renderAuth(); }
+    ST.busy = true; ST.authMsg = ''; renderAuth();
+    fetch(CFG.url + '/functions/v1/booking-join', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
+      body: JSON.stringify({ code: code, email: email, password: pass })
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { ST.busy = false; ST.authMsg = JOIN_ERR[res.j && res.j.error] || 'Something went wrong. Please try again.'; return renderAuth(); }
+        return sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+          ST.busy = false;
+          if (r.error) { ST.authMode = 'signin'; ST.authMsg = 'Account created. Please sign in.'; return renderAuth(); }
+          toast('Welcome. Your account is ready.');
+          loadMe();
+        });
+      }, function () { ST.busy = false; ST.authMsg = 'Connection problem. Please try again.'; renderAuth(); });
   }
 
   // ---------- load ----------
