@@ -128,3 +128,13 @@ details.privacy summary { cursor: pointer; text-decoration: underline; text-unde
 
 .foot { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 18px; font-size: 14px; color: var(--dim); display: grid; gap: 6px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* choose a restaurant */
+.venues { display: grid; gap: 16px; }
+@media (min-width: 720px) { .venues { grid-template-columns: 1fr 1fr; } }
+.venue-card { display: grid; align-content: start; color: inherit; text-decoration: none; border: 1.5px solid var(--line); }
+.venue-card:hover, .venue-card:focus-visible { border-color: var(--gold); }
+.venue-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.venue-card .vc-body { padding: 18px 16px 20px; display: grid; gap: 10px; }
+.venue-card h2 { font-size: clamp(44px, 8vw, 60px); }
+.venue-card .go { color: var(--gold); }

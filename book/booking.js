@@ -10,12 +10,12 @@
   var q = new URLSearchParams(location.search);
   var MODE = body.getAttribute('data-mode') || 'book';
   var VENUE_ID = body.getAttribute('data-venue') || q.get('venue') || '';
-  var PHOTO = body.getAttribute('data-photo') || '';
+  var PHOTO = body.getAttribute('data-photo') || (CFG.photos && CFG.photos[VENUE_ID]) || '';
 
   // ---------- words ----------
   var W = {
     en: {
-      book: 'Book a table', loading: 'Loading', when: 'When', guests: 'Guests', other_date: 'Other date',
+      book: 'Book a table', loading: 'Loading', pick: 'Choose a restaurant', pick_go: 'Book', none_open: 'Online booking isn’t open yet.', when: 'When', guests: 'Guests', other_date: 'Other date',
       time: 'Time', details: 'Your details', counter: 'Counter', table: 'Table', private: 'Private room',
       counter_note: 'Seats at the counter', table_note: 'Tables in the dining room',
       bkk_time: 'Times are Bangkok time.', closed_day: 'Closed on this date. Please pick another day.',
@@ -51,7 +51,7 @@
       e_cancel_closed: 'It’s too late to cancel online.', e_network: 'Connection problem. Please try again.'
     },
     th: {
-      book: 'จองโต๊ะ', loading: 'กำลังโหลด', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
+      book: 'จองโต๊ะ', loading: 'กำลังโหลด', pick: 'เลือกร้านอาหาร', pick_go: 'จอง', none_open: 'ยังไม่เปิดให้จองออนไลน์', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
       time: 'เวลา', details: 'ข้อมูลของคุณ', counter: 'เคาน์เตอร์', table: 'โต๊ะ', private: 'ห้องส่วนตัว',
       counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะในห้องอาหาร',
       bkk_time: 'เวลาตามเวลาประเทศไทย', closed_day: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น',
@@ -159,6 +159,7 @@
   function render() {
     document.documentElement.lang = lang;
     if (MODE === 'manage') return renderManage();
+    if (!VENUE_ID) return renderPicker();
     if (!S.venue) { app.innerHTML = shell(S.error ? alertBox() : '<p class="loading">' + esc(t('loading')) + '…</p>'); return; }
     if (S.view === 'done') return renderDone();
     if (S.view === 'reqdone') return renderReqDone();
@@ -298,6 +299,23 @@
       '<div class="actions" style="margin-top:22px"><a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a></div>' +
       '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
     window.scrollTo(0, 0);
+  }
+
+  // ---------- render: choose a restaurant (/book/ with no venue) ----------
+  var P = { venues: null };
+  function renderPicker() {
+    var html = '<section class="hero"><div><span class="label">' + esc(t('book')) + '</span><h1>24 BLVD</h1><p class="tag">' + esc(t('pick')) + '</p></div></section>';
+    if (S.error) html += alertBox();
+    else if (!P.venues) html += '<p class="loading">' + esc(t('loading')) + '…</p>';
+    else if (!P.venues.length) html += '<p class="note">' + esc(t('none_open')) + '</p>';
+    else html += '<div class="venues">' + P.venues.map(function (v) {
+      var photo = CFG.photos && CFG.photos[v.id], tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
+      return '<a class="venue-card" href="' + esc(guestPage(v.id)) + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" width="800" height="500" loading="lazy">' : '') +
+        '<div class="vc-body"><h2>' + esc(v.name) + '</h2>' + (tag ? '<p>' + esc(tag) + '</p>' : '') +
+        (v.location_note ? '<span class="label dim">' + esc(v.location_note) + '</span>' : '') +
+        '<span class="go label">' + esc(t('pick_go')) + ' →</span></div></a>';
+    }).join('') + '</div>';
+    app.innerHTML = shell(html);
   }
 
   // ---------- render: manage ----------
@@ -466,7 +484,11 @@
     return;
   }
   render();
-  if (!VENUE_ID) { S.error = esc(t('unavailable')); return render(); }
+  if (!VENUE_ID) {
+    rpc('booking_public_venues', {}).then(function (list) { P.venues = list || []; render(); },
+      function (e) { S.error = esc(errText(e)); render(); });
+    return;
+  }
   rpc('booking_public_venue', { p_venue: VENUE_ID }).then(function (v) {
     S.venue = v; S.date = firstOpen(v); document.title = t('book') + ' · ' + v.name + ' · 24 BLVD';
     if (q.get('party') === '7+' || q.get('request') === '1') { S.view = 'request'; return render(); }
