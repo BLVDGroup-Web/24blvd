@@ -192,3 +192,24 @@
   .m-msgs { padding: 12px; }
   .m-composer textarea { min-height: 76px; }
 }
+
+/* owner: venues and staff */
+.venues-table td, .staff-table td { vertical-align: middle; }
+.venues-table .v-name { min-height: 44px; padding: 8px 10px; font-size: 15px; width: 100%; min-width: 160px; }
+.venues-table small { display: block; font-family: var(--mono); font-size: 11px; margin-top: 4px; }
+.cell-state { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.staff-table select { min-height: 44px; padding: 8px 10px; font-size: 15px; width: auto; max-width: 280px; }
+.staff-table tr.cancelled td { text-decoration: none; }
+.staff-table .pw-row td { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.staff-table .pw-row input { font-size: 15px; }
+
+/* LINE alerts */
+.card .check { font-size: 15px; }
+.card .field input[type=time] { width: auto; min-height: 44px; padding: 8px 10px; }
+
+/* share */
+.drawer.share { z-index: 32; }
+.share-scrim { z-index: 31; }
+.share-text { width: 100%; min-height: 280px; font-family: var(--mono); font-size: 14px; line-height: 1.5; resize: vertical; margin-top: 8px; }
+.share-acts { margin-top: 12px; }
+.share-acts .mini { min-height: 48px; padding: 0 16px; }

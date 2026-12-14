@@ -18,7 +18,9 @@
     drawer: null, events: [], toast: null, authMode: 'signin', authMsg: '', newCode: null, channel: null, sound: true, busy: false,
     // messages
     accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
-    media: {}, guestBookings: [], sending: false, stickBottom: false, nearBottom: true, prefill: null
+    media: {}, guestBookings: [], sending: false, stickBottom: false, nearBottom: true, prefill: null,
+    // owner tools, alerts, sharing
+    allVenues: [], allSettings: [], allAccounts: [], allStaff: [], alerts: [], lineGroups: [], share: null, pwFor: null
   };
   var BOOK_TABS = ['today', 'requests', 'add', 'blocks'];
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
@@ -180,7 +182,7 @@
     if (ST.inboxVenue !== v) { ST.inboxVenue = v; ST.convId = null; ST.msgs = []; ST.convs = []; ST.accounts = []; ST.guestBookings = []; ST.prefill = null; }
     var cfg = venue() && venue().configured;
     if (ST.tab === 'settings' && !canManage()) ST.tab = cfg ? 'today' : 'messages';
-    if (ST.tab === 'venues' && !(ST.me && ST.me.admin)) ST.tab = cfg ? 'today' : 'messages';
+    if ((ST.tab === 'venues' || ST.tab === 'staff') && !(ST.me && ST.me.admin)) ST.tab = cfg ? 'today' : 'messages';
     if (!cfg && BOOK_TABS.indexOf(ST.tab) >= 0) ST.tab = 'messages';
     if (!cfg) {
       ST.tables = []; ST.hours = []; ST.settings = null; ST.requests = [];
@@ -219,12 +221,31 @@
       });
     } else if (ST.tab === 'blocks') {
       p = q(sb.from('booking_blocks').select('*').eq('venue_id', v).gt('ends_at', new Date().toISOString()).order('starts_at')).then(function (r) { ST.blocks = r || []; });
-    } else if (ST.tab === 'settings' || ST.tab === 'venues') {
-      var staffQ = sb.from('booking_staff').select('*').order('role').order('email');
-      staffQ = ST.tab === 'venues' ? staffQ.is('venue_id', null) : staffQ.eq('venue_id', v);
-      var invQ = sb.from('booking_invites').select('*').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false });
-      invQ = ST.tab === 'venues' ? invQ.is('venue_id', null) : invQ.eq('venue_id', v);
-      p = Promise.all([q(staffQ), q(invQ)]).then(function (r) { ST.staff = r[0] || []; ST.invites = r[1] || []; });
+    } else if (ST.tab === 'settings') {
+      var cfgd = !!(venue() && venue().configured), nowIso = new Date().toISOString();
+      p = Promise.all([
+        q(sb.from('booking_staff').select('*').eq('venue_id', v).order('role').order('email')),
+        q(sb.from('booking_invites').select('*').eq('venue_id', v).is('used_at', null).gt('expires_at', nowIso).order('created_at', { ascending: false })),
+        cfgd ? q(sb.from('booking_alert_targets').select('*').eq('venue_id', v).order('created_at')) : Promise.resolve([]),
+        // LINE groups the venue's OA is in (only these can receive booking alerts)
+        cfgd ? q(sb.from('inbox_conversations').select('id,account_id,external_user_id,display_name').eq('venue_id', v).eq('channel', 'line')
+          .or('external_user_id.like.C*,external_user_id.like.R*')) : Promise.resolve([])
+      ]).then(function (r) {
+        ST.staff = r[0] || []; ST.invites = r[1] || []; ST.alerts = r[2] || [];
+        ST.lineGroups = (r[3] || []).filter(function (c) { return /^[CR]/.test(String(c.external_user_id || '')); });
+      });
+    } else if (ST.tab === 'venues') {
+      p = Promise.all([
+        q(sb.from('inbox_venues').select('id,name,active,sort_order').order('sort_order').order('name')),
+        q(sb.from('booking_settings').select('venue_id,enabled')),
+        q(sb.from('inbox_channel_accounts').select('venue_id,channel,active'))
+      ]).then(function (r) { ST.allVenues = r[0] || []; ST.allSettings = r[1] || []; ST.allAccounts = r[2] || []; });
+    } else if (ST.tab === 'staff') {
+      p = Promise.all([
+        q(sb.from('booking_staff').select('*').order('email')),
+        q(sb.from('inbox_venues').select('id,name,active,sort_order').order('sort_order').order('name')),
+        q(sb.from('booking_invites').select('*').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }))
+      ]).then(function (r) { ST.allStaff = r[0] || []; ST.allVenues = r[1] || []; ST.invites = r[2] || []; });
     } else p = Promise.resolve();
     return p.then(render, function (e) { toast(esc(errMsg(e)), true); render(); });
   }
@@ -268,7 +289,7 @@
     list.push(['messages', 'Messages']);
     if (cfg) list.push(['add', 'Add booking'], ['blocks', 'Blocks']);
     if (canManage()) list.push(['settings', cfg ? 'Settings' : 'Team']);
-    if (ST.me && ST.me.admin) list.push(['venues', 'Venues']);
+    if (ST.me && ST.me.admin) list.push(['venues', 'Venues'], ['staff', 'Staff']);
     var unread = unreadTotal();
     return '<nav class="tabs" aria-label="Sections"><div class="in">' + list.map(function (x) {
       var badge = x[0] === 'requests' && ST.requests.length ? '<span class="badge">' + ST.requests.length + '</span>' :
@@ -282,6 +303,7 @@
     var v = venue(), body;
     if (ST.tab === 'messages') body = viewMessages();
     else if (ST.tab === 'venues') body = viewVenues();
+    else if (ST.tab === 'staff') body = viewStaffAdmin();
     else if (!v.configured) {
       body = ST.tab === 'settings' ? viewTeam() : '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
         (ST.me.admin ? ' Switch it on in <button class="linkbtn" type="button" data-tab="venues">Venues</button>.' : ' Ask an admin to switch it on.') + '</p></section>';
@@ -293,7 +315,8 @@
     var selS = focusId ? act.selectionStart : null, selE = focusId ? act.selectionEnd : null;
     var box = document.getElementById('m-msgs'), prevTop = box ? box.scrollTop : 0;
     var scroll = window.scrollY;
-    app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' + (ST.drawer ? drawer() : '');
+    app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' +
+      (ST.drawer ? drawer() : '') + (ST.share ? shareModal() : '');
     window.scrollTo(0, scroll);
     if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
   }
@@ -320,6 +343,7 @@
       '<input type="date" id="day" value="' + ST.date + '" aria-label="Day">' +
       '<button class="sq" type="button" data-act="next" aria-label="Next day">›</button>' +
       '<button class="mini" type="button" data-act="today">Today</button>' +
+      '<button class="mini" type="button" data-act="share-day">Share</button>' +
       '<div class="seg" role="group" aria-label="View"><button type="button" data-view="timeline" aria-pressed="' + (ST.view === 'timeline') + '">Timeline</button>' +
       '<button type="button" data-view="list" aria-pressed="' + (ST.view === 'list') + '">List</button></div></div>' +
       '<div class="daytitle">' + esc(longDate(ST.date)) + '</div>' +
@@ -380,7 +404,8 @@
     var b = ST.drawer, opts = ST.tables.filter(function (t) { return t.active || t.id === b.table_id; });
     var statuses = [['confirmed', 'Booked'], ['seated', 'Seated'], ['finished', 'Finished'], ['no_show', 'No-show'], ['cancelled', 'Cancel']];
     return '<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-label="Booking ' + esc(b.ref) + '">' +
-      '<div class="head"><span class="label">' + esc(b.ref) + ' · ' + esc(b.source.replace('_', '-')) + '</span><button class="mini" type="button" data-act="close">Close</button></div>' +
+      '<div class="head"><span class="label">' + esc(b.ref) + ' · ' + esc(b.source.replace('_', '-')) + '</span><span class="row">' +
+      '<button class="mini" type="button" data-act="share-bk">Share</button><button class="mini" type="button" data-act="close">Close</button></span></div>' +
       '<h2>' + esc(b.guest_name) + '</h2><span class="chipstatus ' + esc(b.status) + '">' + esc(STATUS_NAME[b.status]) + '</span>' +
       '<dl class="facts"><div><dt>When</dt><dd>' + esc(shortDate(b.starts_at)) + ' · ' + esc(hm(b.starts_at)) + '–' + esc(hm(b.ends_at)) + '</dd></div>' +
       '<div><dt>Guests</dt><dd>' + b.party_size + '</dd></div><div><dt>Table</dt><dd>' + esc(tableName(b.table_id)) + (b.area ? ' · ' + esc(AREA_NAME[b.area] || b.area) : '') + '</dd></div>' +
@@ -435,7 +460,8 @@
   // ---------- requests ----------
   function viewRequests() {
     if (!ST.requests.length) return '<section class="panel"><h2>Requests</h2><p class="note">No requests waiting.</p></section>';
-    return '<section class="panel"><h2>Requests</h2><p class="note" style="padding-top:0">Call the guest, then confirm with a table or decline.</p><div class="cards">' +
+    return '<section class="panel"><h2>Requests</h2><p class="note" style="padding-top:0">Call the guest, then confirm with a table or decline. ' +
+      '<button class="mini" type="button" data-act="share-req">Share list</button></p><div class="cards">' +
       ST.requests.map(function (b) {
         var fit = ST.tables.filter(function (t) { return t.active; }).sort(function (a, c) {
           var pa = (b.area === 'private' ? (a.area === 'private' ? 0 : 1) : 0) + (a.max_seats >= b.party_size ? 0 : 2);
@@ -563,7 +589,8 @@
       '<button class="btn" type="button" data-act="save-tables">Save tables</button></div>' +
       '<div class="section"><h3>Staff</h3>' + staffList() +
       '<div class="row" style="margin-top:14px">' + roleSelect() +
-      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div></section>';
+      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div>' +
+      alertsSection() + '</section>';
   }
   function roleSelect() {
     return '<select id="inv-role" style="width:auto"><option value="host">Host (bookings + messages)</option>' +
@@ -645,18 +672,242 @@
       function (e) { toast(esc(errMsg(e)), true); });
   }
 
-  // ---------- venues (admin) ----------
+  // ---------- owner: venues and staff ----------
+  // Owner: every venue, shown or hidden, with booking and chat status. Hours, tables and rules live in each venue's Settings.
   function viewVenues() {
-    return '<section class="panel"><h2>Venues</h2><p class="note" style="padding-top:0">Switch online booking on for a venue, then set its tables and hours in Settings. ' +
-      'Its guest page is ' + esc(location.origin) + '/book/?venue=&lt;id&gt; until it gets its own page.</p>' +
-      '<div class="scroll-x"><table class="list"><thead><tr><th>Venue</th><th>Booking</th><th></th></tr></thead><tbody>' +
-      ST.me.venues.map(function (v) {
-        return '<tr><td>' + esc(v.name) + ' <small class="dim">' + esc(v.id) + '</small></td><td>' + (v.enabled ? 'On' : v.configured ? 'Off' : 'Not set up') + '</td><td class="row">' +
-          '<button class="mini' + (v.enabled ? ' danger' : ' primary') + '" type="button" data-enable="' + esc(v.id) + '" data-on="' + (!v.enabled) + '">' + (v.enabled ? 'Switch off' : 'Switch on') + '</button>' +
-          '<button class="mini" type="button" data-goto="' + esc(v.id) + '">Open</button></td></tr>';
+    var setOf = function (id) { return ST.allSettings.filter(function (s) { return s.venue_id === id; })[0]; };
+    var chans = function (id) {
+      return ST.allAccounts.filter(function (a) { return a.venue_id === id && a.active; }).map(function (a) { return CH_NAME[a.channel] || a.channel; });
+    };
+    var maxSort = ST.allVenues.reduce(function (n, v) { return Math.max(n, v.sort_order || 0); }, 0);
+    return '<section class="panel"><h2>Venues</h2><p class="note" style="padding-top:0">Add venues, choose which ones show on the staff site and switch online booking on. ' +
+      'Opening hours, tables and booking rules are set in each venue’s Settings.</p>' +
+      '<div class="scroll-x"><table class="list venues-table"><thead><tr><th>Venue</th><th>Staff site</th><th>Online booking</th><th>Chats connected</th><th></th></tr></thead><tbody>' +
+      ST.allVenues.map(function (v) {
+        var s = setOf(v.id), ch = chans(v.id);
+        return '<tr data-vrow="' + esc(v.id) + '"><td><input class="v-name" value="' + esc(v.name) + '" maxlength="60" aria-label="Name of ' + esc(v.name) + '">' +
+          '<small class="dim">' + esc(v.id) + '</small></td>' +
+          '<td><span class="cell-state">' + (v.active ? 'Shown' : 'Hidden') + '</span><button class="mini' + (v.active ? '' : ' primary') + '" type="button" data-vshow="' + esc(v.id) + '" data-on="' + (!v.active) + '">' + (v.active ? 'Hide' : 'Show') + '</button></td>' +
+          '<td><span class="cell-state">' + (s ? (s.enabled ? 'On' : 'Off') : 'Not set up') + '</span><button class="mini' + (s && s.enabled ? ' danger' : ' primary') + '" type="button" data-enable="' + esc(v.id) + '" data-on="' + (s ? !s.enabled : false) + '">' +
+          (s && s.enabled ? 'Switch off' : s ? 'Switch on' : 'Set up') + '</button></td>' +
+          '<td>' + (ch.length ? esc(ch.join(', ')) : '<span class="dim">None yet</span>') + '</td>' +
+          '<td><div class="row"><button class="mini" type="button" data-vsave="' + esc(v.id) + '">Save name</button>' +
+          (v.active ? '<button class="mini" type="button" data-goto="' + esc(v.id) + '">Settings</button>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<div class="section"><h3>Admins</h3><p class="note" style="padding-top:0">Admins see and manage every venue.</p>' + staffList() +
-      '<div class="row" style="margin-top:14px"><button class="mini primary" type="button" data-act="invite-admin">Create admin invite code</button></div>' + inviteBox() + '</div></section>';
+      '<div class="section"><h3>Add a venue</h3><form id="venue-form" novalidate><div class="grid3">' +
+      '<label class="field"><span>Name</span><input id="nv-name" maxlength="60" required></label>' +
+      '<label class="field"><span>Short id (a–z, 0–9, dashes)</span><input id="nv-id" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="made from the name"></label>' +
+      '<label class="field"><span>Order in lists</span><input id="nv-sort" type="number" value="' + (maxSort + 10) + '"></label></div>' +
+      '<label class="check" style="margin-top:12px"><input type="checkbox" id="nv-book" checked><span>Set up online booking now (then add opening hours and tables in Settings)</span></label>' +
+      '<button class="btn" type="submit">Add venue</button></form></div></section>';
+  }
+  function slugify(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function reloadMe() { return rpc('booking_me').then(function (me) { ST.me = me; }); }
+  function addVenue() {
+    var name = document.getElementById('nv-name').value.trim(), id = slugify(document.getElementById('nv-id').value || name);
+    var sort = parseInt(document.getElementById('nv-sort').value, 10) || 0, book = document.getElementById('nv-book').checked;
+    if (!name) return toast('Add the venue’s name.', true);
+    if (!/^[a-z0-9-]{2,40}$/.test(id)) return toast('Short id needs 2–40 letters, numbers or dashes.', true);
+    q(sb.from('inbox_venues').insert({ id: id, name: name, sort_order: sort, active: true })).then(function () {
+      return book ? rpc('booking_enable_venue', { p_venue: id, p_enabled: false }) : null;
+    }).then(reloadMe).then(function () {
+      toast(esc(name) + ' added.' + (book ? ' Set its opening hours and tables, then switch booking on.' : ''));
+      ST.venueId = id; ST.tab = book ? 'settings' : 'messages'; ST.inboxVenue = null; loadVenue();
+    }, function (e) { toast(esc(e && e.code === '23505' ? 'That short id is already used.' : errMsg(e)), true); });
+  }
+  function setVenueShown(id, on) {
+    q(sb.from('inbox_venues').update({ active: on }).eq('id', id)).then(reloadMe).then(function () {
+      toast(on ? 'Shown on the staff site.' : 'Hidden from the staff site.');
+      if (!on && ST.venueId === id && ST.me.venues.length) { ST.venueId = ST.me.venues[0].id; ST.inboxVenue = null; }
+      loadTab();
+    }, function (e) { toast(esc(errMsg(e)), true); });
+  }
+  function saveVenueName(id) {
+    var row = app.querySelector('tr[data-vrow="' + id + '"]'), name = row ? row.querySelector('.v-name').value.trim() : '';
+    if (!name) return toast('Add a name.', true);
+    q(sb.from('inbox_venues').update({ name: name }).eq('id', id)).then(reloadMe).then(function () { toast('Saved.'); loadTab(); },
+      function (e) { toast(esc(errMsg(e)), true); });
+  }
+
+  // Owner: everyone's access, across venues. One choice = venue + role; admins cover every venue.
+  var ROLE_NAME = { host: 'Host', manager: 'Manager', admin: 'Admin' };
+  var STAFF_ERR = {
+    invalid_email: 'Check the email address.', password_needed: 'This email has no account yet. Add a temporary password (8+ characters).',
+    weak_password: 'Use a password of at least 8 characters.', not_yourself: 'You can’t change your own access here.',
+    already_there: 'This person is already linked to that venue.', workspace_user: 'This person also uses BLVD Workspace, so their password is changed there.',
+    forbidden: 'Only admins can do that.', not_signed_in: 'Please sign in again.', invalid_input: 'Please check the details.'
+  };
+  function accessOptions(sel) {
+    var opts = '<option value="admin|"' + (sel === 'admin|' ? ' selected' : '') + '>All venues · Admin</option>';
+    ST.allVenues.forEach(function (v) {
+      ['manager', 'host'].forEach(function (r) {
+        var val = r + '|' + v.id;
+        opts += '<option value="' + esc(val) + '"' + (sel === val ? ' selected' : '') + '>' + esc(v.name) + ' · ' + ROLE_NAME[r] + (v.active ? '' : ' (hidden)') + '</option>';
+      });
+    });
+    return opts;
+  }
+  function viewStaffAdmin() {
+    var vname = function (id) { var v = ST.allVenues.filter(function (x) { return x.id === id; })[0]; return v ? v.name : id; };
+    var rows = ST.allStaff.slice().sort(function (a, b) {
+      return (a.venue_id ? vname(a.venue_id) : '').localeCompare(b.venue_id ? vname(b.venue_id) : '') || String(a.email).localeCompare(String(b.email));
+    });
+    var table = !rows.length ? '<p class="note">No staff yet.</p>' :
+      '<div class="scroll-x"><table class="list staff-table"><thead><tr><th>Email</th><th>Venue and role</th><th>Status</th><th></th></tr></thead><tbody>' +
+      rows.map(function (s) {
+        var me = ST.me && s.user_id === ST.me.user_id, val = s.role + '|' + (s.venue_id || '');
+        return '<tr data-strow="' + esc(s.id) + '"' + (s.active ? '' : ' class="cancelled"') + '><td>' + esc(s.email || '—') + (me ? ' <small class="dim">(you)</small>' : '') + '</td>' +
+          '<td>' + (me ? esc((s.venue_id ? vname(s.venue_id) : 'All venues') + ' · ' + ROLE_NAME[s.role]) : '<select class="st-access" aria-label="Venue and role">' + accessOptions(val) + '</select>') + '</td>' +
+          '<td>' + (s.active ? 'Active' : 'Removed') + '</td><td><div class="row">' + (me ? '' :
+            '<button class="mini" type="button" data-stsave="' + esc(s.id) + '">Save</button>' +
+            '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-staff="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>' +
+            (s.role !== 'admin' ? '<button class="mini" type="button" data-stpw="' + esc(s.id) + '">New password</button>' : '')) + '</div></td></tr>' +
+          (ST.pwFor === s.id ? '<tr class="pw-row"><td colspan="4"><div class="row"><input type="text" id="st-pw" autocomplete="off" placeholder="New temporary password (8+ characters)" style="width:auto;flex:1;min-height:44px">' +
+            '<button class="mini primary" type="button" data-stpwsave="' + esc(s.id) + '">Set password</button><button class="mini" type="button" data-stpw="">Cancel</button></div></td></tr>' : '');
+      }).join('') + '</tbody></table></div>';
+    return '<section class="panel"><h2>Staff</h2><p class="note" style="padding-top:0">Link each person to their venue. Hosts handle bookings and messages; managers also change settings and add staff for their venue; admins see every venue.</p>' +
+      table + '<div class="section"><h3>Add staff</h3><form id="staff-form" novalidate><div class="grid3">' +
+      '<label class="field"><span>Email</span><input id="ns-email" type="email" autocomplete="off" required maxlength="200"></label>' +
+      '<label class="field"><span>Venue and role</span><select id="ns-access">' + accessOptions('host|' + (ST.venueId || '')) + '</select></label>' +
+      '<label class="field"><span>Temporary password</span><input id="ns-pass" type="text" autocomplete="off" maxlength="72" placeholder="Only for a new account"></label></div>' +
+      '<p class="note">New account: they sign in at ' + esc(location.origin) + '/book/staff/ with this email and the temporary password. Already has an account: leave the password empty.</p>' +
+      '<div class="row"><button class="btn" type="submit" style="width:auto;flex:1">Add staff</button>' +
+      '<button class="btn ghost" type="button" data-act="st-invite" style="width:auto;flex:1">Create invite code instead</button></div></form>' + inviteBox() + '</div></section>';
+  }
+  function callFn(name, body) {
+    return sb.auth.getSession().then(function (r) {
+      var token = r.data && r.data.session && r.data.session.access_token;
+      return fetch(CFG.url + '/functions/v1/' + name, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + token }, body: JSON.stringify(body)
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok || j.ok === false) throw new Error(j.error || 'server_error');
+        return j;
+      });
+    });
+  }
+  function splitAccess(val) { var p = String(val || '').split('|'); return { role: p[0], venue: p[1] || null }; }
+  function addStaff() {
+    var email = document.getElementById('ns-email').value.trim(), a = splitAccess(document.getElementById('ns-access').value);
+    var pass = document.getElementById('ns-pass').value;
+    if (!email) return toast('Add their email.', true);
+    callFn('staff-admin', { action: 'add', email: email, role: a.role, venue_id: a.venue, password: pass || undefined }).then(function (j) {
+      toast(j.created ? 'Account created. Send them the email and temporary password.' : 'Added. They sign in with their existing password.');
+      loadTab();
+    }, function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
+  }
+  function saveStaffRow(id) {
+    var row = app.querySelector('tr[data-strow="' + id + '"]'), a = splitAccess(row.querySelector('.st-access').value);
+    callFn('staff-admin', { action: 'update', id: id, role: a.role, venue_id: a.venue }).then(function () { toast('Saved.'); loadTab(); },
+      function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
+  }
+  function setStaffPassword(id) {
+    var pw = document.getElementById('st-pw').value;
+    if (pw.length < 8) return toast(STAFF_ERR.weak_password, true);
+    callFn('staff-admin', { action: 'password', id: id, password: pw }).then(function () { ST.pwFor = null; toast('Password set. Send it to them.'); render(); },
+      function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
+  }
+
+  // ---------- LINE alerts (Settings): the venue's LINE OA posts bookings into a staff LINE group ----------
+  function alertsSection() {
+    var v = venue(), line = ST.accounts.filter(function (a) { return a.channel === 'line'; })[0];
+    var html = '<div class="section"><h3>LINE alerts</h3>';
+    if (!line) return html + '<p class="note" style="padding-top:0">Connect ' + esc(v.name) + '’s LINE OA first (see the setup guide). Then booking alerts and a daily summary can go to your staff LINE group.</p></div>';
+    html += '<p class="note" style="padding-top:0">Add ' + esc(line.display_name || 'the venue’s LINE OA') + ' to your staff LINE group (invite it like a friend). The group then shows up here. ' +
+      'Each alert uses the LINE OA monthly message quota, counted per group member.</p>';
+    if (ST.alerts.length) html += '<div class="cards">' + ST.alerts.map(alertCard).join('') + '</div>';
+    var used = ST.alerts.map(function (a) { return a.target_id; });
+    var free = ST.lineGroups.filter(function (g) { return g.account_id === line.id && used.indexOf(g.external_user_id) < 0; });
+    html += free.length ? '<div class="row" style="margin-top:14px"><select id="al-group" style="width:auto">' + free.map(function (g) {
+        return '<option value="' + esc(g.external_user_id) + '">' + esc(g.display_name || 'LINE group') + '</option>'; }).join('') +
+        '</select><button class="mini primary" type="button" data-act="al-add">Send alerts to this group</button></div>'
+      : '<p class="note">' + (ST.alerts.length ? 'To add another group, invite the OA to it.' : 'No LINE group yet.') + ' If the OA was already in the group, send any message there, then open this tab again.</p>';
+    return html + '</div>';
+  }
+  function alertCard(a) {
+    var g = ST.lineGroups.filter(function (x) { return x.external_user_id === a.target_id; })[0];
+    var chk = function (k, label) { return '<label class="check"><input type="checkbox" data-al="' + k + '"' + (a[k] ? ' checked' : '') + '><span>' + label + '</span></label>'; };
+    return '<article class="card" data-alert="' + esc(a.id) + '"><div class="top"><span class="big">' + esc((g && g.display_name) || a.label || 'LINE group') + '</span>' +
+      '<span class="label">' + (a.active ? 'On' : 'Off · the OA left') + '</span></div>' +
+      chk('on_new', 'New bookings') + chk('on_request', 'New requests') + chk('on_change', 'Confirmed requests and changes') + chk('on_cancel', 'Cancellations, declines and no-shows') +
+      '<label class="field"><span>Daily summary at (empty = off)</span><input type="time" step="900" data-al="summary_time" value="' + esc((a.summary_time || '').slice(0, 5)) + '"></label>' +
+      '<div class="actions"><button class="mini primary" type="button" data-alsave>Save</button><button class="mini" type="button" data-altest>Send test</button>' +
+      '<button class="mini" type="button" data-alnow>Send today’s summary</button><button class="mini danger" type="button" data-aldel>Remove</button></div></article>';
+  }
+  function addAlert() {
+    var line = ST.accounts.filter(function (a) { return a.channel === 'line'; })[0], sel = document.getElementById('al-group');
+    if (!line || !sel) return;
+    var g = ST.lineGroups.filter(function (x) { return x.external_user_id === sel.value; })[0];
+    q(sb.from('booking_alert_targets').insert({ venue_id: ST.venueId, account_id: line.id, target_id: sel.value, label: g && g.display_name, summary_time: '16:00' }))
+      .then(function () { toast('Alerts on. Daily summary at 16:00 — change it below.'); loadTab(); }, function (e) { toast(esc(errMsg(e)), true); });
+  }
+  function alertAction(card, what) {
+    var id = card.getAttribute('data-alert');
+    if (what === 'save') {
+      var patch = {};
+      card.querySelectorAll('[data-al]').forEach(function (el) { patch[el.getAttribute('data-al')] = el.type === 'checkbox' ? el.checked : (el.value || null); });
+      return q(sb.from('booking_alert_targets').update(patch).eq('id', id)).then(function () { toast('Saved.'); loadTab(); }, function (e) { toast(esc(errMsg(e)), true); });
+    }
+    if (what === 'delete') return q(sb.from('booking_alert_targets').delete().eq('id', id)).then(function () { toast('Removed.'); loadTab(); }, function (e) { toast(esc(errMsg(e)), true); });
+    callFn('booking-alerts', { kind: what === 'test' ? 'test' : 'summary_now', target_id: id }).then(function () { toast('Sent to LINE.'); },
+      function (e) { toast(esc(e.message === 'forbidden' ? ERR.forbidden : e.message), true); });
+  }
+
+  // ---------- share: copy text, send in LINE, or any app on the phone ----------
+  function dayShort(ymd) { return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(utcNoon(ymd)); }
+  function venueLabel() { var v = venue(); return (ST.settings && ST.settings.display_name) || (v && v.name) || ''; }
+  function dayText() {
+    var list = ST.bookings.filter(function (b) { return ['confirmed', 'seated', 'finished', 'no_show'].indexOf(b.status) >= 0; });
+    var covers = list.reduce(function (n, b) { return n + b.party_size; }, 0);
+    var req = ST.requests.filter(function (b) { return serviceDateOf(b.starts_at) === ST.date; }).length;
+    var lines = [venueLabel().toUpperCase() + ' · ' + dayShort(ST.date),
+      list.length + (list.length === 1 ? ' booking' : ' bookings') + ' · ' + covers + ' covers' + (req ? ' · ' + req + (req === 1 ? ' request' : ' requests') + ' waiting' : ''), ''];
+    list.forEach(function (b) {
+      lines.push(hm(b.starts_at) + '  ' + b.guest_name + ' (' + b.party_size + ')' + (b.table_id ? ' · ' + tableName(b.table_id) : '') +
+        (b.status !== 'confirmed' ? ' · ' + STATUS_NAME[b.status] : '') + (b.notes ? ' — ' + b.notes : ''));
+    });
+    if (!list.length) lines.push('No bookings yet.');
+    return lines.join('\n');
+  }
+  function requestsText() {
+    var lines = [venueLabel().toUpperCase() + ' · requests waiting (' + ST.requests.length + ')', ''];
+    ST.requests.forEach(function (b) {
+      lines.push(shortDate(b.starts_at) + ' ' + hm(b.starts_at) + ' · ' + b.guest_name + ' (' + b.party_size + ')' + (b.area === 'private' ? ' · private room' : '') +
+        ' · ' + b.phone + (b.notes ? ' — ' + b.notes : ''));
+    });
+    return lines.join('\n');
+  }
+  function bookingShareText(b) {
+    var lines = [venueLabel().toUpperCase() + ' · booking ' + b.ref, shortDate(b.starts_at) + ' · ' + hm(b.starts_at) + '–' + hm(b.ends_at),
+      b.guest_name + ' · ' + guests(b.party_size)];
+    if (b.table_id) lines.push(tableName(b.table_id) + (b.area ? ' · ' + (AREA_NAME[b.area] || b.area) : ''));
+    if (b.phone && b.phone !== 'walk-in') lines.push('Phone ' + b.phone);
+    if (b.occasion) lines.push('Occasion: ' + b.occasion);
+    if (b.notes) lines.push('Notes: ' + b.notes);
+    lines.push('Status: ' + (STATUS_NAME[b.status] || b.status));
+    return lines.join('\n');
+  }
+  function shareModal() {
+    var s = ST.share;
+    return '<div class="scrim share-scrim" data-act="share-close"></div><aside class="drawer share" role="dialog" aria-label="' + esc(s.title) + '">' +
+      '<div class="head"><span class="label">' + esc(s.title) + '</span><button class="mini" type="button" data-act="share-close">Close</button></div>' +
+      '<textarea id="share-text" class="share-text" rows="14" aria-label="Text to share">' + esc(s.text) + '</textarea>' +
+      '<div class="row share-acts"><button class="mini primary" type="button" data-act="share-copy">Copy text</button>' +
+      '<button class="mini" type="button" data-act="share-line">Send in LINE</button>' +
+      (navigator.share ? '<button class="mini" type="button" data-act="share-more">Other apps</button>' : '') + '</div>' +
+      '<p class="note">You can edit the text first. “Send in LINE” opens LINE so you can pick a chat or group.</p></aside>';
+  }
+  function shareText() { var t = document.getElementById('share-text'); return t ? t.value : (ST.share && ST.share.text) || ''; }
+  function copyShare() {
+    var text = shareText(), done = function () { toast('Copied.'); };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(done, fallback);
+    fallback();
+    function fallback() {
+      var t = document.getElementById('share-text'); if (!t) return;
+      t.focus(); t.select();
+      try { document.execCommand('copy'); done(); } catch (x) { toast('Select the text and copy it.', true); }
+    }
   }
 
   // ---------- messages: LINE OA, Facebook Messenger, Instagram, WhatsApp ----------
@@ -677,7 +928,9 @@
     }, function () { ST.accounts = []; ST.convs = []; });
   }
   function conv(id) { return ST.convs.filter(function (c) { return c.id === id; })[0] || null; }
-  function unreadTotal() { return ST.convs.reduce(function (n, c) { return n + (c.unread_count || 0); }, 0); }
+  // LINE groups the OA was added to (staff alert groups) are not guest chats
+  function isGroup(c) { return c.channel === 'line' && /^[CR]/.test(String(c.external_user_id || '')); }
+  function unreadTotal() { return ST.convs.reduce(function (n, c) { return n + (isGroup(c) ? 0 : (c.unread_count || 0)); }, 0); }
   function guestName(c) { return (c && c.display_name) || (c && c.channel === 'whatsapp' ? '+' + c.external_user_id : 'Guest'); }
   function chTag(ch) { return '<span class="ch ch-' + esc(ch) + '">' + esc(CH_NAME[ch] || ch) + '</span>'; }
   function whenShort(iso) {
@@ -733,6 +986,7 @@
   function listItems() {
     var s = ST.msgSearch.trim().toLowerCase();
     var rows = ST.convs.filter(function (c) {
+      if (isGroup(c)) return false;
       if (ST.msgFilter === 'open' && c.status === 'closed') return false;
       if (ST.msgFilter === 'closed' && c.status !== 'closed') return false;
       return !s || (guestName(c) + ' ' + (c.last_message_preview || '')).toLowerCase().indexOf(s) >= 0;
@@ -965,6 +1219,8 @@
     else if (id === 'block-form') saveBlock();
     else if (id === 'set-form') saveSettings();
     else if (id === 'm-form') sendReply();
+    else if (id === 'venue-form') addVenue();
+    else if (id === 'staff-form') addStaff();
   });
   app.addEventListener('change', function (e) {
     if (e.target.id === 'venue') { ST.venueId = e.target.value; ST.newCode = null; loadVenue(); }
@@ -989,6 +1245,27 @@
     if (act === 'm-status') return toggleDone();
     if (act === 'm-book') return bookFromChat();
     if (act === 'm-link') return insertBookingLink();
+    // sharing
+    if (act === 'share-day') { ST.share = { title: 'Share · ' + dayShort(ST.date), text: dayText() }; return render(); }
+    if (act === 'share-req') { ST.share = { title: 'Share · requests', text: requestsText() }; return render(); }
+    if (act === 'share-bk' && ST.drawer) { ST.share = { title: 'Share · ' + ST.drawer.ref, text: bookingShareText(ST.drawer) }; return render(); }
+    if (act === 'share-close') { ST.share = null; return render(); }
+    if (act === 'share-copy') return copyShare();
+    if (act === 'share-line') { window.open('https://line.me/R/share?text=' + encodeURIComponent(shareText()), '_blank', 'noopener'); return; }
+    if (act === 'share-more') { navigator.share({ text: shareText() }).then(function () {}, function () {}); return; }
+    // owner: venues and staff
+    if (el.hasAttribute('data-vshow')) return setVenueShown(el.getAttribute('data-vshow'), el.getAttribute('data-on') === 'true');
+    if (el.hasAttribute('data-vsave')) return saveVenueName(el.getAttribute('data-vsave'));
+    if (el.hasAttribute('data-stsave')) return saveStaffRow(el.getAttribute('data-stsave'));
+    if (el.hasAttribute('data-stpw')) { ST.pwFor = el.getAttribute('data-stpw') || null; render(); var pw = document.getElementById('st-pw'); if (pw) pw.focus(); return; }
+    if (el.hasAttribute('data-stpwsave')) return setStaffPassword(el.getAttribute('data-stpwsave'));
+    if (act === 'st-invite') { var acc = splitAccess(document.getElementById('ns-access').value); return createInvite(acc.venue, acc.role); }
+    // LINE alerts
+    if (act === 'al-add') return addAlert();
+    if (el.hasAttribute('data-alsave')) return alertAction(el.closest('[data-alert]'), 'save');
+    if (el.hasAttribute('data-altest')) return alertAction(el.closest('[data-alert]'), 'test');
+    if (el.hasAttribute('data-alnow')) return alertAction(el.closest('[data-alert]'), 'summary');
+    if (el.hasAttribute('data-aldel')) return alertAction(el.closest('[data-alert]'), 'delete');
     if (act === 'sound') { ST.sound = !ST.sound; try { localStorage.setItem('blvd_bk_sound', ST.sound ? 'on' : 'off'); } catch (x) {} if (ST.sound) beep(); return render(); }
     if (el.hasAttribute('data-tab')) { ST.tab = el.getAttribute('data-tab'); ST.drawer = null; ST.newCode = null; ST.prefill = null; window.scrollTo(0, 0); return loadTab(); }
     if (el.hasAttribute('data-view')) { ST.view = el.getAttribute('data-view'); try { localStorage.setItem('blvd_bk_view', ST.view); } catch (x) {} return render(); }
@@ -1011,10 +1288,13 @@
     if (act === 'invite') return createInvite(ST.venueId, document.getElementById('inv-role').value);
     if (act === 'invite-admin') return createInvite(null, 'admin');
     if (el.hasAttribute('data-staff')) return rpc('booking_set_staff_active', { p_id: el.getAttribute('data-staff'), p_active: el.getAttribute('data-active') === 'true' }).then(function () { toast('Updated.'); loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
-    if (el.hasAttribute('data-enable')) return rpc('booking_enable_venue', { p_venue: el.getAttribute('data-enable'), p_enabled: el.getAttribute('data-on') === 'true' }).then(function () { toast('Updated.'); return rpc('booking_me'); }).then(function (me) { if (me) { ST.me = me; render(); } }, function (x) { toast(esc(errMsg(x)), true); });
+    if (el.hasAttribute('data-enable')) return rpc('booking_enable_venue', { p_venue: el.getAttribute('data-enable'), p_enabled: el.getAttribute('data-on') === 'true' }).then(function () { toast('Updated.'); return reloadMe(); }).then(function () { loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
     if (el.hasAttribute('data-goto')) { ST.venueId = el.getAttribute('data-goto'); ST.tab = 'settings'; return loadVenue(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ST.drawer) { ST.drawer = null; render(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (ST.share) { ST.share = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
+  });
   // keep the day fresh on a host-stand tablet left open all night
   setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && document.visibilityState === 'visible') loadTab(); }, 120000);
   // and the chat list, in case a live update was missed while the screen slept
