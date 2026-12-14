@@ -48,7 +48,11 @@
 .tl-bk.seated { background: #9AD3A8; }
 .tl-bk.finished { background: none; color: var(--dim); outline: 1.5px solid var(--line); outline-offset: -1.5px; }
 .tl-bk.no_show { background: none; color: var(--warn); outline: 1.5px dashed var(--warn); outline-offset: -1.5px; }
-.tl-block { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, var(--line) 0 6px, transparent 6px 12px); pointer-events: none; }
+.tl-block { position: absolute; top: 0; bottom: 0; border: 0; padding: 0 6px; margin: 0; cursor: pointer; overflow: hidden; text-align: left;
+  background: repeating-linear-gradient(45deg, var(--line) 0 6px, transparent 6px 12px); color: var(--dim); font: 11px/56px var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.tl-block:hover, .tl-block:focus-visible { outline: 1.5px solid var(--warn); outline-offset: -1.5px; }
+button.tl-name { background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; text-align: left; cursor: pointer; align-items: flex-start; }
+button.tl-name:hover { color: var(--gold); }
 .tl-now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--warn); pointer-events: none; }
 
 /* list */
@@ -254,3 +258,17 @@
   .m-compose.oa .m-send { flex-direction: row; }
   .m-compose.oa .m-send .mini { flex: 1; }
 }
+
+/* blocking tables */
+.k-pick { margin-top: 14px; display: grid; gap: 12px; }
+.k-area .label { color: var(--gold); display: block; margin-bottom: 6px; }
+.k-tables { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-t { position: relative; cursor: pointer; }
+.k-t input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.k-t span { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 48px; padding: 0 12px; border: 1.5px solid var(--line); font-family: var(--mono); font-size: 14px; }
+.k-t input:checked + span { background: var(--gold); border-color: var(--gold); color: var(--ember); }
+.k-t input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.day-blocks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.day-blocks .label { color: var(--warn); }
+.drawer #block-form .grid3 { grid-template-columns: 1fr 1fr; }
+.drawer #block-form .grid3 > :first-child { grid-column: 1 / -1; }

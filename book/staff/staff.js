@@ -22,7 +22,7 @@
     // owner tools, alerts, sharing
     allVenues: [], allSettings: [], allAccounts: [], allStaff: [], alerts: [], lineGroups: [], share: null, pwFor: null,
     // LINE bot, guest profiles
-    bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
+    blockDrawer: null, bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
   };
   var BOOK_TABS = ['today', 'requests', 'add', 'blocks'];
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
@@ -188,7 +188,7 @@
   function loadVenue() {
     var v = ST.venueId;
     try { localStorage.setItem('blvd_bk_venue', v); } catch (e) {}
-    ST.drawer = null;
+    ST.drawer = null; ST.blockDrawer = null;
     if (ST.inboxVenue !== v) { ST.inboxVenue = v; ST.convId = null; ST.msgs = []; ST.convs = []; ST.accounts = []; ST.guestBookings = []; ST.prefill = null; ST.convGuest = null; ST.guestRows = []; ST.guestDrawer = null; }
     var cfg = venue() && venue().configured;
     if (ST.tab === 'settings' && !canManage()) ST.tab = cfg ? 'today' : 'messages';
@@ -334,7 +334,7 @@
     var box = document.getElementById('m-msgs'), prevTop = box ? box.scrollTop : 0;
     var scroll = window.scrollY;
     app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' +
-      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.share ? shareModal() : '');
+      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '');
     window.scrollTo(0, scroll);
     if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
     else if (focusId === 'g-search') { var gs = document.getElementById('g-search'); if (gs) { gs.focus(); try { gs.setSelectionRange(selS, selE); } catch (x) {} } }
@@ -363,6 +363,7 @@
       '<button class="sq" type="button" data-act="next" aria-label="Next day">›</button>' +
       '<button class="mini" type="button" data-act="today">Today</button>' +
       '<button class="mini" type="button" data-act="share-day">Share</button>' +
+      '<button class="mini" type="button" data-act="block-open">Block tables</button>' +
       '<div class="seg" role="group" aria-label="View"><button type="button" data-view="timeline" aria-pressed="' + (ST.view === 'timeline') + '">Timeline</button>' +
       '<button type="button" data-view="list" aria-pressed="' + (ST.view === 'list') + '">List</button></div></div>' +
       '<div class="daytitle">' + esc(longDate(ST.date)) + '</div>' +
@@ -388,7 +389,8 @@
     function blk(tid) {
       return ST.blocks.filter(function (k) { return !k.table_id || k.table_id === tid; }).map(function (k) {
         var l = clamp(pct(k.starts_at)), r = clamp(pct(k.ends_at));
-        return '<span class="tl-block" style="left:' + l.toFixed(3) + '%;width:' + (r - l).toFixed(3) + '%" title="' + esc(k.reason || 'Blocked') + '"></span>';
+        return '<button type="button" class="tl-block" data-blk="' + esc(k.id) + '" style="left:' + l.toFixed(3) + '%;width:' + (r - l).toFixed(3) + '%" title="' +
+          esc(blockLabel(k) + ' · tap to remove') + '" aria-label="' + esc('Blocked: ' + blockLabel(k) + '. Remove') + '"><span>' + esc(k.reason || 'Blocked') + '</span></button>';
       }).join('');
     }
     var rows = '';
@@ -396,7 +398,8 @@
       var ts = ST.tables.filter(function (t) { return t.area === ar && t.active; }); if (!ts.length) return;
       rows += '<div class="tl-area">' + AREA_NAME[ar] + '</div>';
       ts.forEach(function (t) {
-        rows += '<div class="tl-row" data-table="' + esc(t.id) + '"><div class="tl-name">' + esc(t.name) + '<small>' + t.min_seats + '–' + t.max_seats + '</small></div>' +
+        rows += '<div class="tl-row" data-table="' + esc(t.id) + '"><button type="button" class="tl-name" data-blocktable="' + esc(t.id) + '" title="Block ' + esc(t.name) + '">' +
+          esc(t.name) + '<small>' + t.min_seats + '–' + t.max_seats + '</small></button>' +
           '<div class="tl-track" style="--n:' + hours + '">' + blk(t.id) + bks(shown.filter(function (b) { return b.table_id === t.id; })) + nowLine + '</div></div>';
       });
     });
@@ -406,9 +409,15 @@
     return '<div class="tl"><div class="tl-inner"><div class="tl-head"><div></div><div class="tl-track" style="--n:' + hours + '">' + ticks + '</div></div>' + rows + '</div></div>' +
       (dayWindow().closed ? '<p class="note">Closed on this weekday by opening hours.</p>' : '');
   }
+  function dayBlocksNote() {
+    if (!ST.blocks.length) return '';
+    return '<div class="day-blocks"><span class="label">Blocked</span>' + ST.blocks.map(function (k) {
+      return '<button type="button" class="mini" data-blk="' + esc(k.id) + '" title="Tap to remove">' + esc((k.table_id ? tableName(k.table_id) : 'Whole venue') + ' ' + hm(k.starts_at) + '–' + hm(k.ends_at) + (k.reason ? ' · ' + k.reason : '')) + ' ✕</button>';
+    }).join('') + '</div>';
+  }
   function dayList() {
-    if (!ST.bookings.length) return '<p class="note">No bookings on this day.</p>';
-    return '<div class="scroll-x"><table class="list"><thead><tr><th>Time</th><th>Guest</th><th>Guests</th><th>Table</th><th>Status</th><th></th></tr></thead><tbody>' +
+    if (!ST.bookings.length) return dayBlocksNote() + '<p class="note">No bookings on this day.</p>';
+    return dayBlocksNote() + '<div class="scroll-x"><table class="list"><thead><tr><th>Time</th><th>Guest</th><th>Guests</th><th>Table</th><th>Status</th><th></th></tr></thead><tbody>' +
       ST.bookings.map(function (b) {
         return '<tr class="' + esc(b.status) + '" data-open="' + esc(b.id) + '"><td>' + esc(hm(b.starts_at)) + '</td><td>' + esc(b.guest_name) +
           (b.notes ? ' <small class="dim">· ' + esc(b.notes) + '</small>' : '') + '</td><td>' + b.party_size + '</td><td>' + esc(tableName(b.table_id)) +
@@ -550,21 +559,42 @@
 
   // ---------- blocks ----------
   function viewBlocks() {
-    var tbl = ST.tables.filter(function (t) { return t.active; });
-    return '<section class="panel"><h2>Blocks</h2><p class="note" style="padding-top:0">Close a whole day, a time, or one table (events, private hire, repairs). Guests can’t book blocked times.</p>' +
-      '<form id="block-form" novalidate><div class="grid3">' +
-      '<label class="field"><span>Date</span><input id="k-date" type="date" value="' + ST.date + '" required></label>' +
-      '<label class="field"><span>From</span><input id="k-from" type="time" step="900" value="17:00"></label>' +
-      '<label class="field"><span>To</span><input id="k-to" type="time" step="900" value="00:00"></label>' +
-      '<label class="field"><span>What</span><select id="k-table"><option value="">Whole venue</option>' + tbl.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="field" style="grid-column: span 2"><span>Reason</span><input id="k-reason" maxlength="200" placeholder="Private event"></label></div>' +
-      '<label class="check" style="margin-top:12px"><input type="checkbox" id="k-day"><span>Whole day (06:00 to 06:00)</span></label>' +
-      '<button class="btn" type="submit">Add block</button></form>' +
+    return '<section class="panel"><h2>Blocks</h2><p class="note" style="padding-top:0">Close tables, a time, or the whole venue (events, private hire, repairs, a walk-in party). Guests can’t book blocked tables online. ' +
+      'You can also block from the Day page: tap a table name, or <b>Block tables</b>.</p>' + blockForm([]) +
       '<h3>Coming up</h3>' + (ST.blocks.length ? '<div class="scroll-x"><table class="list"><thead><tr><th>When</th><th>What</th><th>Reason</th><th></th></tr></thead><tbody>' +
         ST.blocks.map(function (k) {
           return '<tr><td>' + esc(shortDate(k.starts_at) + ' ' + hm(k.starts_at) + ' – ' + (serviceDateOf(k.ends_at) !== serviceDateOf(k.starts_at) ? shortDate(k.ends_at) + ' ' : '') + hm(k.ends_at)) + '</td><td>' +
             esc(k.table_id ? tableName(k.table_id) : 'Whole venue') + '</td><td>' + esc(k.reason || '') + '</td><td><button class="mini danger" type="button" data-unblock="' + esc(k.id) + '">Remove</button></td></tr>';
         }).join('') + '</tbody></table></div>' : '<p class="note">No blocks.</p>') + '</section>';
+  }
+  // Default times: from now (today) or opening time, until closing time.
+  function blockDefaults() {
+    var h = ST.hours.filter(function (x) { return x.weekday === weekday(ST.date); })[0];
+    var open = h && !h.closed ? h.open_time.slice(0, 5) : '17:00', close = h && !h.closed ? h.close_time.slice(0, 5) : '00:00', from = open;
+    if (ST.date === serviceToday()) {
+      var n = hm(new Date(Date.now() + 15 * 6e4 - 1).toISOString()).split(':'), m = Math.floor(+n[1] / 15) * 15;
+      var nowT = n[0] + ':' + (m < 10 ? '0' : '') + m, rel = function (t) { return t < '06:00' ? '3' + t : t; };
+      if (rel(nowT) > rel(open)) from = nowT;
+    }
+    return { date: ST.date, from: from, to: close };
+  }
+  // Pick several tables at once, or the whole venue.
+  function blockForm(pre) {
+    var d = blockDefaults(), tbl = ST.tables.filter(function (t) { return t.active; });
+    var groups = AREAS.map(function (ar) {
+      var ts = tbl.filter(function (t) { return t.area === ar; }); if (!ts.length) return '';
+      return '<div class="k-area"><span class="label">' + esc(AREA_NAME[ar]) + '</span><div class="k-tables">' + ts.map(function (t) {
+        return '<label class="k-t"><input type="checkbox" class="k-tb" value="' + esc(t.id) + '"' + (pre.indexOf(t.id) >= 0 ? ' checked' : '') + '><span>' + esc(t.name) + '</span></label>';
+      }).join('') + '</div></div>';
+    }).join('');
+    return '<form id="block-form" novalidate><div class="grid3">' +
+      '<label class="field"><span>Date</span><input id="k-date" type="date" value="' + d.date + '" required></label>' +
+      '<label class="field"><span>From</span><input id="k-from" type="time" step="900" value="' + d.from + '"></label>' +
+      '<label class="field"><span>To</span><input id="k-to" type="time" step="900" value="' + d.to + '"></label></div>' +
+      '<div class="k-pick"><label class="check"><input type="checkbox" id="k-all"><span>Whole venue (nobody can book online)</span></label>' + groups + '</div>' +
+      '<label class="field" style="margin-top:12px"><span>Reason (staff only)</span><input id="k-reason" maxlength="200" placeholder="Private event"></label>' +
+      '<label class="check" style="margin-top:12px"><input type="checkbox" id="k-day"><span>Whole day (06:00 to 06:00)</span></label>' +
+      '<button class="btn" type="submit">Block</button></form>';
   }
   function saveBlock() {
     var g = function (id) { return document.getElementById(id); };
@@ -572,8 +602,27 @@
     if (!d || !from || !to) return toast('Pick a date and times.', true);
     var s = isoService(d, from), e = whole ? isoAt(addDays(d, 1), '06:00') : isoService(d, to);
     if (new Date(e) <= new Date(s)) return toast('“To” must be after “From”.', true);
-    q(sb.from('booking_blocks').insert({ venue_id: ST.venueId, table_id: g('k-table').value || null, starts_at: s, ends_at: e, reason: g('k-reason').value.trim() || null }))
-      .then(function () { toast('Blocked.'); loadTab(); }, function (er) { toast(esc(errMsg(er)), true); });
+    var ids = g('k-all').checked ? [null] : Array.prototype.map.call(app.querySelectorAll('.k-tb:checked'), function (x) { return x.value; });
+    if (!ids.length) return toast('Tick the tables to block, or Whole venue.', true);
+    var reason = g('k-reason').value.trim() || null;
+    q(sb.from('booking_blocks').insert(ids.map(function (id) { return { venue_id: ST.venueId, table_id: id, starts_at: s, ends_at: e, reason: reason }; })))
+      .then(function () {
+        ST.blockDrawer = null;
+        toast(ids[0] === null ? 'Whole venue blocked.' : 'Blocked ' + ids.map(tableName).join(', ') + '.');
+        loadTab();
+      }, function (er) { toast(esc(errMsg(er)), true); });
+  }
+  function blockLabel(k) { return (k.table_id ? tableName(k.table_id) : 'Whole venue') + ' ' + hm(k.starts_at) + '–' + hm(k.ends_at) + (k.reason ? ' · ' + k.reason : ''); }
+  function removeBlock(id) {
+    var k = ST.blocks.filter(function (x) { return x.id === id; })[0];
+    if (k && !window.confirm('Remove this block?\n' + blockLabel(k))) return;
+    q(sb.from('booking_blocks').delete().eq('id', id)).then(function () { toast('Block removed.'); loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
+  }
+  function blockDrawerHtml() {
+    return '<div class="scrim" data-act="block-close"></div><aside class="drawer" role="dialog" aria-label="Block tables">' +
+      '<div class="head"><span class="label">Block tables · ' + esc(dayShort(ST.date)) + '</span><button class="mini" type="button" data-act="block-close">Close</button></div>' +
+      '<h2>Block tables</h2><p class="note" style="padding-top:0">Guests can’t book these tables online at these times. Bookings you add here still work.</p>' +
+      blockForm(ST.blockDrawer.tables) + '</aside>';
   }
 
   // ---------- settings ----------
@@ -1529,6 +1578,8 @@
     else if (id === 'guest-form') saveGuest();
   });
   app.addEventListener('change', function (e) {
+    if (e.target.id === 'k-all' && e.target.checked) app.querySelectorAll('.k-tb').forEach(function (x) { x.checked = false; });
+    if (e.target.classList && e.target.classList.contains('k-tb') && e.target.checked) { var ka = document.getElementById('k-all'); if (ka) ka.checked = false; }
     if (e.target.id === 'venue') { ST.venueId = e.target.value; ST.newCode = null; loadVenue(); }
     else if (e.target.id === 'day' && e.target.value) { ST.date = e.target.value; loadTab(); }
     else if (e.target.id === 'n-table' && e.target.value) {
@@ -1566,6 +1617,11 @@
     if (el.hasAttribute('data-faqsave')) return saveFaq(el.closest('[data-faq]'));
     if (el.hasAttribute('data-faqdel')) return deleteFaq(el.closest('[data-faq]'));
     if (act === 'as-save') return saveAppSettings();
+    // blocking tables from the Day page
+    if (act === 'block-open') { ST.drawer = null; ST.blockDrawer = { tables: [] }; return render(); }
+    if (el.hasAttribute('data-blocktable')) { ST.drawer = null; ST.blockDrawer = { tables: [el.getAttribute('data-blocktable')] }; return render(); }
+    if (act === 'block-close') { ST.blockDrawer = null; return render(); }
+    if (el.hasAttribute('data-blk')) return removeBlock(el.getAttribute('data-blk'));
     // sharing
     if (act === 'share-day') { ST.share = { title: 'Share · ' + dayShort(ST.date), text: dayText() }; return render(); }
     if (act === 'share-req') { ST.share = { title: 'Share · requests', text: requestsText() }; return render(); }
@@ -1588,7 +1644,7 @@
     if (el.hasAttribute('data-alnow')) return alertAction(el.closest('[data-alert]'), 'summary');
     if (el.hasAttribute('data-aldel')) return alertAction(el.closest('[data-alert]'), 'delete');
     if (act === 'sound') { ST.sound = !ST.sound; try { localStorage.setItem('blvd_bk_sound', ST.sound ? 'on' : 'off'); } catch (x) {} if (ST.sound) beep(); return render(); }
-    if (el.hasAttribute('data-tab')) { ST.tab = el.getAttribute('data-tab'); ST.drawer = null; ST.guestDrawer = null; ST.newCode = null; ST.prefill = null; window.scrollTo(0, 0); return loadTab(); }
+    if (el.hasAttribute('data-tab')) { ST.tab = el.getAttribute('data-tab'); ST.drawer = null; ST.guestDrawer = null; ST.blockDrawer = null; ST.newCode = null; ST.prefill = null; window.scrollTo(0, 0); return loadTab(); }
     if (el.hasAttribute('data-view')) { ST.view = el.getAttribute('data-view'); try { localStorage.setItem('blvd_bk_view', ST.view); } catch (x) {} return render(); }
     if (act === 'prev') { ST.date = addDays(ST.date, -1); return loadTab(); }
     if (act === 'next') { ST.date = addDays(ST.date, 1); return loadTab(); }
@@ -1614,7 +1670,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (ST.share) { ST.share = null; render(); } else if (ST.guestDrawer) { ST.guestDrawer = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
+    if (ST.share) { ST.share = null; render(); } else if (ST.guestDrawer) { ST.guestDrawer = null; render(); } else if (ST.blockDrawer) { ST.blockDrawer = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
   });
   // keep the day fresh on a host-stand tablet left open all night
   setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && document.visibilityState === 'visible') loadTab(); }, 120000);
