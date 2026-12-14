@@ -1,5 +1,6 @@
-/* 24 BLVD bookings — staff page for every venue. Hone is the first venue switched on.
-   Who sees what is decided by the database (booking_staff + row-level security); this page only follows it.
+/* 24 BLVD staff page — bookings and guest messages (LINE OA, Facebook Messenger, Instagram, WhatsApp) for every venue.
+   Each staff member is linked to one venue; admins see all. Who sees what is decided by the database
+   (booking_staff + row-level security); this page only follows it.
    All dates and times are venue time (Bangkok, UTC+7, no daylight saving). A "day" runs 06:00 to 06:00. */
 (function () {
   'use strict';
@@ -14,8 +15,12 @@
   var ST = {
     me: null, venueId: null, tab: 'today', date: serviceToday(), view: 'timeline',
     tables: [], hours: [], settings: null, bookings: [], blocks: [], requests: [], staff: [], invites: [],
-    drawer: null, events: [], toast: null, authMode: 'signin', authMsg: '', newCode: null, channel: null, sound: true, busy: false
+    drawer: null, events: [], toast: null, authMode: 'signin', authMsg: '', newCode: null, channel: null, sound: true, busy: false,
+    // messages
+    accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
+    media: {}, guestBookings: [], sending: false, stickBottom: false, nearBottom: true, prefill: null
   };
+  var BOOK_TABS = ['today', 'requests', 'add', 'blocks'];
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
   (function () { try { ST.view = localStorage.getItem('blvd_bk_view') || ST.view; ST.sound = localStorage.getItem('blvd_bk_sound') !== 'off'; } catch (e) {} })();
 
@@ -81,7 +86,7 @@
   // ---------- auth ----------
   function renderAuth() {
     var signup = ST.authMode === 'signup';
-    app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Staff</span></div></header>' +
+    app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Messages · Staff</span></div></header>' +
       '<main><section class="authbox"><span class="label">24 BLVD</span><h1>' + (signup ? 'Create account' : 'Staff sign in') + '</h1>' +
       '<form id="auth-form" class="fields" novalidate>' +
       (signup ? '<label class="field" for="a-code"><span>Invite code (from your manager)</span><input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + esc(ST.authCode || '') + '"></label>' : '') +
@@ -172,15 +177,21 @@
     var v = ST.venueId;
     try { localStorage.setItem('blvd_bk_venue', v); } catch (e) {}
     ST.drawer = null;
-    if (ST.tab === 'settings' && !canManage()) ST.tab = 'today';
-    if (ST.tab === 'venues' && !(ST.me && ST.me.admin)) ST.tab = 'today';
+    if (ST.inboxVenue !== v) { ST.inboxVenue = v; ST.convId = null; ST.msgs = []; ST.convs = []; ST.accounts = []; ST.guestBookings = []; ST.prefill = null; }
     var cfg = venue() && venue().configured;
-    if (!cfg) { ST.tables = []; ST.hours = []; ST.settings = null; ST.requests = []; subscribe(); return loadTab(); }
+    if (ST.tab === 'settings' && !canManage()) ST.tab = cfg ? 'today' : 'messages';
+    if (ST.tab === 'venues' && !(ST.me && ST.me.admin)) ST.tab = cfg ? 'today' : 'messages';
+    if (!cfg && BOOK_TABS.indexOf(ST.tab) >= 0) ST.tab = 'messages';
+    if (!cfg) {
+      ST.tables = []; ST.hours = []; ST.settings = null; ST.requests = [];
+      return loadInbox().then(function () { subscribe(); return loadTab(); });
+    }
     return Promise.all([
       q(sb.from('booking_tables').select('*').eq('venue_id', v).order('sort').order('name')),
       q(sb.from('booking_hours').select('*').eq('venue_id', v)),
       q(sb.from('booking_settings').select('*').eq('venue_id', v).maybeSingle()),
-      loadRequests(true)
+      loadRequests(true),
+      loadInbox()
     ]).then(function (r) {
       ST.tables = r[0] || []; ST.hours = r[1] || []; ST.settings = r[2];
       subscribe();
@@ -201,6 +212,11 @@
       ]).then(function (r) { ST.bookings = r[0] || []; ST.blocks = r[1] || []; });
     } else if (ST.tab === 'requests') {
       p = loadRequests(true);
+    } else if (ST.tab === 'messages') {
+      p = loadInbox().then(function () {
+        if (ST.convId && conv(ST.convId)) return loadThread(ST.convId);
+        ST.convId = null;
+      });
     } else if (ST.tab === 'blocks') {
       p = q(sb.from('booking_blocks').select('*').eq('venue_id', v).gt('ends_at', new Date().toISOString()).order('starts_at')).then(function (r) { ST.blocks = r || []; });
     } else if (ST.tab === 'settings' || ST.tab === 'venues') {
@@ -219,8 +235,10 @@
     if (ST.channel) { try { sb.removeChannel(ST.channel); } catch (e) {} ST.channel = null; }
     if (!ST.venueId) return;
     try {
-      ST.channel = sb.channel('booking-' + ST.venueId)
+      ST.channel = sb.channel('staff-' + ST.venueId)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'booking_bookings', filter: 'venue_id=eq.' + ST.venueId }, onChange)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inbox_conversations', filter: 'venue_id=eq.' + ST.venueId }, onConv)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inbox_messages', filter: 'venue_id=eq.' + ST.venueId }, onMsg)
         .subscribe();
     } catch (e) {}
   }
@@ -239,17 +257,22 @@
     var vs = (ST.me && ST.me.venues || []);
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
       '<div class="grow">' + (!minimal && vs.length ? '<select id="venue" aria-label="Venue">' + vs.map(function (v) {
-        return '<option value="' + esc(v.id) + '"' + (v.id === ST.venueId ? ' selected' : '') + '>' + esc(v.name) + (v.enabled ? '' : ' (off)') + '</option>';
-      }).join('') + '</select>' : '<span class="label">Bookings</span>') + '<span class="who">' + esc(ST.me && ST.me.email) + '</span></div>' +
+        return '<option value="' + esc(v.id) + '"' + (v.id === ST.venueId ? ' selected' : '') + '>' + esc(v.name) + (v.configured && !v.enabled ? ' (booking off)' : '') + '</option>';
+      }).join('') + '</select>' : '<span class="label">Staff</span>') + '<span class="who">' + esc(ST.me && ST.me.email) + '</span></div>' +
       '<div class="tools">' + (minimal ? '' : '<button class="pill" type="button" data-act="sound" aria-pressed="' + ST.sound + '">' + (ST.sound ? 'Sound on' : 'Sound off') + '</button>') +
       '<button class="pill" type="button" data-act="signout">Sign out</button></div></div></header>';
   }
   function tabs() {
-    var list = [['today', 'Day'], ['requests', 'Requests'], ['add', 'Add booking'], ['blocks', 'Blocks']];
-    if (canManage()) list.push(['settings', 'Settings']);
+    var v = venue(), cfg = !!(v && v.configured), list = [];
+    if (cfg) list.push(['today', 'Day'], ['requests', 'Requests']);
+    list.push(['messages', 'Messages']);
+    if (cfg) list.push(['add', 'Add booking'], ['blocks', 'Blocks']);
+    if (canManage()) list.push(['settings', cfg ? 'Settings' : 'Team']);
     if (ST.me && ST.me.admin) list.push(['venues', 'Venues']);
+    var unread = unreadTotal();
     return '<nav class="tabs" aria-label="Sections"><div class="in">' + list.map(function (x) {
-      var badge = x[0] === 'requests' && ST.requests.length ? '<span class="badge">' + ST.requests.length + '</span>' : '';
+      var badge = x[0] === 'requests' && ST.requests.length ? '<span class="badge">' + ST.requests.length + '</span>' :
+        x[0] === 'messages' && unread ? '<span class="badge">' + unread + '</span>' : '';
       return '<button type="button" data-tab="' + x[0] + '"' + (ST.tab === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + badge + '</button>';
     }).join('') + '</div></nav>';
   }
@@ -257,15 +280,22 @@
     if (!ST.me) return renderAuth();
     if (!ST.me.venues.length) return renderInvite();
     var v = venue(), body;
-    if (!v.configured && ST.tab !== 'venues') {
-      body = '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
+    if (ST.tab === 'messages') body = viewMessages();
+    else if (ST.tab === 'venues') body = viewVenues();
+    else if (!v.configured) {
+      body = ST.tab === 'settings' ? viewTeam() : '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
         (ST.me.admin ? ' Switch it on in <button class="linkbtn" type="button" data-tab="venues">Venues</button>.' : ' Ask an admin to switch it on.') + '</p></section>';
     } else {
-      body = { today: viewDay, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings, venues: viewVenues }[ST.tab]();
+      body = { today: viewDay, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings }[ST.tab]();
     }
+    // keep what staff are typing, where the cursor is and the chat scroll position across redraws
+    var act = document.activeElement, focusId = act && (act.id === 'm-text' || act.id === 'm-search') ? act.id : null;
+    var selS = focusId ? act.selectionStart : null, selE = focusId ? act.selectionEnd : null;
+    var box = document.getElementById('m-msgs'), prevTop = box ? box.scrollTop : 0;
     var scroll = window.scrollY;
-    app.innerHTML = topBar(false) + tabs() + '<main>' + body + '</main>' + (ST.drawer ? drawer() : '');
+    app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' + (ST.drawer ? drawer() : '');
     window.scrollTo(0, scroll);
+    if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
   }
 
   // ---------- day ----------
@@ -434,8 +464,10 @@
 
   // ---------- add ----------
   function viewAdd() {
-    var tbl = ST.tables.filter(function (t) { return t.active; });
-    return '<section class="panel"><h2>Add booking</h2><form id="add-form" novalidate><div class="grid3">' +
+    var tbl = ST.tables.filter(function (t) { return t.active; }), pf = ST.prefill || {};
+    return '<section class="panel"><h2>Add booking</h2>' +
+      (ST.prefill ? '<p class="note" style="padding-top:0">From the chat with ' + esc(pf.name || 'the guest') + '. Check the date, time and guests, then add.</p>' : '') +
+      '<form id="add-form" novalidate><div class="grid3">' +
       '<label class="field"><span>Date</span><input id="n-date" type="date" value="' + ST.date + '" required></label>' +
       '<label class="field"><span>Time</span><input id="n-time" type="time" step="900" value="19:00" required></label>' +
       '<label class="field"><span>Guests</span><input id="n-party" type="number" min="1" max="500" value="2" required></label>' +
@@ -444,10 +476,10 @@
       '<label class="field"><span>Table</span><select id="n-table"><option value="">Any free table</option>' + tbl.map(function (t) {
         return '<option value="' + esc(t.id) + '">' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>How</span><select id="n-source"><option value="phone">Phone / message</option><option value="walk_in">Walk-in (seat now)</option><option value="staff">Other</option></select></label>' +
-      '<label class="field"><span>Name</span><input id="n-name" required maxlength="100"></label>' +
-      '<label class="field"><span>Phone</span><input id="n-phone" type="tel" maxlength="30"></label>' +
+      '<label class="field"><span>Name</span><input id="n-name" required maxlength="100" value="' + esc(pf.name || '') + '"></label>' +
+      '<label class="field"><span>Phone</span><input id="n-phone" type="tel" maxlength="30" value="' + esc(pf.phone || '') + '"></label>' +
       '<label class="field"><span>Email</span><input id="n-email" type="email" maxlength="200"></label></div>' +
-      '<label class="field" style="margin-top:14px"><span>Notes</span><textarea id="n-notes" maxlength="1000"></textarea></label>' +
+      '<label class="field" style="margin-top:14px"><span>Notes</span><textarea id="n-notes" maxlength="1000">' + esc(pf.notes || '') + '</textarea></label>' +
       '<div class="row" style="margin-top:6px"><button class="btn" id="n-save" type="submit" style="width:auto;flex:1">Add booking</button>' +
       '<button class="btn ghost" type="button" data-act="walkin" style="width:auto;flex:1">Walk-in now</button></div></form></section>';
   }
@@ -459,7 +491,7 @@
       p_area: g('n-area'), p_table_id: g('n-table') || null, p_name: name, p_phone: g('n-phone'), p_email: g('n-email'),
       p_notes: g('n-notes'), p_source: g('n-source'), p_minutes: null
     }).then(function () {
-      toast('Booking added.'); ST.date = g('n-date'); ST.tab = 'today'; loadTab();
+      toast('Booking added.'); ST.date = g('n-date'); ST.prefill = null; ST.tab = 'today'; loadTab();
     }, function (e) { toast(esc(errMsg(e)), true); });
   }
   function walkIn() {
@@ -530,7 +562,20 @@
       ST.tables.map(tableRow).join('') + '</tbody></table></div><div class="row"><button class="mini" type="button" data-act="add-table">+ Add table</button></div>' +
       '<button class="btn" type="button" data-act="save-tables">Save tables</button></div>' +
       '<div class="section"><h3>Staff</h3>' + staffList() +
-      '<div class="row" style="margin-top:14px"><select id="inv-role" style="width:auto"><option value="host">Host (bookings only)</option><option value="manager">Manager (bookings + settings + staff)</option></select>' +
+      '<div class="row" style="margin-top:14px">' + roleSelect() +
+      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div></section>';
+  }
+  function roleSelect() {
+    return '<select id="inv-role" style="width:auto"><option value="host">Host (bookings + messages)</option>' +
+      '<option value="manager">Manager (also settings + staff)</option></select>';
+  }
+  // Venues without online booking yet: managers still add the staff who answer its messages.
+  function viewTeam() {
+    var v = venue();
+    return '<section class="panel"><h2>Team · ' + esc(v.name) + '</h2>' +
+      '<p class="note" style="padding-top:0">Staff added here only see ' + esc(v.name) + '. Admins see every venue.</p>' +
+      '<div class="section"><h3>Staff</h3>' + staffList() +
+      '<div class="row" style="margin-top:14px">' + roleSelect() +
       '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div></section>';
   }
   function tableRow(t) {
@@ -614,7 +659,303 @@
       '<div class="row" style="margin-top:14px"><button class="mini primary" type="button" data-act="invite-admin">Create admin invite code</button></div>' + inviteBox() + '</div></section>';
   }
 
+  // ---------- messages: LINE OA, Facebook Messenger, Instagram, WhatsApp ----------
+  // Chats arrive through the inbox webhooks; replies go out through the inbox-send function.
+  var CH_NAME = { line: 'LINE', messenger: 'Messenger', instagram: 'Instagram', whatsapp: 'WhatsApp' };
+  var CONV_COLS = 'id,account_id,channel,external_user_id,display_name,avatar_url,status,last_message_at,last_message_preview,last_inbound_at,unread_count';
+  var MSG_COLS = 'id,conversation_id,direction,type,text,media_path,media_url,status,error,sent_by,created_at';
+  var MSTATUS = { sending: 'Sending…', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Not sent' };
+
+  function loadInbox() {
+    var v = ST.venueId;
+    return Promise.all([
+      q(sb.from('inbox_channel_accounts').select('id,channel,display_name').eq('venue_id', v).eq('active', true)),
+      q(sb.from('inbox_conversations').select(CONV_COLS).eq('venue_id', v).order('last_message_at', { ascending: false, nullsFirst: false }).limit(300))
+    ]).then(function (r) {
+      if (v !== ST.venueId) return;
+      ST.accounts = r[0] || []; ST.convs = r[1] || [];
+    }, function () { ST.accounts = []; ST.convs = []; });
+  }
+  function conv(id) { return ST.convs.filter(function (c) { return c.id === id; })[0] || null; }
+  function unreadTotal() { return ST.convs.reduce(function (n, c) { return n + (c.unread_count || 0); }, 0); }
+  function guestName(c) { return (c && c.display_name) || (c && c.channel === 'whatsapp' ? '+' + c.external_user_id : 'Guest'); }
+  function chTag(ch) { return '<span class="ch ch-' + esc(ch) + '">' + esc(CH_NAME[ch] || ch) + '</span>'; }
+  function whenShort(iso) {
+    if (!iso) return '';
+    var d = ymdOf(new Date(iso)), today = ymdOf(new Date());
+    if (d === today) return hm(iso);
+    if (d === addDays(today, -1)) return 'Yesterday';
+    if ((utcNoon(today) - utcNoon(d)) / 864e5 < 7) return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'short' }).format(new Date(iso));
+    return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short' }).format(new Date(iso));
+  }
+  function initials(s) {
+    return String(s || '').replace(/^\+/, '').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() || '?';
+  }
+  function avatar(c) {
+    return '<span class="av" aria-hidden="true">' + esc(initials(guestName(c))) +
+      (c.avatar_url ? '<img src="' + esc(c.avatar_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>';
+  }
+  // text is already escaped; links become clickable
+  function linkify(s) { return s.replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); }
+  function leftTxt(ms) { var h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h ? h + ' h ' + m + ' min' : m + ' min'; }
+
+  // What each app allows for a reply right now.
+  function replyWindow(c) {
+    var since = c.last_inbound_at ? Date.now() - new Date(c.last_inbound_at).getTime() : Infinity, H = 36e5;
+    if (c.channel === 'whatsapp') {
+      if (since <= 24 * H) return { note: 'WhatsApp reply window: ' + leftTxt(24 * H - since) + ' left.' };
+      return { block: true, note: 'More than 24 hours since the guest last wrote. WhatsApp only allows an approved template message now, so wait for the guest to write again.' };
+    }
+    if (c.channel === 'messenger' || c.channel === 'instagram') {
+      if (since <= 24 * H) return { note: '' };
+      if (since <= 7 * 24 * H) return { note: 'More than 24 hours since the guest wrote. The reply goes out as a “human agent” message, which Meta has to approve for the app.' };
+      return { block: true, note: 'More than 7 days since the guest wrote. Meta no longer allows a reply.' };
+    }
+    return { note: since <= 50e3 ? '' : 'Replies count toward the LINE OA monthly message quota.' };
+  }
+
+  function viewMessages() {
+    var v = venue();
+    if (!ST.accounts.length && !ST.convs.length) {
+      return '<section class="panel"><h2>Messages</h2><p class="note">No LINE OA, Facebook, Instagram or WhatsApp account is connected to ' + esc(v.name) + ' yet.' +
+        (ST.me.admin ? ' Once one is connected, its chats show up here straight away.' : ' Ask an admin to connect them.') + '</p></section>';
+    }
+    var c = ST.convId ? conv(ST.convId) : null;
+    return '<section class="inbox' + (c ? ' has-open' : '') + '" aria-label="Messages">' +
+      '<div class="m-list-col">' + listHead() + '<div id="m-list" class="m-list">' + listItems() + '</div></div>' +
+      '<div class="m-thread-col">' + (c ? threadHtml(c) : '<div class="m-empty"><p class="note">Pick a chat.</p></div>') + '</div></section>';
+  }
+  function listHead() {
+    return '<div class="m-listhead"><div class="seg" role="group" aria-label="Show">' + [['open', 'Open'], ['closed', 'Done'], ['all', 'All']].map(function (x) {
+      return '<button type="button" data-mfilter="' + x[0] + '" aria-pressed="' + (ST.msgFilter === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div><input id="m-search" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off" value="' + esc(ST.msgSearch) + '"></div>';
+  }
+  function listItems() {
+    var s = ST.msgSearch.trim().toLowerCase();
+    var rows = ST.convs.filter(function (c) {
+      if (ST.msgFilter === 'open' && c.status === 'closed') return false;
+      if (ST.msgFilter === 'closed' && c.status !== 'closed') return false;
+      return !s || (guestName(c) + ' ' + (c.last_message_preview || '')).toLowerCase().indexOf(s) >= 0;
+    });
+    if (!rows.length) return '<p class="note">' + (s ? 'No chats match.' : ST.msgFilter === 'open' ? 'No open chats.' : ST.msgFilter === 'closed' ? 'Nothing marked done.' : 'No chats yet.') + '</p>';
+    return rows.map(function (c) {
+      return '<button type="button" class="m-item' + (c.id === ST.convId ? ' on' : '') + (c.unread_count ? ' unread' : '') + '" data-conv="' + esc(c.id) + '">' + avatar(c) +
+        '<span class="m-item-main"><span class="m-item-top"><b>' + esc(guestName(c)) + '</b><small>' + esc(whenShort(c.last_message_at)) + '</small></span>' +
+        '<span class="m-item-bot">' + chTag(c.channel) + '<span class="m-prev">' + esc(c.last_message_preview || '') + '</span>' +
+        (c.unread_count ? '<span class="badge">' + c.unread_count + '</span>' : '') + '</span></span></button>';
+    }).join('');
+  }
+  function threadHtml(c) {
+    var v = venue(), acct = ST.accounts.filter(function (a) { return a.id === c.account_id; })[0], w = replyWindow(c);
+    var head = '<div class="m-head"><button class="mini m-back" type="button" data-act="m-back">‹ Chats</button>' + avatar(c) +
+      '<div class="m-who"><b>' + esc(guestName(c)) + '</b><span>' + chTag(c.channel) + (acct && acct.display_name ? '<small class="dim">' + esc(acct.display_name) + '</small>' : '') + '</span></div>' +
+      '<div class="m-acts">' + (v.configured ? '<button class="mini" type="button" data-act="m-book">Create booking</button>' : '') +
+      '<button class="mini" type="button" data-act="m-status">' + (c.status === 'closed' ? 'Reopen' : 'Done') + '</button></div></div>';
+    var bk = ST.guestBookings.length ? '<div class="m-bookings"><span class="label">Bookings</span>' + ST.guestBookings.map(function (b) {
+      return '<span>' + esc(shortDate(b.starts_at) + ' ' + hm(b.starts_at) + ' · ' + guests(b.party_size) + ' · ' + (STATUS_NAME[b.status] || b.status) + ' · ' + b.ref) + '</span>';
+    }).join('') + '</div>' : '';
+    var body = '<div class="m-msgs" id="m-msgs" aria-live="polite">' + (ST.msgsLoading ? '<p class="loading">Loading…</p>' : msgsHtml()) + '</div>';
+    var link = v.configured && v.enabled;
+    var compose = '<form id="m-form" class="m-compose" novalidate>' + (w.note ? '<p class="m-window' + (w.block ? ' block' : '') + '">' + esc(w.note) + '</p>' : '') +
+      '<div class="m-composer"><textarea id="m-text" rows="2" placeholder="Reply on ' + esc(CH_NAME[c.channel] || '') + '…" aria-label="Reply"' + (w.block ? ' disabled' : '') + '></textarea>' +
+      '<div class="m-send">' + (link ? '<button class="mini" type="button" data-act="m-link"' + (w.block ? ' disabled' : '') + '>Booking link</button>' : '') +
+      '<button class="mini primary" type="submit"' + (w.block || ST.sending ? ' disabled' : '') + '>' + (ST.sending ? 'Sending…' : 'Send') + '</button></div></div></form>';
+    return head + bk + body + compose;
+  }
+  function msgsHtml() {
+    if (!ST.msgs.length) return '<p class="note">No messages yet.</p>';
+    var html = '', day = '';
+    ST.msgs.forEach(function (m) {
+      var d = ymdOf(new Date(m.created_at));
+      if (d !== day) { day = d; html += '<div class="m-day">' + esc(longDate(d)) + '</div>'; }
+      html += msgHtml(m);
+    });
+    return html;
+  }
+  function msgHtml(m) {
+    if (m.type === 'event') return '<div class="m-event">' + esc((m.text || '') + ' · ' + hm(m.created_at)) + '</div>';
+    var out = m.direction === 'out', url = m.media_path ? (ST.media[m.media_path] || {}).url : m.media_url, media = '';
+    if (m.media_path || m.media_url) {
+      if (m.type === 'image' || m.type === 'sticker') {
+        media = url ? '<a class="m-img' + (m.type === 'sticker' ? ' sticker' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(url) +
+          '" alt="' + (m.type === 'sticker' ? 'Sticker' : 'Photo') + '" loading="lazy" referrerpolicy="no-referrer"></a>' : '<span class="dim">Photo…</span>';
+      } else {
+        media = url ? '<a class="m-file" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open ' + esc(m.type === 'file' ? 'file' : m.type) + '</a>' : '<span class="dim">[' + esc(m.type) + ']</span>';
+      }
+    } else if (!m.text && ['image', 'video', 'audio', 'file', 'sticker'].indexOf(m.type) >= 0) {
+      media = '<span class="dim">[' + esc(m.type) + ']</span>';
+    }
+    var who = out ? (m.sent_by ? (ST.me && m.sent_by === ST.me.user_id ? ' · you' : '') : ' · from the app') : '';
+    var meta = hm(m.created_at) + (out ? ' · ' + (MSTATUS[m.status] || m.status) + who : '');
+    return '<div class="m ' + (out ? 'out' : 'in') + (m.status === 'failed' ? ' failed' : '') + (m.type === 'sticker' ? ' stk' : '') + '"><div class="m-bubble">' + media +
+      (m.text ? '<div class="m-text">' + linkify(esc(m.text)) + '</div>' : '') + '</div><div class="m-meta">' + esc(meta) + '</div>' +
+      (m.status === 'failed' && m.error ? '<div class="m-err">' + esc(m.error) + '</div>' : '') + '</div>';
+  }
+  function afterMessages(focusId, selS, selE, prevTop) {
+    var ta = document.getElementById('m-text');
+    if (ta && ST.convId && ST.draft[ST.convId]) ta.value = ST.draft[ST.convId];
+    var box = document.getElementById('m-msgs');
+    if (box) box.scrollTop = (ST.stickBottom || ST.nearBottom) ? box.scrollHeight : prevTop;
+    ST.stickBottom = false;
+    if (focusId) {
+      var el = document.getElementById(focusId);
+      if (el && !el.disabled) { el.focus(); try { if (selS != null) el.setSelectionRange(selS, selE); } catch (x) {} }
+    }
+  }
+
+  function openConv(id) {
+    if (ST.convId !== id) { ST.msgs = []; ST.guestBookings = []; ST.msgsLoading = true; }
+    ST.convId = id; ST.stickBottom = true; ST.nearBottom = true;
+    render();
+    var ta = document.getElementById('m-text'); if (ta && window.matchMedia('(pointer: fine)').matches) ta.focus();
+    return loadThread(id).then(function () { markRead(id); });
+  }
+  function loadThread(id) {
+    var c = conv(id), v = venue(); if (!c) return Promise.resolve();
+    var jobs = [q(sb.from('inbox_messages').select(MSG_COLS).eq('conversation_id', id).order('created_at', { ascending: false }).limit(200))];
+    if (v && v.configured && c.channel === 'whatsapp') {
+      // WhatsApp gives the guest's phone number, so their bookings can be shown beside the chat.
+      jobs.push(q(sb.from('booking_bookings').select('id,ref,starts_at,party_size,status').eq('venue_id', ST.venueId).eq('phone_norm', c.external_user_id)
+        .gte('starts_at', new Date(Date.now() - 12 * 36e5).toISOString()).not('status', 'in', '(cancelled,declined)').order('starts_at').limit(5))
+        .catch(function () { return []; }));
+    }
+    return Promise.all(jobs).then(function (r) {
+      if (ST.convId !== id) return;
+      var tmp = ST.msgs.filter(function (m) { return m.tmp; });
+      ST.msgs = (r[0] || []).reverse().concat(tmp); ST.guestBookings = r[1] || []; ST.msgsLoading = false;
+      signMedia(ST.msgs);
+      if (ST.tab === 'messages') render();
+    }, function (e) { ST.msgsLoading = false; toast(esc(errMsg(e)), true); if (ST.tab === 'messages') render(); });
+  }
+  // Photos and files are private; show them through links that work for an hour.
+  function signMedia(list) {
+    var now = Date.now(), need = [];
+    list.forEach(function (m) {
+      var p = m.media_path, s = p && ST.media[p];
+      if (p && (!s || (!s.pending && now - s.at > 50 * 6e4)) && need.indexOf(p) < 0) need.push(p);
+    });
+    if (!need.length) return;
+    need.forEach(function (p) { ST.media[p] = { pending: true, url: (ST.media[p] || {}).url, at: 0 }; });
+    sb.storage.from('inbox-media').createSignedUrls(need, 3600).then(function (r) {
+      (r.data || []).forEach(function (x) { if (x.path) ST.media[x.path] = { url: x.signedUrl || null, at: Date.now() }; });
+      if (ST.tab === 'messages') render();
+    }, function () { need.forEach(function (p) { delete ST.media[p]; }); });
+  }
+  function markRead(id) {
+    var c = conv(id); if (!c || !c.unread_count) return;
+    c.unread_count = 0; updateBadge();
+    sb.from('inbox_conversations').update({ unread_count: 0 }).eq('id', id).then(function () {}, function () {});
+  }
+  function toggleDone() {
+    var c = conv(ST.convId); if (!c) return;
+    var st = c.status === 'closed' ? 'open' : 'closed';
+    q(sb.from('inbox_conversations').update({ status: st }).eq('id', c.id)).then(function () {
+      c.status = st; toast(st === 'closed' ? 'Marked done.' : 'Reopened.');
+      if (st === 'closed' && ST.msgFilter === 'open') ST.convId = null;
+      render();
+    }, function (e) { toast(esc(errMsg(e)), true); });
+  }
+  function sendReply() {
+    var ta = document.getElementById('m-text'), c = conv(ST.convId), text = ta ? ta.value.trim() : '';
+    if (!text || !c || ST.sending) return;
+    var temp = { id: 'tmp-' + Date.now(), tmp: true, conversation_id: c.id, direction: 'out', type: 'text', text: text, status: 'sending',
+      sent_by: ST.me.user_id, created_at: new Date().toISOString() };
+    ST.sending = true; ST.msgs.push(temp); ST.draft[c.id] = ''; ST.stickBottom = true;
+    render();
+    sb.auth.getSession().then(function (r) {
+      var token = r.data && r.data.session && r.data.session.access_token;
+      return fetch(CFG.url + '/functions/v1/inbox-send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ conversation_id: c.id, text: text })
+      });
+    }).then(function (res) { return res.json().catch(function () { return {}; }); }).then(function (j) {
+      ST.sending = false;
+      ST.msgs = ST.msgs.filter(function (m) { return m.id !== temp.id; });
+      if (!j.ok) {
+        toast(esc(j.error || 'Not sent.'), true);
+        if (!j.message_id) ST.draft[c.id] = text; // nothing was recorded: give the text back
+      }
+      return loadThread(c.id);
+    }, function () {
+      ST.sending = false; temp.status = 'failed'; temp.error = 'Connection problem. Your text is back in the box; try again.';
+      ST.draft[c.id] = text; render();
+    });
+  }
+  function insertBookingLink() {
+    var ta = document.getElementById('m-text'), v = venue(); if (!ta || !v) return;
+    var url = location.origin + ((CFG.pages && CFG.pages[v.id]) || '/book/?venue=' + encodeURIComponent(v.id));
+    var s = ta.selectionStart == null ? ta.value.length : ta.selectionStart, e2 = ta.selectionEnd == null ? s : ta.selectionEnd;
+    var before = ta.value.slice(0, s), add = (before && !/\s$/.test(before) ? ' ' : '') + url + ' ';
+    ta.value = before + add + ta.value.slice(e2);
+    ST.draft[ST.convId] = ta.value; ta.focus();
+    try { ta.setSelectionRange(before.length + add.length, before.length + add.length); } catch (x) {}
+  }
+  function bookFromChat() {
+    var c = conv(ST.convId); if (!c) return;
+    ST.prefill = { name: c.display_name || '', phone: c.channel === 'whatsapp' ? '+' + c.external_user_id : '', notes: 'From ' + (CH_NAME[c.channel] || '') + ' chat' };
+    ST.tab = 'add'; ST.drawer = null; window.scrollTo(0, 0); loadTab();
+  }
+
+  // live updates
+  var inboxTimer = null;
+  function scheduleInbox() {
+    clearTimeout(inboxTimer);
+    inboxTimer = setTimeout(function () { if (ST.tab === 'messages') render(); else updateBadge(); }, 120);
+  }
+  function updateBadge() {
+    var b = document.querySelector('.tabs button[data-tab="messages"]'); if (!b) return;
+    var n = unreadTotal(); b.innerHTML = 'Messages' + (n ? '<span class="badge">' + n + '</span>' : '');
+  }
+  function viewingChat(id) { return ST.tab === 'messages' && ST.convId === id && document.visibilityState === 'visible'; }
+  function onConv(p) {
+    var row = p.new;
+    if (p.eventType === 'DELETE') { var gone = p.old && p.old.id; ST.convs = ST.convs.filter(function (c) { return c.id !== gone; }); return scheduleInbox(); }
+    if (!row || !row.id) return;
+    var i = -1; ST.convs.forEach(function (c, k) { if (c.id === row.id) i = k; });
+    var keep = {}; CONV_COLS.split(',').forEach(function (k) { keep[k] = row[k]; });
+    if (i >= 0) ST.convs[i] = keep; else ST.convs.push(keep);
+    ST.convs.sort(function (a, b) { return String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')); });
+    if (keep.unread_count && viewingChat(keep.id)) markRead(keep.id);
+    scheduleInbox();
+  }
+  function onMsg(p) {
+    var m = p.new; if (!m || !m.id) return;
+    if (m.conversation_id === ST.convId) {
+      var i = -1; ST.msgs.forEach(function (x, k) { if (x.id === m.id) i = k; });
+      if (i >= 0) ST.msgs[i] = m;
+      else {
+        if (m.direction === 'out') ST.msgs = ST.msgs.filter(function (x) { return !(x.tmp && x.text === m.text); });
+        ST.msgs.push(m);
+        ST.msgs.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+      }
+      signMedia([m]);
+    }
+    if (p.eventType === 'INSERT' && m.direction === 'in' && m.type !== 'event' && !viewingChat(m.conversation_id)) {
+      var c = conv(m.conversation_id);
+      toast('<b>New ' + esc((c && CH_NAME[c.channel]) || '') + ' message</b> · ' + esc(guestName(c)) + (m.text ? ' · ' + esc(m.text.slice(0, 80)) : ''));
+      beep();
+    }
+    scheduleInbox();
+  }
+
   // ---------- events ----------
+  app.addEventListener('input', function (e) {
+    if (e.target.id === 'm-search') { ST.msgSearch = e.target.value; var l = document.getElementById('m-list'); if (l) l.innerHTML = listItems(); }
+    else if (e.target.id === 'm-text' && ST.convId) ST.draft[ST.convId] = e.target.value;
+  });
+  app.addEventListener('keydown', function (e) {
+    // Enter sends on a computer (Shift+Enter for a new line); on phones the Send button is used. Never while typing Thai with an IME.
+    if (e.target.id === 'm-text' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && window.matchMedia('(pointer: fine)').matches) {
+      e.preventDefault(); sendReply();
+    }
+  });
+  app.addEventListener('scroll', function (e) {
+    if (e.target.id === 'm-msgs') { var b = e.target; ST.nearBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 60; }
+  }, true);
+  app.addEventListener('load', function (e) {
+    if (e.target.tagName === 'IMG' && ST.nearBottom && e.target.closest('#m-msgs')) { var b = document.getElementById('m-msgs'); b.scrollTop = b.scrollHeight; }
+  }, true);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ST.convId && ST.tab === 'messages') markRead(ST.convId); });
   app.addEventListener('submit', function (e) {
     e.preventDefault();
     var id = e.target.id;
@@ -623,6 +964,7 @@
     else if (id === 'add-form') saveNew();
     else if (id === 'block-form') saveBlock();
     else if (id === 'set-form') saveSettings();
+    else if (id === 'm-form') sendReply();
   });
   app.addEventListener('change', function (e) {
     if (e.target.id === 'venue') { ST.venueId = e.target.value; ST.newCode = null; loadVenue(); }
@@ -636,9 +978,19 @@
     if (el.tagName === 'BUTTON' && el.disabled) return;
     var act = el.getAttribute('data-act');
     if (act === 'authmode') { ST.authMode = ST.authMode === 'signup' ? 'signin' : 'signup'; ST.authMsg = ''; return renderAuth(); }
-    if (act === 'signout') { sb.auth.signOut().then(function () {}, function () {}); ST.me = null; subscribe(); return renderAuth(); }
+    if (act === 'signout') {
+      sb.auth.signOut().then(function () {}, function () {});
+      ST.me = null; ST.convs = []; ST.msgs = []; ST.convId = null; ST.accounts = []; ST.draft = {}; ST.media = {}; ST.inboxVenue = null;
+      subscribe(); return renderAuth();
+    }
+    if (el.hasAttribute('data-conv')) return openConv(el.getAttribute('data-conv'));
+    if (el.hasAttribute('data-mfilter')) { ST.msgFilter = el.getAttribute('data-mfilter'); return render(); }
+    if (act === 'm-back') { ST.convId = null; return render(); }
+    if (act === 'm-status') return toggleDone();
+    if (act === 'm-book') return bookFromChat();
+    if (act === 'm-link') return insertBookingLink();
     if (act === 'sound') { ST.sound = !ST.sound; try { localStorage.setItem('blvd_bk_sound', ST.sound ? 'on' : 'off'); } catch (x) {} if (ST.sound) beep(); return render(); }
-    if (el.hasAttribute('data-tab')) { ST.tab = el.getAttribute('data-tab'); ST.drawer = null; ST.newCode = null; window.scrollTo(0, 0); return loadTab(); }
+    if (el.hasAttribute('data-tab')) { ST.tab = el.getAttribute('data-tab'); ST.drawer = null; ST.newCode = null; ST.prefill = null; window.scrollTo(0, 0); return loadTab(); }
     if (el.hasAttribute('data-view')) { ST.view = el.getAttribute('data-view'); try { localStorage.setItem('blvd_bk_view', ST.view); } catch (x) {} return render(); }
     if (act === 'prev') { ST.date = addDays(ST.date, -1); return loadTab(); }
     if (act === 'next') { ST.date = addDays(ST.date, 1); return loadTab(); }
@@ -665,6 +1017,10 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ST.drawer) { ST.drawer = null; render(); } });
   // keep the day fresh on a host-stand tablet left open all night
   setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && document.visibilityState === 'visible') loadTab(); }, 120000);
+  // and the chat list, in case a live update was missed while the screen slept
+  setInterval(function () {
+    if (ST.me && ST.tab === 'messages' && !ST.sending && document.visibilityState === 'visible') loadInbox().then(function () { if (ST.tab === 'messages') render(); });
+  }, 90000);
 
   // ---------- start ----------
   sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_OUT' && ST.me) { ST.me = null; renderAuth(); } });
