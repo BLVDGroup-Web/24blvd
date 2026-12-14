@@ -3,8 +3,8 @@ window.BOOKING_CONFIG = {
   url: 'https://edysufluwrvolbipzqox.supabase.co',
   key: 'sb_publishable_U6MjsShK-Sm52wspB6QERA_4SkFERBM',
   timezone: 'Asia/Bangkok',
-  // guest booking page for each venue; venues not listed use /book/?venue=<id>
-  pages: { hone: '/honebooking/' },
+  // every venue's guest booking page is /book/?venue=<id>; add an entry here only to give a venue a different address
+  pages: {},
   // photo shown on the venue's booking page and on the "choose a restaurant" page
   photos: {
     hone: '/img/hone.jpg', sampao: '/img/sampao.jpg', amore: '/img/amore.jpg', 'beso-beso': '/img/beso.jpg', lulu: '/img/lulu.jpg',
