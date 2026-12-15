@@ -46,6 +46,9 @@
   function role() { var v = venue(); return ST.me && ST.me.admin ? 'admin' : (v ? v.role : null); }
   function canManage() { var r = role(); return r === 'admin' || r === 'manager'; }
   function tableName(id) { var t = ST.tables.filter(function (x) { return x.id === id; })[0]; return t ? t.name : '—'; }
+  // a booking's main table plus any tables joined to it (e.g. VV1 + VV2)
+  function tablesOf(b) { return [b.table_id].concat(b.joined_table_ids || []).filter(Boolean); }
+  function onTable(b, tid) { return tablesOf(b).indexOf(tid) >= 0; }
   function guests(n) { return n + (n === 1 ? ' guest' : ' guests'); }
 
   function rpc(name, params) { return sb.rpc(name, params || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }
@@ -335,12 +338,14 @@
     var act = document.activeElement, focusId = act && (act.id === 'm-text' || act.id === 'm-search' || act.id === 'g-search') ? act.id : null;
     var selS = focusId ? act.selectionStart : null, selE = focusId ? act.selectionEnd : null;
     var box = document.getElementById('m-msgs'), prevTop = box ? box.scrollTop : 0;
-    var scroll = window.scrollY;
+    var scroll = window.scrollY, sh = document.getElementById('share-text');
+    var shKeep = sh && act === sh ? [sh.selectionStart, sh.selectionEnd, sh.scrollTop] : null;
     app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' +
       (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '');
     window.scrollTo(0, scroll);
     if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
     else if (focusId === 'g-search') { var gs = document.getElementById('g-search'); if (gs) { gs.focus(); try { gs.setSelectionRange(selS, selE); } catch (x) {} } }
+    if (shKeep) { var st2 = document.getElementById('share-text'); if (st2) { st2.focus(); st2.scrollTop = shKeep[2]; try { st2.setSelectionRange(shKeep[0], shKeep[1]); } catch (x) {} } }
   }
 
   // ---------- day ----------
@@ -404,7 +409,7 @@
       grp.tables.forEach(function (t) {
         rows += '<div class="tl-row" data-table="' + esc(t.id) + '"><button type="button" class="tl-name" data-blocktable="' + esc(t.id) + '" title="Block ' + esc(t.name) + '">' +
           esc(t.name) + '<small>' + t.min_seats + '–' + t.max_seats + '</small></button>' +
-          '<div class="tl-track" style="--n:' + hours + '">' + blk(t.id) + bks(shown.filter(function (b) { return b.table_id === t.id; })) + nowLine + '</div></div>';
+          '<div class="tl-track" style="--n:' + hours + '">' + blk(t.id) + bks(shown.filter(function (b) { return onTable(b, t.id); })) + nowLine + '</div></div>';
       });
     });
     var lost = shown.filter(function (b) { return !b.table_id || !ST.tables.some(function (t) { return t.id === b.table_id && t.active; }); });
@@ -445,7 +450,7 @@
   }
   function tableState(t, at) {
     var today = ST.date === serviceToday();
-    var live = ST.bookings.filter(function (b) { return b.table_id === t.id && (b.status === 'confirmed' || b.status === 'seated'); });
+    var live = ST.bookings.filter(function (b) { return onTable(b, t.id) && (b.status === 'confirmed' || b.status === 'seated'); });
     var cur = live.filter(function (b) {
       var end = Date.parse(b.ends_at); if (b.status === 'seated' && today) end = Math.max(end, Date.now()); // still at the table
       return Date.parse(b.starts_at) <= at && at < end;
@@ -500,7 +505,7 @@
         return '<div class="pc-zone"><b>' + esc(g.label) + '</b><span>' + free + ' of ' + g.tables.length + ' free</span></div>';
       }).join('') + '</aside>';
     }
-    var st = states[t.id], day = ST.bookings.filter(function (b) { return b.table_id === t.id && b.status !== 'declined'; });
+    var st = states[t.id], day = ST.bookings.filter(function (b) { return onTable(b, t.id) && b.status !== 'declined'; });
     var now = st.kind === 'free' ? (st.next ? 'Free until ' + hm(st.next.starts_at) : 'Free for the rest of the day')
       : st.kind === 'blocked' ? 'Blocked ' + hm(st.k.starts_at) + '–' + hm(st.k.ends_at) + (st.k.reason ? ' · ' + st.k.reason : '')
       : PLAN_KIND[st.kind] + ' ' + hm(st.b.starts_at) + '–' + hm(st.b.ends_at);
@@ -541,6 +546,18 @@
   }
 
   // ---------- drawer ----------
+  var GUEST_TYPES = [['guest', 'Guest (K’)'], ['influencer', 'Influencer'], ['model', 'Model'], ['other', 'Other']];
+  function sheetFields(px, b) {
+    return '<label class="field"><span>Minimum spend (฿)</span><input id="' + px + '-spend" type="number" min="0" step="500" inputmode="numeric" value="' + (b.min_spend == null ? '' : b.min_spend) + '"></label>' +
+      '<label class="field"><span>AE</span><input id="' + px + '-ae" maxlength="60" value="' + esc(b.ae || '') + '"></label>' +
+      '<label class="field"><span>Guest type</span><select id="' + px + '-type">' + GUEST_TYPES.map(function (g) {
+        return '<option value="' + g[0] + '"' + ((b.guest_type || 'guest') === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label>';
+  }
+  function sheetValues(px) {
+    var v = function (k) { return document.getElementById(px + '-' + k).value.trim(); }, spend = v('spend');
+    if (spend !== '' && !(+spend >= 0)) { toast('Minimum spend must be a number.', true); return null; }
+    return { min_spend: spend === '' ? null : Math.round(+spend), ae: v('ae') || null, guest_type: v('type') || 'guest' };
+  }
   function drawer() {
     var b = ST.drawer, opts = ST.tables.filter(function (t) { return t.active || t.id === b.table_id; });
     var statuses = [['confirmed', 'Booked'], ['seated', 'Seated'], ['finished', 'Finished'], ['no_show', 'No-show'], ['cancelled', 'Cancel']];
@@ -565,6 +582,11 @@
       '<label class="field"><span>Time</span><input id="d-time" type="time" step="900" value="' + esc(hm(b.starts_at)) + '"></label>' +
       '<label class="field"><span>Guests</span><input id="d-party" type="number" min="1" max="500" value="' + b.party_size + '"></label>' +
       '<label class="field"><span>Length (minutes)</span><input id="d-mins" type="number" min="15" step="15" value="' + Math.round((new Date(b.ends_at) - new Date(b.starts_at)) / 6e4) + '"></label></div>' +
+      '<div class="grid2">' + sheetFields('d', b) +
+      '<label class="field"><span>Join tables (hold Ctrl/⌘ to pick more)</span><select id="d-join" multiple size="4">' + tableGroups(opts).map(function (g) {
+        return '<optgroup label="' + esc(g.label) + '">' + g.tables.map(function (t) {
+          return '<option value="' + esc(t.id) + '"' + ((b.joined_table_ids || []).indexOf(t.id) >= 0 ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+        }).join('') + '</optgroup>';}).join('') + '</select></label></div>' +
       '<label class="field" style="margin-top:14px"><span>Staff notes</span><textarea id="d-staff">' + esc(b.staff_notes || '') + '</textarea></label>' +
       '<button class="btn" type="button" data-act="save-booking">Save changes</button>' +
       '<h3>History</h3><div class="history">' + (ST.events.length ? ST.events.map(function (e) {
@@ -594,6 +616,10 @@
       party_size: parseInt(document.getElementById('d-party').value, 10) || b.party_size,
       staff_notes: document.getElementById('d-staff').value.trim() || null };
     if (patch.table_id) { var tb = ST.tables.filter(function (x) { return x.id === patch.table_id; })[0]; if (tb) patch.area = tb.area; }
+    var sheet = sheetValues('d'); if (!sheet) return;
+    Object.keys(sheet).forEach(function (k) { patch[k] = sheet[k]; });
+    patch.joined_table_ids = Array.prototype.map.call(document.getElementById('d-join').selectedOptions, function (o) { return o.value; })
+      .filter(function (id) { return id !== patch.table_id; });
     q(sb.from('booking_bookings').update(patch).eq('id', b.id)).then(function () {
       toast('Saved.'); ST.drawer = null; loadTab();
     }, function (e) { toast(esc(errMsg(e)), true); });
@@ -647,7 +673,7 @@
       '<label class="field"><span>How</span><select id="n-source"><option value="phone">Phone / message</option><option value="walk_in">Walk-in (seat now)</option><option value="staff">Other</option></select></label>' +
       '<label class="field"><span>Name</span><input id="n-name" required maxlength="100" value="' + esc(pf.name || '') + '"></label>' +
       '<label class="field"><span>Phone</span><input id="n-phone" type="tel" maxlength="30" value="' + esc(pf.phone || '') + '"></label>' +
-      '<label class="field"><span>Email</span><input id="n-email" type="email" maxlength="200"></label></div>' +
+      '<label class="field"><span>Email</span><input id="n-email" type="email" maxlength="200"></label>' + sheetFields('n', {}) + '</div>' +
       '<label class="field" style="margin-top:14px"><span>Notes</span><textarea id="n-notes" maxlength="1000">' + esc(pf.notes || '') + '</textarea></label>' +
       '<div class="row" style="margin-top:6px"><button class="btn" id="n-save" type="submit" style="width:auto;flex:1">Add booking</button>' +
       '<button class="btn ghost" type="button" data-act="walkin" style="width:auto;flex:1">Walk-in now</button></div></form></section>';
@@ -655,10 +681,14 @@
   function saveNew() {
     var g = function (id) { return document.getElementById(id).value; };
     var name = g('n-name').trim(); if (!name) { toast('Add the guest’s name.', true); return; }
+    var sheet = sheetValues('n'); if (!sheet) return;
+    var extra = sheet.min_spend != null || sheet.ae || sheet.guest_type !== 'guest';
     rpc('booking_staff_create', {
       p_venue: ST.venueId, p_starts_at: isoService(g('n-date'), g('n-time')), p_party: parseInt(g('n-party'), 10) || 1,
       p_area: g('n-area'), p_table_id: g('n-table') || null, p_name: name, p_phone: g('n-phone'), p_email: g('n-email'),
       p_notes: g('n-notes'), p_source: g('n-source'), p_minutes: null
+    }).then(function (id) {
+      return extra && id ? q(sb.from('booking_bookings').update(sheet).eq('id', id)) : null;
     }).then(function () {
       toast('Booking added.'); ST.date = g('n-date'); ST.prefill = null; ST.tab = 'today'; loadTab();
     }, function (e) { toast(esc(errMsg(e)), true); });
@@ -1082,6 +1112,55 @@
     if (!list.length) lines.push('No bookings yet.');
     return lines.join('\n');
   }
+  // Nightly sheet by table, the way the team posts it in LINE: every table by zone, free ones left blank.
+  var SHEET_LINE = '------------------------------';
+  function kAmount(n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n); }
+  function sheetLabel(b) {
+    var ts = tablesOf(b).map(function (id) { return ST.tables.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean)
+      .sort(function (x, y) { return (x.sort || 0) - (y.sort || 0); });
+    var m = ts.map(function (t) { return /^(.*?)(\d+)$/.exec(t.name); });
+    var run = ts.length > 1 && m.every(function (x, i) { return x && x[1] === m[0][1] && (!i || +x[2] === +m[i - 1][2] + 1); });
+    return run ? m[0][1] + m[0][2] + '-' + m[m.length - 1][2] : ts.map(function (t) { return t.name; }).join('+');
+  }
+  function sheetLine(b) {
+    var type = b.guest_type || 'guest', name = (b.guest_name || '').trim(), who;
+    if (type === 'influencer') who = 'Influ ' + name;
+    else if (type === 'model') who = 'model ' + name;
+    else who = (type === 'guest' && !/^(k\s*['’.]|คุณ|p\s*['’.]|พี่)/i.test(name) ? 'K\'' : '') + name + ' ' + b.party_size + 'pax';
+    var note = (b.staff_notes || b.notes || '').replace(/\s+/g, ' ').trim();
+    return who + (b.min_spend ? '/' + kAmount(b.min_spend) : '') + (b.ae ? ' (AE ' + b.ae + ')' : '') + (note ? ' /' + note : '') +
+      (b.status === 'seated' || b.status === 'finished' ? '✅' : b.status === 'no_show' ? '❌' : '');
+  }
+  function tableDayText() {
+    var list = ST.bookings.filter(function (b) { return ['confirmed', 'seated', 'finished', 'no_show'].indexOf(b.status) >= 0; });
+    var tables = ST.tables.filter(function (t) { return t.active; }), ids = tables.map(function (t) { return t.id; });
+    var lead = {}, taken = {};
+    list.forEach(function (b) {
+      var mine = tables.filter(function (t) { return onTable(b, t.id); }); if (!mine.length) return;
+      (lead[mine[0].id] = lead[mine[0].id] || []).push(b);
+      mine.forEach(function (t) { taken[t.id] = true; });
+    });
+    var d = ST.date.split('-'), pax = list.reduce(function (n, b) { return n + (b.status === 'no_show' ? 0 : b.party_size); }, 0);
+    var lines = ['Date ' + d[2] + '/' + d[1] + '/' + d[0] + ' · ' + dayShort(ST.date).split(' ')[0], venueLabel(),
+      'โต๊ะทั้งหมด ' + tables.length + ' โต๊ะ · จองแล้ว ' + Object.keys(taken).length + ' โต๊ะ · ' + pax + ' pax', SHEET_LINE];
+    tableGroups(tables).forEach(function (g) {
+      lines.push('💥 ' + g.label + ' 💥');
+      g.tables.forEach(function (t) {
+        if (lead[t.id]) lead[t.id].forEach(function (b) { lines.push(sheetLabel(b) + ' : ' + sheetLine(b)); });
+        else if (!taken[t.id]) lines.push(t.name + ' : ');
+      });
+      lines.push(SHEET_LINE);
+    });
+    var loose = list.filter(function (b) { return !tablesOf(b).some(function (id) { return ids.indexOf(id) >= 0; }); });
+    if (loose.length) {
+      lines.push('💥 ยังไม่มีโต๊ะ 💥');
+      loose.forEach(function (b) { lines.push(hm(b.starts_at) + ' : ' + sheetLine(b)); });
+      lines.push(SHEET_LINE);
+    }
+    var req = ST.requests.filter(function (b) { return serviceDateOf(b.starts_at) === ST.date; }).length;
+    if (req) lines.push('รอยืนยัน ' + req + ' คำขอ');
+    return lines.join('\n');
+  }
   function requestsText() {
     var lines = [venueLabel().toUpperCase() + ' · requests waiting (' + ST.requests.length + ')', ''];
     ST.requests.forEach(function (b) {
@@ -1102,13 +1181,19 @@
   }
   function shareModal() {
     var s = ST.share;
+    if (s.live && !s.edited) { s.title = 'Share · ' + dayShort(ST.date); s.text = s.mode === 'table' ? tableDayText() : dayText(); }
     return '<div class="scrim share-scrim" data-act="share-close"></div><aside class="drawer share" role="dialog" aria-label="' + esc(s.title) + '">' +
       '<div class="head"><span class="label">' + esc(s.title) + '</span><button class="mini" type="button" data-act="share-close">Close</button></div>' +
+      (s.live ? '<div class="row share-acts"><div class="seg" role="group" aria-label="Summary">' +
+        '<button type="button" data-act="share-mode" data-mode="table" aria-pressed="' + (s.mode === 'table') + '">By table</button>' +
+        '<button type="button" data-act="share-mode" data-mode="time" aria-pressed="' + (s.mode !== 'table') + '">By time</button></div>' +
+        (s.edited ? '<button class="mini" type="button" data-act="share-refresh">Refresh</button>' : '') + '</div>' : '') +
       '<textarea id="share-text" class="share-text" rows="14" aria-label="Text to share">' + esc(s.text) + '</textarea>' +
       '<div class="row share-acts"><button class="mini primary" type="button" data-act="share-copy">Copy text</button>' +
       '<button class="mini" type="button" data-act="share-line">Send in LINE</button>' +
       (navigator.share ? '<button class="mini" type="button" data-act="share-more">Other apps</button>' : '') + '</div>' +
-      '<p class="note">You can edit the text first. “Send in LINE” opens LINE so you can pick a chat or group.</p></aside>';
+      '<p class="note">' + (s.live ? (s.edited ? 'You edited the text, so it no longer updates. Refresh to start again from the latest bookings. ' :
+        'Updates by itself when a booking changes. ') : '') + 'You can edit the text first. “Send in LINE” opens LINE so you can pick a chat or group.</p></aside>';
   }
   function shareText() { var t = document.getElementById('share-text'); return t ? t.value : (ST.share && ST.share.text) || ''; }
   function copyShare() {
@@ -1672,6 +1757,7 @@
     if (e.target.id === 'm-search') { ST.msgSearch = e.target.value; var l = document.getElementById('m-list'); if (l) l.innerHTML = listItems(); }
     else if (e.target.id === 'g-search') { ST.guestSearch = e.target.value; render(); }
     else if (e.target.id === 'm-text' && ST.convId) ST.draft[ST.convId] = e.target.value;
+    else if (e.target.id === 'share-text' && ST.share) { ST.share.text = e.target.value; if (ST.share.live && !ST.share.edited) { ST.share.edited = true; render(); } }
   });
   app.addEventListener('keydown', function (e) {
     // Enter sends on a computer (Shift+Enter for a new line); on phones the Send button is used. Never while typing Thai with an IME.
@@ -1762,7 +1848,9 @@
     }
     if (el.hasAttribute('data-blk')) return removeBlock(el.getAttribute('data-blk'));
     // sharing
-    if (act === 'share-day') { ST.share = { title: 'Share · ' + dayShort(ST.date), text: dayText() }; return render(); }
+    if (act === 'share-day') { ST.share = { live: true, mode: ST.settings && ST.settings.hold_until ? 'table' : 'time' }; return render(); }
+    if (act === 'share-mode' && ST.share) { ST.share.mode = el.getAttribute('data-mode'); ST.share.edited = false; return render(); }
+    if (act === 'share-refresh' && ST.share) { ST.share.edited = false; return render(); }
     if (act === 'share-req') { ST.share = { title: 'Share · requests', text: requestsText() }; return render(); }
     if (act === 'share-bk' && ST.drawer) { ST.share = { title: 'Share · ' + ST.drawer.ref, text: bookingShareText(ST.drawer) }; return render(); }
     if (act === 'share-close') { ST.share = null; return render(); }
