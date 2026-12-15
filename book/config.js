@@ -5,7 +5,7 @@ window.BOOKING_CONFIG = {
   timezone: 'Asia/Bangkok',
   // every venue's guest booking page is /book/?venue=<id>; add an entry here only to give a venue a different address
   pages: {},
-  // type of venue, for the tabs on the "choose a venue" page (/book/?type=club opens a tab); a venue not listed counts as a restaurant
+  // type of venue: the "choose a venue" page lists them under Restaurants, Clubs, Bars; a venue not listed counts as a restaurant
   categories: {
     hone: 'restaurant', sampao: 'restaurant', amore: 'restaurant', 'beso-beso': 'restaurant', lulu: 'restaurant',
     baccarat: 'club', 'house-of-savoy': 'club', 'upper-house': 'club', 'upper-hong-kong': 'club', '24-blvd': 'bar'

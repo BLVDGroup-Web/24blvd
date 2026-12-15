@@ -15,7 +15,7 @@
   // ---------- words ----------
   var W = {
     en: {
-      book: 'Book a table', loading: 'Loading', pick: 'Choose a venue', cat_restaurant: 'Restaurants', cat_club: 'Clubs', cat_bar: 'Bars', cats: 'Type of venue', pick_go: 'Book', none_open: 'Online booking isn’t open yet.', test_tag: 'Test · staff only', test_note: 'Test mode: only staff signed in to the staff site can see this page. Guests can’t book here yet.', when: 'When', guests: 'Guests', other_date: 'Other date',
+      book: 'Book a table', loading: 'Loading', pick: 'Choose a venue', cat_restaurant: 'Restaurants', cat_club: 'Clubs', cat_bar: 'Bars', pick_go: 'Book', none_open: 'Online booking isn’t open yet.', test_tag: 'Test · staff only', test_note: 'Test mode: only staff signed in to the staff site can see this page. Guests can’t book here yet.', when: 'When', guests: 'Guests', other_date: 'Other date',
       time: 'Time', details: 'Your details', counter: 'Counter', table: 'Table', private: 'Private room',
       counter_note: 'Seats at the counter', table_note: 'Reserved tables',
       bkk_time: 'Times are Bangkok time.', closed_day: 'Closed on this date. Please pick another day.',
@@ -52,7 +52,7 @@
       e_cancel_closed: 'It’s too late to cancel online.', e_network: 'Connection problem. Please try again.'
     },
     th: {
-      book: 'จองโต๊ะ', loading: 'กำลังโหลด', pick: 'เลือกร้าน', cat_restaurant: 'ร้านอาหาร', cat_club: 'คลับ', cat_bar: 'บาร์', cats: 'ประเภทร้าน', pick_go: 'จอง', none_open: 'ยังไม่เปิดให้จองออนไลน์', test_tag: 'ทดสอบ · เฉพาะพนักงาน', test_note: 'โหมดทดสอบ: เห็นได้เฉพาะพนักงานที่ลงชื่อเข้าใช้หน้าพนักงาน ลูกค้ายังจองหน้านี้ไม่ได้', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
+      book: 'จองโต๊ะ', loading: 'กำลังโหลด', pick: 'เลือกร้าน', cat_restaurant: 'ร้านอาหาร', cat_club: 'คลับ', cat_bar: 'บาร์', pick_go: 'จอง', none_open: 'ยังไม่เปิดให้จองออนไลน์', test_tag: 'ทดสอบ · เฉพาะพนักงาน', test_note: 'โหมดทดสอบ: เห็นได้เฉพาะพนักงานที่ลงชื่อเข้าใช้หน้าพนักงาน ลูกค้ายังจองหน้านี้ไม่ได้', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
       time: 'เวลา', details: 'ข้อมูลของคุณ', counter: 'เคาน์เตอร์', table: 'โต๊ะ', private: 'ห้องส่วนตัว',
       counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะที่จองไว้',
       bkk_time: 'เวลาตามเวลาประเทศไทย', closed_day: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น',
@@ -326,8 +326,8 @@
   }
 
   // ---------- render: choose a restaurant (/book/ with no venue) ----------
-  var P = { venues: null, cat: q.get('type') };
-  // venue types come from BOOKING_CONFIG.categories; a venue not listed there counts as a restaurant
+  var P = { venues: null };
+  // venues are shown under Restaurants, Clubs, Bars, from BOOKING_CONFIG.categories; a venue not listed there counts as a restaurant
   var CATS = ['restaurant', 'club', 'bar'];
   function catOf(id) { return (CFG.categories && CFG.categories[id]) || 'restaurant'; }
   function renderPicker() {
@@ -336,17 +336,16 @@
     else if (!P.venues) html += '<p class="loading">' + esc(t('loading')) + '…</p>';
     else if (!P.venues.length) html += '<p class="note">' + esc(t('none_open')) + '</p>';
     else {
-      var have = CATS.filter(function (c) { return P.venues.some(function (v) { return catOf(v.id) === c; }); });
-      var cur = have.indexOf(P.cat) >= 0 ? P.cat : have[0];
-      if (have.length > 1) html += '<div class="cats" role="group" aria-label="' + esc(t('cats')) + '">' + have.map(function (c) {
-        return '<button class="sq label" type="button" data-cat="' + c + '" aria-pressed="' + (c === cur) + '">' + esc(t('cat_' + c)) + '</button>'; }).join('') + '</div>';
-      html += '<div class="venues">' + P.venues.filter(function (v) { return catOf(v.id) === cur; }).map(function (v) {
+      html += CATS.map(function (c) {
+        var list = P.venues.filter(function (v) { return catOf(v.id) === c; });
+        return !list.length ? '' : '<section class="cat" data-cat="' + c + '"><h2 class="cat-head">' + esc(t('cat_' + c)) + '</h2><div class="venues">' + list.map(function (v) {
       var photo = CFG.photos && CFG.photos[v.id], tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
       return '<a class="venue-card" href="' + esc(guestPage(v.id)) + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" width="800" height="500" loading="lazy">' : '') +
-        '<div class="vc-body">' + (v.testing ? '<span class="test-tag label">' + esc(t('test_tag')) + '</span>' : '') + '<h2>' + esc(v.name) + '</h2>' + (tag ? '<p>' + esc(tag) + '</p>' : '') +
+        '<div class="vc-body">' + (v.testing ? '<span class="test-tag label">' + esc(t('test_tag')) + '</span>' : '') + '<h3>' + esc(v.name) + '</h3>' + (tag ? '<p>' + esc(tag) + '</p>' : '') +
         (v.location_note ? '<span class="label dim">' + esc(v.location_note) + '</span>' : '') +
         '<span class="go label">' + esc(t('pick_go')) + ' →</span></div></a>';
-      }).join('') + '</div>';
+        }).join('') + '</div></section>';
+      }).join('');
     }
     app.innerHTML = shell(html);
   }
@@ -444,11 +443,6 @@
     var b = e.target.closest('button, a'); if (!b || !app.contains(b)) return;
     if (b.tagName === 'BUTTON' && b.disabled) return;
     var act = b.getAttribute('data-act');
-    if (b.hasAttribute('data-cat')) {
-      P.cat = b.getAttribute('data-cat');
-      try { var u = new URL(location.href); u.searchParams.set('type', P.cat); history.replaceState(null, '', u.pathname + u.search); } catch (x) {}
-      return render();
-    }
     if (act === 'lang') {
       if (MODE !== 'manage') readForm();
       lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {}
