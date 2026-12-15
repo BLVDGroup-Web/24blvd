@@ -459,7 +459,7 @@
   function spotShape(t) {
     var g = t.geom || [];
     if (t.shape === 'c') return '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '"></circle>';
-    if (t.shape === 'e') return '<ellipse cx="' + g[0] + '" cy="' + g[1] + '" rx="' + g[2] + '" ry="' + g[3] + '"></ellipse>';
+    if (t.shape === 'e') return '<ellipse cx="' + g[0] + '" cy="' + g[1] + '" rx="' + g[2] + '" ry="' + g[3] + '"' + (g[4] ? ' transform="rotate(' + g[4] + ' ' + g[0] + ' ' + g[1] + ')"' : '') + '></ellipse>';
     if (t.shape === 'd') return '<path d="' + esc(String(g)) + '"></path>';
     return '<rect x="' + g[0] + '" y="' + g[1] + '" width="' + g[2] + '" height="' + g[3] + '" rx="' + (g[4] || 6) + '"></rect>';
   }
@@ -505,7 +505,8 @@
       : st.kind === 'blocked' ? 'Blocked ' + hm(st.k.starts_at) + '–' + hm(st.k.ends_at) + (st.k.reason ? ' · ' + st.k.reason : '')
       : PLAN_KIND[st.kind] + ' ' + hm(st.b.starts_at) + '–' + hm(st.b.ends_at);
     return '<aside class="plan-card"><div class="pc-head"><span class="label">' + esc(t.zone || AREA_NAME[t.area]) + '</span><button class="mini" type="button" data-act="pt-close">Close</button></div>' +
-      '<h3>' + esc(t.name) + '</h3><p class="dim">' + (t.min_seats === t.max_seats ? t.max_seats : t.min_seats + '–' + t.max_seats) + (t.max_seats === 1 ? ' seat' : ' guests') + '</p>' +
+      '<h3>' + esc(t.name) + '</h3><p class="pc-seats"><b>' + t.max_seats + (t.max_seats === 1 ? ' seat' : ' seats') + '</b>' +
+        (t.min_seats !== t.max_seats ? ' · for ' + t.min_seats + '–' + t.max_seats + ' guests' : '') + '</p>' +
       '<p class="pc-now ' + st.kind + '">' + esc(now) + '</p>' +
       (st.b ? '<button class="pc-bk" type="button" data-open="' + esc(st.b.id) + '"><b>' + esc(st.b.guest_name) + '</b> · ' + guests(st.b.party_size) + (st.b.notes ? '<small>' + esc(st.b.notes) + '</small>' : '') + '</button>' : '') +
       '<h4>This table on ' + esc(dayShort(ST.date)) + '</h4>' +
@@ -557,9 +558,10 @@
         '<div class="statusrow">' + statuses.map(function (s) {
           return '<button class="mini' + (b.status === s[0] ? ' primary' : '') + (s[0] === 'cancelled' || s[0] === 'no_show' ? ' danger' : '') + '" type="button" data-status="' + s[0] + '"' + (b.status === s[0] ? ' disabled' : '') + '>' + s[1] + '</button>';
         }).join('') + '</div>') +
-      '<h3>Change</h3><div class="grid2"><label class="field"><span>Table</span><select id="d-table"><option value="">No table</option>' + opts.map(function (t) {
-        return '<option value="' + esc(t.id) + '"' + (t.id === b.table_id ? ' selected' : '') + '>' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>';
-      }).join('') + '</select></label>' +
+      '<h3>Change</h3><div class="grid2"><label class="field"><span>Table</span><select id="d-table"><option value="">No table</option>' + tableGroups(opts).map(function (g) {
+        return '<optgroup label="' + esc(g.label) + '">' + g.tables.map(function (t) {
+          return '<option value="' + esc(t.id) + '"' + (t.id === b.table_id ? ' selected' : '') + '>' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>';
+        }).join('') + '</optgroup>';}).join('') + '</select></label>' +
       '<label class="field"><span>Time</span><input id="d-time" type="time" step="900" value="' + esc(hm(b.starts_at)) + '"></label>' +
       '<label class="field"><span>Guests</span><input id="d-party" type="number" min="1" max="500" value="' + b.party_size + '"></label>' +
       '<label class="field"><span>Length (minutes)</span><input id="d-mins" type="number" min="15" step="15" value="' + Math.round((new Date(b.ends_at) - new Date(b.starts_at)) / 6e4) + '"></label></div>' +

@@ -300,6 +300,7 @@ button.tl-name:hover { color: var(--gold); }
 .spot.sel > * { stroke: #2E100B; stroke-width: 5; stroke-dasharray: none; fill: color-mix(in srgb, var(--c) 85%, transparent); }
 .plan-map.dark .spot.sel > * { stroke: #FFF7E8; }
 .plan-map.dark .spot.free > * { fill: color-mix(in srgb, var(--c) 10%, transparent); }
+.plan-map.dark .spot.booked > *, .plan-map.dark .spot.seated > * { fill: color-mix(in srgb, var(--c) 55%, transparent); }
 .plan-card { border: 1.5px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; position: sticky; top: 12px; }
 .plan-card .label { color: var(--gold); }
 .plan-card h3 { font-size: 34px; margin: 0; }
@@ -318,3 +319,5 @@ button.tl-name:hover { color: var(--gold); }
 .plan-hint { margin: 10px 0 0; font-size: 14px; }
 @media (max-width: 899px) { .plan-body { grid-template-columns: minmax(0, 1fr); } .plan-card { position: static; } .plan-time { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .spot > * { transition: none; } }
+.pc-seats { color: var(--dim); }
+.pc-seats b { color: var(--ink); font-weight: 600; }
