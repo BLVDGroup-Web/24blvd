@@ -22,7 +22,7 @@
     // owner tools, alerts, sharing
     allVenues: [], allSettings: [], allAccounts: [], allStaff: [], alerts: [], lineGroups: [], share: null, pwFor: null,
     // LINE bot, guest profiles
-    blockDrawer: null, bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
+    blockDrawer: null, floors: [], floorId: null, planTime: null, planDate: null, planTable: null, bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
   };
   var BOOK_TABS = ['today', 'requests', 'add', 'blocks'];
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
@@ -195,7 +195,7 @@
     if ((ST.tab === 'venues' || ST.tab === 'staff') && !(ST.me && ST.me.admin)) ST.tab = cfg ? 'today' : 'messages';
     if (!cfg && BOOK_TABS.indexOf(ST.tab) >= 0) ST.tab = 'messages';
     if (!cfg) {
-      ST.tables = []; ST.hours = []; ST.settings = null; ST.requests = [];
+      ST.tables = []; ST.hours = []; ST.settings = null; ST.requests = []; ST.floors = [];
       return loadInbox().then(function () { subscribe(); return loadTab(); });
     }
     return Promise.all([
@@ -203,9 +203,12 @@
       q(sb.from('booking_hours').select('*').eq('venue_id', v)),
       q(sb.from('booking_settings').select('*').eq('venue_id', v).maybeSingle()),
       loadRequests(true),
-      loadInbox()
+      loadInbox(),
+      q(sb.from('booking_floors').select('*').eq('venue_id', v).order('sort')).catch(function () { return []; })
     ]).then(function (r) {
       ST.tables = r[0] || []; ST.hours = r[1] || []; ST.settings = r[2];
+      ST.floors = r[5] || []; ST.planTable = null; ST.planTime = null;
+      if (!ST.floors.some(function (f) { return f.id === ST.floorId; })) ST.floorId = ST.floors.length ? ST.floors[0].id : null;
       subscribe();
       return loadTab();
     }, function (e) { toast(esc(errMsg(e)), true); render(); });
@@ -357,6 +360,7 @@
     var active = ST.bookings.filter(function (b) { return ['confirmed', 'seated', 'finished', 'no_show'].indexOf(b.status) >= 0; });
     var covers = active.reduce(function (n, b) { return n + b.party_size; }, 0);
     var count = function (st) { return ST.bookings.filter(function (b) { return b.status === st; }).length; };
+    var view = ST.view === 'plan' && !ST.floors.length ? 'timeline' : ST.view;
     var html = '<section class="panel"><div class="dayhead">' +
       '<button class="sq" type="button" data-act="prev" aria-label="Previous day">‹</button>' +
       '<input type="date" id="day" value="' + ST.date + '" aria-label="Day">' +
@@ -364,13 +368,14 @@
       '<button class="mini" type="button" data-act="today">Today</button>' +
       '<button class="mini" type="button" data-act="share-day">Share</button>' +
       '<button class="mini" type="button" data-act="block-open">Block tables</button>' +
-      '<div class="seg" role="group" aria-label="View"><button type="button" data-view="timeline" aria-pressed="' + (ST.view === 'timeline') + '">Timeline</button>' +
-      '<button type="button" data-view="list" aria-pressed="' + (ST.view === 'list') + '">List</button></div></div>' +
+      '<div class="seg" role="group" aria-label="View"><button type="button" data-view="timeline" aria-pressed="' + (view === 'timeline') + '">Timeline</button>' +
+      '<button type="button" data-view="list" aria-pressed="' + (view === 'list') + '">List</button>' +
+      (ST.floors.length ? '<button type="button" data-view="plan" aria-pressed="' + (view === 'plan') + '">Floor plan</button>' : '') + '</div></div>' +
       '<div class="daytitle">' + esc(longDate(ST.date)) + '</div>' +
       '<div class="stats"><span><b>' + active.length + '</b> bookings</span><span><b>' + covers + '</b> covers</span>' +
       '<span><b>' + count('seated') + '</b> seated</span><span><b>' + count('no_show') + '</b> no-show</span><span><b>' + count('cancelled') + '</b> cancelled</span>' +
       (ST.requests.length ? '<span><b>' + ST.requests.length + '</b> requests waiting</span>' : '') + '</div>';
-    return html + (ST.view === 'list' ? dayList() : timeline()) + '</section>';
+    return html + (view === 'list' ? dayList() : view === 'plan' ? floorPlan() : timeline()) + '</section>';
   }
   function timeline() {
     var w = dayWindow(), span = w.e - w.s, hours = Math.round(span / 36e5);
@@ -394,10 +399,9 @@
       }).join('');
     }
     var rows = '';
-    AREAS.forEach(function (ar) {
-      var ts = ST.tables.filter(function (t) { return t.area === ar && t.active; }); if (!ts.length) return;
-      rows += '<div class="tl-area">' + AREA_NAME[ar] + '</div>';
-      ts.forEach(function (t) {
+    tableGroups(ST.tables.filter(function (t) { return t.active; })).forEach(function (grp) {
+      rows += '<div class="tl-area">' + esc(grp.label) + '</div>';
+      grp.tables.forEach(function (t) {
         rows += '<div class="tl-row" data-table="' + esc(t.id) + '"><button type="button" class="tl-name" data-blocktable="' + esc(t.id) + '" title="Block ' + esc(t.name) + '">' +
           esc(t.name) + '<small>' + t.min_seats + '–' + t.max_seats + '</small></button>' +
           '<div class="tl-track" style="--n:' + hours + '">' + blk(t.id) + bks(shown.filter(function (b) { return b.table_id === t.id; })) + nowLine + '</div></div>';
@@ -409,6 +413,115 @@
     return '<div class="tl"><div class="tl-inner"><div class="tl-head"><div></div><div class="tl-track" style="--n:' + hours + '">' + ticks + '</div></div>' + rows + '</div></div>' +
       (dayWindow().closed ? '<p class="note">Closed on this weekday by opening hours.</p>' : '');
   }
+  // Tables grouped by zone (e.g. Terrace, VIP Zone) when the venue has zones, otherwise by area.
+  function tableGroups(list) {
+    if (!list.some(function (t) { return t.zone; })) {
+      return AREAS.map(function (ar) { return { label: AREA_NAME[ar], tables: list.filter(function (t) { return t.area === ar; }) }; })
+        .filter(function (g) { return g.tables.length; });
+    }
+    var out = [], at = {};
+    list.forEach(function (t) {
+      var k = t.zone || AREA_NAME[t.area];
+      if (!(k in at)) { at[k] = out.length; out.push({ label: k, tables: [] }); }
+      out[at[k]].tables.push(t);
+    });
+    return out;
+  }
+
+  // ---------- floor plan: each floor's picture with its tables, coloured by what's happening at a chosen time ----------
+  var PLAN_KIND = { free: 'Free', booked: 'Booked', seated: 'Seated', blocked: 'Blocked' };
+  function planTime() {
+    if (ST.planTime && ST.planDate === ST.date) return ST.planTime;
+    var w = dayWindow(), t = Date.now();
+    if (!(ST.date === serviceToday() && t >= w.s && t < w.e)) t = Math.min(w.e - 36e5, w.s + 3 * 36e5);
+    ST.planDate = ST.date; ST.planTime = hm(new Date(Math.floor(t / 9e5) * 9e5).toISOString());
+    return ST.planTime;
+  }
+  function planTimes() {
+    var w = dayWindow(), out = [];
+    for (var t = w.s; t < w.e; t += 9e5) out.push(hm(new Date(t).toISOString()));
+    if (out.indexOf(planTime()) < 0) out.push(planTime());
+    return out;
+  }
+  function tableState(t, at) {
+    var today = ST.date === serviceToday();
+    var live = ST.bookings.filter(function (b) { return b.table_id === t.id && (b.status === 'confirmed' || b.status === 'seated'); });
+    var cur = live.filter(function (b) {
+      var end = Date.parse(b.ends_at); if (b.status === 'seated' && today) end = Math.max(end, Date.now()); // still at the table
+      return Date.parse(b.starts_at) <= at && at < end;
+    })[0];
+    if (cur) return { kind: cur.status === 'seated' ? 'seated' : 'booked', b: cur };
+    var k = ST.blocks.filter(function (x) { return (!x.table_id || x.table_id === t.id) && Date.parse(x.starts_at) <= at && at < Date.parse(x.ends_at); })[0];
+    if (k) return { kind: 'blocked', k: k };
+    var next = live.filter(function (b) { return Date.parse(b.starts_at) > at; }).sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); })[0];
+    return { kind: 'free', next: next || null };
+  }
+  function spotShape(t) {
+    var g = t.geom || [];
+    if (t.shape === 'c') return '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '"></circle>';
+    if (t.shape === 'e') return '<ellipse cx="' + g[0] + '" cy="' + g[1] + '" rx="' + g[2] + '" ry="' + g[3] + '"' + (g[4] ? ' transform="rotate(' + g[4] + ' ' + g[0] + ' ' + g[1] + ')"' : '') + '></ellipse>';
+    if (t.shape === 'd') return '<path d="' + esc(String(g)) + '"></path>';
+    return '<rect x="' + g[0] + '" y="' + g[1] + '" width="' + g[2] + '" height="' + g[3] + '" rx="' + (g[4] || 6) + '"></rect>';
+  }
+  function floorPlan() {
+    var fl = ST.floors.filter(function (f) { return f.id === ST.floorId; })[0] || ST.floors[0]; ST.floorId = fl.id;
+    var at = Date.parse(isoService(ST.date, planTime())), times = planTimes();
+    var onFloor = ST.tables.filter(function (t) { return t.active && t.floor_id === fl.id && t.geom; });
+    var states = {}, counts = { free: 0, booked: 0, seated: 0, blocked: 0 };
+    onFloor.forEach(function (t) { var st = tableState(t, at); states[t.id] = st; counts[st.kind]++; });
+    var spots = onFloor.map(function (t) {
+      var st = states[t.id], tip = t.name + ' · ' + PLAN_KIND[st.kind] + (st.b ? ' · ' + st.b.guest_name + ' (' + st.b.party_size + ')' : '');
+      return '<g class="spot ' + st.kind + (t.id === ST.planTable ? ' sel' : '') + '" data-spot="' + esc(t.id) + '" tabindex="0" role="button" aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title>' + spotShape(t) + '</g>';
+    }).join('');
+    var tabs = ST.floors.length > 1 ? '<div class="seg plan-floors" role="group" aria-label="Floor">' + ST.floors.map(function (f) {
+      return '<button type="button" data-floor="' + esc(f.id) + '" aria-pressed="' + (f.id === fl.id) + '">' + esc(f.name) + '</button>';
+    }).join('') + '</div>' : '<span class="label">' + esc(fl.name) + '</span>';
+    return '<div class="plan">' +
+      '<div class="plan-bar">' + tabs + '<div class="plan-time"><span class="label">At</span>' +
+        '<button class="sq" type="button" data-act="pt-prev" aria-label="15 minutes earlier">‹</button>' +
+        '<select id="plan-time" aria-label="Time">' + times.map(function (x) { return '<option' + (x === planTime() ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+        '<button class="sq" type="button" data-act="pt-next" aria-label="15 minutes later">›</button>' +
+        (ST.date === serviceToday() ? '<button class="mini" type="button" data-act="pt-now">Now</button>' : '') + '</div></div>' +
+      '<div class="plan-legend">' + ['free', 'booked', 'seated', 'blocked'].map(function (k) {
+        return '<span><i class="lg ' + k + '"></i>' + PLAN_KIND[k] + ' <b>' + counts[k] + '</b></span>';
+      }).join('') + '</div>' +
+      '<div class="plan-body"><div class="plan-scroll"><div class="plan-map' + (isDark(fl.background) ? ' dark' : '') + '" style="aspect-ratio:' + fl.width + '/' + fl.height + ';background:' + esc(fl.background || '#fff') + '">' +
+        '<img src="' + esc(fl.image) + '" width="' + fl.width + '" height="' + fl.height + '" alt="' + esc(venue().name + ', ' + fl.name) + '">' +
+        '<svg viewBox="0 0 ' + fl.width + ' ' + fl.height + '" aria-label="Tables">' + spots + '</svg></div></div>' +
+      planCard(onFloor, states, at) + '</div>' +
+      (onFloor.length ? '<p class="dim plan-hint">Tap a table to see its bookings, add one or block it.</p>' : '<p class="note">No tables placed on this floor yet.</p>') + '</div>';
+  }
+  function planCard(onFloor, states, at) {
+    var t = onFloor.filter(function (x) { return x.id === ST.planTable; })[0];
+    if (!t) {
+      // nothing picked: free tables per zone
+      return '<aside class="plan-card"><span class="label">At ' + esc(planTime()) + '</span>' + tableGroups(onFloor).map(function (g) {
+        var free = g.tables.filter(function (x) { return states[x.id].kind === 'free'; }).length;
+        return '<div class="pc-zone"><b>' + esc(g.label) + '</b><span>' + free + ' of ' + g.tables.length + ' free</span></div>';
+      }).join('') + '</aside>';
+    }
+    var st = states[t.id], day = ST.bookings.filter(function (b) { return b.table_id === t.id && b.status !== 'declined'; });
+    var now = st.kind === 'free' ? (st.next ? 'Free until ' + hm(st.next.starts_at) : 'Free for the rest of the day')
+      : st.kind === 'blocked' ? 'Blocked ' + hm(st.k.starts_at) + '–' + hm(st.k.ends_at) + (st.k.reason ? ' · ' + st.k.reason : '')
+      : PLAN_KIND[st.kind] + ' ' + hm(st.b.starts_at) + '–' + hm(st.b.ends_at);
+    return '<aside class="plan-card"><div class="pc-head"><span class="label">' + esc(t.zone || AREA_NAME[t.area]) + '</span><button class="mini" type="button" data-act="pt-close">Close</button></div>' +
+      '<h3>' + esc(t.name) + '</h3><p class="pc-seats"><b>' + t.max_seats + (t.max_seats === 1 ? ' seat' : ' seats') + '</b>' +
+        (t.min_seats !== t.max_seats ? ' · for ' + t.min_seats + '–' + t.max_seats + ' guests' : '') + '</p>' +
+      '<p class="pc-now ' + st.kind + '">' + esc(now) + '</p>' +
+      (st.b ? '<button class="pc-bk" type="button" data-open="' + esc(st.b.id) + '"><b>' + esc(st.b.guest_name) + '</b> · ' + guests(st.b.party_size) + (st.b.notes ? '<small>' + esc(st.b.notes) + '</small>' : '') + '</button>' : '') +
+      '<h4>This table on ' + esc(dayShort(ST.date)) + '</h4>' +
+      (day.length ? day.map(function (b) {
+        return '<button class="pc-row" type="button" data-open="' + esc(b.id) + '"><span>' + hm(b.starts_at) + '</span><span>' + esc(b.guest_name) + ' (' + b.party_size + ')</span><span class="dim">' + esc(STATUS_NAME[b.status] || b.status) + '</span></button>';
+      }).join('') : '<p class="dim">No bookings yet.</p>') +
+      '<div class="row pc-actions"><button class="mini primary" type="button" data-act="pt-add">Add booking</button>' +
+      '<button class="mini" type="button" data-blocktable="' + esc(t.id) + '">Block</button></div></aside>';
+  }
+  function isDark(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; var n = parseInt(m[1], 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128; }
+  function planStep(d) {
+    var times = planTimes().sort(function (a, b) { var r = function (x) { return x < '06:00' ? '3' + x : x; }; return r(a) < r(b) ? -1 : 1; }), i = times.indexOf(planTime());
+    ST.planTime = times[Math.max(0, Math.min(times.length - 1, i + d))]; render();
+  }
+
   function dayBlocksNote() {
     if (!ST.blocks.length) return '';
     return '<div class="day-blocks"><span class="label">Blocked</span>' + ST.blocks.map(function (k) {
@@ -445,9 +558,10 @@
         '<div class="statusrow">' + statuses.map(function (s) {
           return '<button class="mini' + (b.status === s[0] ? ' primary' : '') + (s[0] === 'cancelled' || s[0] === 'no_show' ? ' danger' : '') + '" type="button" data-status="' + s[0] + '"' + (b.status === s[0] ? ' disabled' : '') + '>' + s[1] + '</button>';
         }).join('') + '</div>') +
-      '<h3>Change</h3><div class="grid2"><label class="field"><span>Table</span><select id="d-table"><option value="">No table</option>' + opts.map(function (t) {
-        return '<option value="' + esc(t.id) + '"' + (t.id === b.table_id ? ' selected' : '') + '>' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>';
-      }).join('') + '</select></label>' +
+      '<h3>Change</h3><div class="grid2"><label class="field"><span>Table</span><select id="d-table"><option value="">No table</option>' + tableGroups(opts).map(function (g) {
+        return '<optgroup label="' + esc(g.label) + '">' + g.tables.map(function (t) {
+          return '<option value="' + esc(t.id) + '"' + (t.id === b.table_id ? ' selected' : '') + '>' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>';
+        }).join('') + '</optgroup>';}).join('') + '</select></label>' +
       '<label class="field"><span>Time</span><input id="d-time" type="time" step="900" value="' + esc(hm(b.starts_at)) + '"></label>' +
       '<label class="field"><span>Guests</span><input id="d-party" type="number" min="1" max="500" value="' + b.party_size + '"></label>' +
       '<label class="field"><span>Length (minutes)</span><input id="d-mins" type="number" min="15" step="15" value="' + Math.round((new Date(b.ends_at) - new Date(b.starts_at)) / 6e4) + '"></label></div>' +
@@ -518,17 +632,18 @@
 
   // ---------- add ----------
   function viewAdd() {
-    var tbl = ST.tables.filter(function (t) { return t.active; }), pf = ST.prefill || {};
+    var tbl = ST.tables.filter(function (t) { return t.active; }), pf = ST.prefill || {}, area = pf.area || 'table';
     return '<section class="panel"><h2>Add booking</h2>' +
-      (ST.prefill ? '<p class="note" style="padding-top:0">From the chat with ' + esc(pf.name || 'the guest') + '. Check the date, time and guests, then add.</p>' : '') +
+      (pf.table ? '<p class="note" style="padding-top:0">' + esc(tableName(pf.table)) + ' at ' + esc(pf.time) + '. Add the guest and check the details.</p>'
+        : ST.prefill ? '<p class="note" style="padding-top:0">From the chat with ' + esc(pf.name || 'the guest') + '. Check the date, time and guests, then add.</p>' : '') +
       '<form id="add-form" novalidate><div class="grid3">' +
-      '<label class="field"><span>Date</span><input id="n-date" type="date" value="' + ST.date + '" required></label>' +
-      '<label class="field"><span>Time</span><input id="n-time" type="time" step="900" value="19:00" required></label>' +
-      '<label class="field"><span>Guests</span><input id="n-party" type="number" min="1" max="500" value="2" required></label>' +
+      '<label class="field"><span>Date</span><input id="n-date" type="date" value="' + (pf.date || ST.date) + '" required></label>' +
+      '<label class="field"><span>Time</span><input id="n-time" type="time" step="900" value="' + (pf.time || '19:00') + '" required></label>' +
+      '<label class="field"><span>Guests</span><input id="n-party" type="number" min="1" max="500" value="' + (pf.party || 2) + '" required></label>' +
       '<label class="field"><span>Area</span><select id="n-area">' + AREAS.filter(function (a) { return tbl.some(function (t) { return t.area === a; }); }).map(function (a) {
-        return '<option value="' + a + '"' + (a === 'table' ? ' selected' : '') + '>' + AREA_NAME[a] + '</option>'; }).join('') + '</select></label>' +
+        return '<option value="' + a + '"' + (a === area ? ' selected' : '') + '>' + AREA_NAME[a] + '</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>Table</span><select id="n-table"><option value="">Any free table</option>' + tbl.map(function (t) {
-        return '<option value="' + esc(t.id) + '">' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>'; }).join('') + '</select></label>' +
+        return '<option value="' + esc(t.id) + '"' + (t.id === pf.table ? ' selected' : '') + '>' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>How</span><select id="n-source"><option value="phone">Phone / message</option><option value="walk_in">Walk-in (seat now)</option><option value="staff">Other</option></select></label>' +
       '<label class="field"><span>Name</span><input id="n-name" required maxlength="100" value="' + esc(pf.name || '') + '"></label>' +
       '<label class="field"><span>Phone</span><input id="n-phone" type="tel" maxlength="30" value="' + esc(pf.phone || '') + '"></label>' +
@@ -581,9 +696,9 @@
   // Pick several tables at once, or the whole venue.
   function blockForm(pre) {
     var d = blockDefaults(), tbl = ST.tables.filter(function (t) { return t.active; });
-    var groups = AREAS.map(function (ar) {
-      var ts = tbl.filter(function (t) { return t.area === ar; }); if (!ts.length) return '';
-      return '<div class="k-area"><span class="label">' + esc(AREA_NAME[ar]) + '</span><div class="k-tables">' + ts.map(function (t) {
+    var groups = tableGroups(tbl).map(function (grp) {
+      var ts = grp.tables;
+      return '<div class="k-area"><span class="label">' + esc(grp.label) + '</span><div class="k-tables">' + ts.map(function (t) {
         return '<label class="k-t"><input type="checkbox" class="k-tb" value="' + esc(t.id) + '"' + (pre.indexOf(t.id) >= 0 ? ' checked' : '') + '><span>' + esc(t.name) + '</span></label>';
       }).join('') + '</div></div>';
     }).join('');
@@ -1556,6 +1671,7 @@
       e.preventDefault(); sendReply();
     }
     if (e.key === 'Enter' && e.target.tagName === 'TR' && e.target.hasAttribute('data-guest')) openGuest(e.target.getAttribute('data-guest'));
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-spot')) { e.preventDefault(); ST.planTable = e.target.getAttribute('data-spot'); render(); }
   });
   app.addEventListener('scroll', function (e) {
     if (e.target.id === 'm-msgs') { var b = e.target; ST.nearBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 60; }
@@ -1578,6 +1694,7 @@
     else if (id === 'guest-form') saveGuest();
   });
   app.addEventListener('change', function (e) {
+    if (e.target.id === 'plan-time') { ST.planTime = e.target.value; return render(); }
     if (e.target.id === 'k-all' && e.target.checked) app.querySelectorAll('.k-tb').forEach(function (x) { x.checked = false; });
     if (e.target.classList && e.target.classList.contains('k-tb') && e.target.checked) { var ka = document.getElementById('k-all'); if (ka) ka.checked = false; }
     if (e.target.id === 'venue') { ST.venueId = e.target.value; ST.newCode = null; loadVenue(); }
@@ -1587,7 +1704,8 @@
     }
   });
   app.addEventListener('click', function (e) {
-    var el = e.target.closest('button, [data-open], [data-guest], .scrim'); if (!el || !app.contains(el)) return;
+    var el = e.target.closest('button, [data-open], [data-guest], [data-spot], .scrim'); if (!el || !app.contains(el)) return;
+    if (el.hasAttribute('data-spot')) { var sp = el.getAttribute('data-spot'); ST.planTable = ST.planTable === sp ? null : sp; return render(); }
     if (el.tagName === 'BUTTON' && el.disabled) return;
     var act = el.getAttribute('data-act');
     if (act === 'authmode') { ST.authMode = ST.authMode === 'signup' ? 'signin' : 'signup'; ST.authMsg = ''; return renderAuth(); }
@@ -1621,6 +1739,17 @@
     if (act === 'block-open') { ST.drawer = null; ST.blockDrawer = { tables: [] }; return render(); }
     if (el.hasAttribute('data-blocktable')) { ST.drawer = null; ST.blockDrawer = { tables: [el.getAttribute('data-blocktable')] }; return render(); }
     if (act === 'block-close') { ST.blockDrawer = null; return render(); }
+    // floor plan
+    if (el.hasAttribute('data-floor')) { ST.floorId = el.getAttribute('data-floor'); ST.planTable = null; return render(); }
+    if (act === 'pt-prev') return planStep(-1);
+    if (act === 'pt-next') return planStep(1);
+    if (act === 'pt-now') { ST.planTime = null; return render(); }
+    if (act === 'pt-close') { ST.planTable = null; return render(); }
+    if (act === 'pt-add') {
+      var pt = ST.tables.filter(function (x) { return x.id === ST.planTable; })[0];
+      ST.prefill = { table: pt.id, area: pt.area, time: planTime(), date: ST.date, party: Math.min(pt.max_seats, Math.max(pt.min_seats, 2)) };
+      ST.tab = 'add'; window.scrollTo(0, 0); return loadTab();
+    }
     if (el.hasAttribute('data-blk')) return removeBlock(el.getAttribute('data-blk'));
     // sharing
     if (act === 'share-day') { ST.share = { title: 'Share · ' + dayShort(ST.date), text: dayText() }; return render(); }
