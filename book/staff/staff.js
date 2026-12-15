@@ -230,6 +230,8 @@
       ]).then(function (r) { ST.bookings = r[0] || []; ST.blocks = r[1] || []; });
     } else if (ST.tab === 'requests') {
       p = loadRequests(true);
+    } else if (ST.tab === 'payments') {
+      p = loadPayments();
     } else if (ST.tab === 'messages') {
       p = loadInbox().then(function () {
         if (ST.convId && conv(ST.convId)) return loadThread(ST.convId);
@@ -310,6 +312,7 @@
     if (cfg) list.push(['today', 'Day'], ['requests', 'Requests']);
     list.push(['messages', 'Messages']);
     if (cfg) list.push(['add', 'Add booking'], ['blocks', 'Blocks']);
+    if (cfg && ST.settings && ST.settings.deposit_requests) list.push(['payments', 'Payments']);
     list.push(['guests', 'Booking list']);
     if (canManage()) list.push(['settings', cfg ? 'Settings' : 'Team']);
     if (ST.me && ST.me.admin) list.push(['venues', 'Venues'], ['staff', 'Staff']);
@@ -332,7 +335,7 @@
       body = ST.tab === 'settings' ? viewTeam() : '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
         (ST.me.admin ? ' Switch it on in <button class="linkbtn" type="button" data-tab="venues">Venues</button>.' : ' Ask an admin to switch it on.') + '</p></section>';
     } else {
-      body = { today: viewDay, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings }[ST.tab]();
+      body = { today: viewDay, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings, payments: viewPayments }[ST.tab]();
     }
     // keep what staff are typing, where the cursor is and the chat scroll position across redraws
     var act = document.activeElement, focusId = act && (act.id === 'm-text' || act.id === 'm-search' || act.id === 'g-search') ? act.id : null;
@@ -642,13 +645,146 @@
           '<span class="label">' + esc(b.ref) + '</span></div>' +
           '<div><b>' + esc(b.guest_name) + '</b> · ' + esc(guests(b.party_size)) + (b.area === 'private' ? ' · wants the private room' : '') + '</div>' +
           '<div><a href="tel:' + esc(b.phone.replace(/[^\d+]/g, '')) + '">' + esc(b.phone) + '</a>' + (b.email ? ' · <a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a>' : '') + '</div>' +
-          (b.notes ? '<div class="dim">' + esc(b.notes) + '</div>' : '') +
-          '<div class="actions"><select class="req-table" aria-label="Table">' + fit.map(function (t) {
+          (b.notes ? '<div class="dim">' + esc(b.notes) + '</div>' : '') + (b.pay_method ? depositInfo(b) : '') +
+          (b.pay_method ? depositActions(b, fit) : '<div class="actions"><select class="req-table" aria-label="Table">' + fit.map(function (t) {
             return '<option value="' + esc(t.id) + '">' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>';
           }).join('') + '</select><input class="req-time" type="time" step="900" value="' + esc(hm(b.starts_at)) + '" aria-label="Time">' +
-          '<button class="mini primary req-confirm" type="button">Confirm</button><button class="mini danger req-decline" type="button">Decline</button></div></article>';
+          '<button class="mini primary req-confirm" type="button">Confirm</button><button class="mini danger req-decline" type="button">Decline</button></div>') + '</article>';
       }).join('') + '</div></section>';
   }
+  // ---------- club deposits: staff send the amount (and card link), the guest pays, staff approve ----------
+  function money(n) { return '฿' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function depositInfo(b) {
+    var st = b.pay_status, amt = b.deposit_amount ? money(b.deposit_amount) : '';
+    var label = !st ? 'Needs deposit: pick the table, enter the amount, send the payment request'
+      : st === 'due' ? 'Awaiting payment · ' + amt + ' · until ' + hm(b.pay_due_at)
+      : st === 'submitted' ? (b.pay_method === 'card' ? 'Guest says paid by card: check, then approve · ' : 'Slip sent: check it, then approve · ') + amt
+      : st === 'expired' ? 'Payment time ran out: send a new payment request or decline' : st;
+    return '<div><span class="label">Pays by ' + (b.pay_method === 'card' ? 'card' : 'Thai QR') + '</span>' +
+      (b.nationality ? ' · ' + esc(countryName(b.nationality)) : '') + '</div><div class="pay-st ' + esc(st || 'none') + '">' + esc(label) + '</div>';
+  }
+  function depositActions(b, fit) {
+    var st = b.pay_status;
+    if (!st || st === 'expired') {
+      return '<div class="actions"><select class="req-table" aria-label="Table">' + fit.map(function (t) {
+          return '<option value="' + esc(t.id) + '"' + (t.id === b.table_id ? ' selected' : '') + '>' + esc(t.name) + ' (' + t.min_seats + '–' + t.max_seats + ')</option>';
+        }).join('') + '</select>' +
+        '<input class="req-amount" type="number" min="1" step="100" inputmode="numeric" placeholder="Deposit ฿" aria-label="Deposit (baht)" value="' + esc(b.deposit_amount || '') + '">' +
+        (b.pay_method === 'card' ? '<input class="req-link" type="url" placeholder="Card payment link (https://…)" aria-label="Card payment link" value="' + esc(b.pay_link || '') + '">' : '') +
+        '<button class="mini primary req-pay" type="button">Send payment request</button><button class="mini danger req-decline" type="button">Decline</button></div>';
+    }
+    return '<div class="actions"><span class="dim">Table ' + esc(tableName(b.table_id)) + '</span>' +
+      '<button class="mini req-msg" type="button">Message to guest</button>' +
+      (st === 'submitted' && b.pay_method !== 'card' ? '<button class="mini req-slip" type="button">View slip</button>' : '') +
+      '<label class="mini file-btn">Add receipt<input class="req-receipt" type="file" accept="image/*,application/pdf" hidden></label>' +
+      '<button class="mini primary req-approve" type="button">Approve</button><button class="mini danger req-decline" type="button">Decline</button></div>';
+  }
+  function guestPayMsg(b) {
+    var v = venue(), link = location.origin + '/book/manage/?t=' + b.token, amt = b.deposit_amount ? money(b.deposit_amount) : '';
+    var mins = (ST.settings && ST.settings.pay_minutes) || 30, until = b.pay_due_at ? hm(b.pay_due_at) : '';
+    if (b.lang === 'th') return 'สวัสดี คุณ' + b.guest_name + '\n' + v.name + ' จองโต๊ะ ' + tableName(b.table_id) + ' วันที่ ' + shortDate(b.starts_at) + ' สำหรับ ' +
+      b.party_size + ' ท่าน ไว้ให้แล้ว\nมัดจำ ' + amt + ' กรุณาชำระภายใน ' + mins + ' นาที' + (until ? ' (ภายใน ' + until + ' น.)' : '') + ' ที่ลิงก์นี้:\n' + link +
+      '\nหากไม่ชำระภายในเวลา โต๊ะจะถูกปล่อยให้ลูกค้าท่านอื่น ขอบคุณ';
+    return 'Hi ' + b.guest_name + ',\nYour table at ' + v.name + ' on ' + shortDate(b.starts_at) + ' for ' + b.party_size + ' guests is held for you (table ' +
+      tableName(b.table_id) + ').\nDeposit: ' + amt + '. Please pay within ' + mins + ' minutes' + (until ? ' (by ' + until + ')' : '') + ' here:\n' + link +
+      '\nIf it isn’t paid in time, the table is released. Thank you!';
+  }
+  function reqOf(card) { var id = card.getAttribute('data-id'); return ST.requests.filter(function (x) { return x.id === id; })[0]; }
+  function sendPayRequest(card) {
+    var b = reqOf(card), amt = Number(card.querySelector('.req-amount').value), linkEl = card.querySelector('.req-link');
+    var link = linkEl ? linkEl.value.trim() : '';
+    if (!(amt > 0)) return toast('Enter the deposit amount.', true);
+    if (b.pay_method === 'card' && !/^https:\/\//.test(link)) return toast('Paste the card payment link (it starts with https://).', true);
+    rpc('booking_pay_request', { p_id: b.id, p_table_id: card.querySelector('.req-table').value, p_amount: amt, p_link: link || null }).then(function () {
+      return loadRequests(true).then(function () {
+        var nb = ST.requests.filter(function (x) { return x.id === b.id; })[0] || b;
+        toast('Table held. Send the guest the message.'); ST.share = { title: 'Message to guest', text: guestPayMsg(nb) }; render();
+      });
+    }, function (e) { toast(e && e.code === '23P01' ? 'That table is already booked or held at this time. Pick another.' : esc(errMsg(e)), true); });
+  }
+  function openFile(path) {
+    var w = window.open('', '_blank');
+    sb.storage.from('booking-payments').createSignedUrl(path, 600).then(function (x) {
+      if (x.error || !x.data) throw x.error; if (w) w.location = x.data.signedUrl; else location.href = x.data.signedUrl;
+    }).catch(function () { if (w) w.close(); toast('Couldn’t open the file.', true); });
+  }
+  function viewSlip(b) {
+    q(sb.from('booking_payments').select('file_path').eq('booking_id', b.id).not('file_path', 'is', null).order('created_at', { ascending: false }).limit(1)).then(function (r) {
+      if (!r || !r[0]) return toast('No slip yet.', true);
+      openFile(r[0].file_path);
+    }, function (e) { toast(esc(errMsg(e)), true); });
+  }
+  function addReceipt(input) {
+    var card = input.closest('.req-card'), b = reqOf(card), file = input.files && input.files[0]; if (!file) return;
+    var ext = ((file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5)) || 'jpg', path = b.token + '/' + Date.now() + '-receipt.' + ext;
+    sb.storage.from('booking-payments').upload(path, file, { contentType: file.type || undefined }).then(function (x) {
+      if (x.error) throw x.error;
+      return rpc('booking_pay_add', { p_id: b.id, p_path: path, p_amount: null, p_note: 'Receipt added by staff' });
+    }).then(function () { toast('Receipt saved.'); }, function () { toast('Couldn’t save the receipt.', true); });
+  }
+  function approvePay(card) {
+    var b = reqOf(card);
+    rpc('booking_pay_approve', { p_id: b.id }).then(function () { toast('Approved. The booking is confirmed.'); loadRequests(true).then(render); },
+      function (e) { toast(esc(errMsg(e)), true); });
+  }
+
+  // ---------- payments (deposits) for the accountants ----------
+  function loadPayments() {
+    var today = ymdOf(new Date());
+    ST.payTo = ST.payTo || today; ST.payFrom = ST.payFrom || today.slice(0, 8) + '01';
+    return q(sb.from('booking_payments').select('*, booking:booking_bookings(ref,guest_name,starts_at,party_size,phone)').eq('venue_id', ST.venueId)
+      .gte('created_at', isoAt(ST.payFrom, '00:00')).lt('created_at', isoAt(addDays(ST.payTo, 1), '00:00')).order('created_at', { ascending: false }))
+      .then(function (r) { ST.payments = r || []; });
+  }
+  function viewPayments() {
+    var rows = ST.payments || [], total = rows.reduce(function (n, r) { return n + Number(r.amount || 0); }, 0);
+    return '<section class="panel"><h2>Payments · ' + esc(venue().name) + '</h2>' +
+      '<div class="grid3"><label class="field"><span>From</span><input type="date" id="pay-from" value="' + esc(ST.payFrom || '') + '"></label>' +
+      '<label class="field"><span>To</span><input type="date" id="pay-to" value="' + esc(ST.payTo || '') + '"></label></div>' +
+      '<p class="note">' + rows.length + ' payment' + (rows.length === 1 ? '' : 's') + ' · ' + money(total) + ' ' +
+      '<button class="mini" type="button" data-act="pay-csv">Download spreadsheet</button> <button class="mini primary" type="button" data-act="pay-zip">Download all (slips + spreadsheet)</button></p>' +
+      (rows.length ? '<div class="scroll-x"><table class="edit-table"><thead><tr><th>Paid</th><th>Reference</th><th>Guest</th><th>Method</th><th>Amount</th><th>Checked</th><th>File</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var b = r.booking || {};
+          return '<tr class="pay-row"><td>' + esc(shortDate(r.created_at) + ' ' + hm(r.created_at)) + '</td><td>' + esc(b.ref || '') + '</td><td>' + esc(b.guest_name || '') + '</td>' +
+            '<td>' + (r.method === 'card' ? 'Card' : 'Thai QR') + (r.added_by === 'staff' ? ' · receipt' : '') + '</td><td>' + esc(money(r.amount)) + '</td>' +
+            '<td>' + (r.verified_at ? 'Yes' : '—') + '</td><td>' + (r.file_path ? '<button class="mini" type="button" data-act="pay-file" data-path="' + esc(r.file_path) + '">View</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<p class="note">No payments in these dates.</p>') + '</section>';
+  }
+  function payCsv() {
+    var cell = function (x) { x = x == null ? '' : String(x); return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    var lines = [['Paid at', 'Reference', 'Guest', 'Phone', 'Visit date', 'Guests', 'Method', 'Added by', 'Amount (THB)', 'Checked', 'Checked at', 'File', 'Note'].join(',')];
+    (ST.payments || []).forEach(function (r) {
+      var b = r.booking || {};
+      lines.push([shortDate(r.created_at) + ' ' + hm(r.created_at), b.ref, b.guest_name, b.phone, b.starts_at ? serviceDateOf(b.starts_at) : '', b.party_size,
+        r.method === 'card' ? 'Card' : 'Thai QR', r.added_by, r.amount, r.verified_at ? 'yes' : 'no', r.verified_at ? shortDate(r.verified_at) + ' ' + hm(r.verified_at) : '',
+        r.file_path ? payFileName(r) : '', r.note].map(cell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n');
+  }
+  function payFileName(r) {
+    var b = r.booking || {}, ext = (String(r.file_path).split('.').pop() || 'jpg').slice(0, 5);
+    return [b.ref || 'booking', r.method === 'card' ? 'card' : 'qr', r.added_by === 'staff' ? 'receipt' : 'slip', String(r.amount || '').replace(/\.00$/, ''), r.id.slice(0, 4)].join('-') + '.' + ext;
+  }
+  function saveBlob(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function payBase() { return 'payments-' + slugify(venue().name) + '-' + ST.payFrom + '-to-' + ST.payTo; }
+  function payZip() {
+    var rows = (ST.payments || []).filter(function (r) { return r.file_path; });
+    toast('Preparing ' + rows.length + ' file' + (rows.length === 1 ? '' : 's') + '…');
+    var lib = window.JSZip ? Promise.resolve() : new Promise(function (ok, bad) {
+      var sc = document.createElement('script'); sc.src = '/book/vendor/jszip.min.js'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+    });
+    lib.then(function () {
+      var zip = new window.JSZip(); zip.file(payBase() + '.csv', payCsv());
+      return Promise.all(rows.map(function (r) {
+        return sb.storage.from('booking-payments').download(r.file_path).then(function (x) { if (x.data) zip.file(payFileName(r), x.data); });
+      })).then(function () { return zip.generateAsync({ type: 'blob' }); });
+    }).then(function (blob) { saveBlob(blob, payBase() + '.zip'); toast('Downloaded.'); }, function () { toast('Couldn’t make the download.', true); });
+  }
+
   function confirmRequest(card) {
     var id = card.getAttribute('data-id'), b = ST.requests.filter(function (x) { return x.id === id; })[0];
     var t = card.querySelector('.req-time').value, start = null;
@@ -794,6 +930,14 @@
       num('book_ahead_days', 'Book up to (days ahead)', 1, 365) + num('cutoff_minutes', 'Online closes before (min)', 0, 2880, 15) +
       num('cancel_cutoff_minutes', 'Guest can cancel until (min before)', 0, 10080, 15) + num('late_hold_minutes', 'Hold table for late guests (min)', 0, 120, 5) +
       '<label class="field"><span>Hold tables until (optional, e.g. 23:00; replaces the minutes above)</span><input type="time" step="900" data-set="hold_until" value="' + esc((s.hold_until || '').slice(0, 5)) + '"></label>' + '</div>' +
+      '<h3>Club requests with a deposit</h3><div class="grid3">' +
+      '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="deposit_requests"' + (s.deposit_requests ? ' checked' : '') + '><span>Guests send a request and pay a deposit (Thai QR or card); staff approve</span></label>' +
+      num('pay_minutes', 'Minutes to pay (table held)', 5, 1440, 5) +
+      '<label class="field"><span>PromptPay ID (phone or tax ID, for the QR)</span><input data-set="promptpay_id" inputmode="numeric" maxlength="15" value="' + esc(s.promptpay_id || '') + '"></label>' +
+      '<label class="field"><span>PromptPay account name</span><input data-set="promptpay_name" maxlength="120" value="' + esc(s.promptpay_name || '') + '"></label>' +
+      '<label class="field" style="grid-column:1/-1"><span>Conditions (English, one per line; the arrive-by time is added first)</span><textarea data-set="conditions" rows="6" maxlength="4000">' + esc(s.conditions || '') + '</textarea></label>' +
+      '<label class="field" style="grid-column:1/-1"><span>Conditions (Thai, one per line)</span><textarea data-set="conditions_th" rows="6" maxlength="4000">' + esc(s.conditions_th || '') + '</textarea></label>' +
+      '</div>' +
       '<button class="btn" type="submit">Save venue and rules</button></form></div>' +
       '<div class="section"><h3>Opening hours</h3><p class="note" style="padding-top:0">A closing time at or before the opening time means after midnight (17:00 → 00:00 runs to midnight).</p>' +
       '<div class="scroll-x"><table class="edit-table"><thead><tr><th>Day</th><th>Open</th><th>Close</th><th>Closed</th></tr></thead><tbody>' +
@@ -852,6 +996,7 @@
       var k = el.getAttribute('data-set');
       patch[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? parseInt(el.value, 10) : (el.value.trim() || null);
     });
+    if (patch.promptpay_id) patch.promptpay_id = patch.promptpay_id.replace(/\D/g, '');
     q(sb.from('booking_settings').update(patch).eq('venue_id', ST.venueId).select().maybeSingle()).then(function (s) {
       if (s) ST.settings = s; toast('Saved.'); rpc('booking_me').then(function (me) { ST.me = me; render(); });
     }, function (e) { toast(esc(errMsg(e)), true); });
@@ -1794,6 +1939,11 @@
   });
   app.addEventListener('change', function (e) {
     if (e.target.id === 'plan-time') { ST.planTime = e.target.value; return render(); }
+    if ((e.target.id === 'pay-from' || e.target.id === 'pay-to') && e.target.value) {
+      if (e.target.id === 'pay-from') ST.payFrom = e.target.value; else ST.payTo = e.target.value;
+      return loadPayments().then(render);
+    }
+    if (e.target.classList && e.target.classList.contains('req-receipt')) return addReceipt(e.target);
     if (e.target.id === 'k-all' && e.target.checked) app.querySelectorAll('.k-tb').forEach(function (x) { x.checked = false; });
     if (e.target.classList && e.target.classList.contains('k-tb') && e.target.checked) { var ka = document.getElementById('k-all'); if (ka) ka.checked = false; }
     if (e.target.id === 'venue') { ST.venueId = e.target.value; ST.newCode = null; loadVenue(); }
@@ -1886,6 +2036,13 @@
     if (el.hasAttribute('data-status') && ST.drawer) return setStatus(ST.drawer.id, el.getAttribute('data-status'));
     if (act === 'save-booking') return saveBooking();
     if (el.classList.contains('req-confirm')) return confirmRequest(el.closest('.req-card'));
+    if (el.classList.contains('req-pay')) return sendPayRequest(el.closest('.req-card'));
+    if (el.classList.contains('req-approve')) return approvePay(el.closest('.req-card'));
+    if (el.classList.contains('req-slip')) return viewSlip(reqOf(el.closest('.req-card')));
+    if (el.classList.contains('req-msg')) { ST.share = { title: 'Message to guest', text: guestPayMsg(reqOf(el.closest('.req-card'))) }; return render(); }
+    if (act === 'pay-csv') return saveBlob(new Blob([payCsv()], { type: 'text/csv;charset=utf-8' }), payBase() + '.csv');
+    if (act === 'pay-zip') return payZip();
+    if (act === 'pay-file') return openFile(el.getAttribute('data-path'));
     if (el.classList.contains('req-decline')) { var c = el.closest('.req-card'); return q(sb.from('booking_bookings').update({ status: 'declined' }).eq('id', c.getAttribute('data-id'))).then(function () { toast('Declined.'); loadRequests(true).then(render); }, function (x) { toast(esc(errMsg(x)), true); }); }
     if (act === 'walkin') return walkIn();
     if (el.hasAttribute('data-unblock')) return q(sb.from('booking_blocks').delete().eq('id', el.getAttribute('data-unblock'))).then(function () { toast('Block removed.'); loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
