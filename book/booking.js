@@ -17,7 +17,7 @@
     en: {
       book: 'Book a table', loading: 'Loading', pick: 'Choose a restaurant', pick_go: 'Book', none_open: 'Online booking isn’t open yet.', test_tag: 'Test · staff only', test_note: 'Test mode: only staff signed in to the staff site can see this page. Guests can’t book here yet.', when: 'When', guests: 'Guests', other_date: 'Other date',
       time: 'Time', details: 'Your details', counter: 'Counter', table: 'Table', private: 'Private room',
-      counter_note: 'Seats at the counter', table_note: 'Tables in the dining room',
+      counter_note: 'Seats at the counter', table_note: 'Reserved tables',
       bkk_time: 'Times are Bangkok time.', closed_day: 'Closed on this date. Please pick another day.',
       full_day: 'Fully booked for {n} on this date. Try another date, or send a request.',
       name: 'Name', phone: 'Phone', email: 'Email (optional)', occasion: 'Occasion', notes: 'Allergies or notes',
@@ -53,7 +53,7 @@
     th: {
       book: 'จองโต๊ะ', loading: 'กำลังโหลด', pick: 'เลือกร้านอาหาร', pick_go: 'จอง', none_open: 'ยังไม่เปิดให้จองออนไลน์', test_tag: 'ทดสอบ · เฉพาะพนักงาน', test_note: 'โหมดทดสอบ: เห็นได้เฉพาะพนักงานที่ลงชื่อเข้าใช้หน้าพนักงาน ลูกค้ายังจองหน้านี้ไม่ได้', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
       time: 'เวลา', details: 'ข้อมูลของคุณ', counter: 'เคาน์เตอร์', table: 'โต๊ะ', private: 'ห้องส่วนตัว',
-      counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะในห้องอาหาร',
+      counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะที่จองไว้',
       bkk_time: 'เวลาตามเวลาประเทศไทย', closed_day: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น',
       full_day: 'วันนี้เต็มสำหรับ {n} ท่าน ลองเลือกวันอื่น หรือส่งคำขอจอง',
       name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล (ไม่บังคับ)', occasion: 'โอกาสพิเศษ', notes: 'แพ้อาหาร หรือหมายเหตุ',
