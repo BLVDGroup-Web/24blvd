@@ -22,6 +22,12 @@
       full_day: 'Fully booked for {n} on this date. Try another date, or send a request.',
       name: 'Name', phone: 'Phone', email: 'Email', nationality: 'Nationality', choose: 'Choose', occasion: 'Occasion', notes: 'Special request (optional)', notes_ph: 'Allergies, seating, celebrations',
       join: 'Join 24 BLVD Friends & Family for promotions and events (optional).',
+      pass: 'Create a password', pass_hint: 'At least 8 characters. Sign in with your email and this password to see your bookings.',
+      e_pass: 'Your password needs at least 8 characters.', my_bookings: 'My bookings',
+      acc_ready: 'Your Friends & Family account is ready. Sign in with {email} to see your bookings.',
+      acc_exists: 'You already have an account with {email}. Sign in to add this booking to it.',
+      acc_failed: 'We couldn’t create your account just now, but your booking is confirmed.',
+      acc_signed_in: 'You’re signed in, so this booking will be saved to your account.',
       occ_none: 'None', occ_birthday: 'Birthday', occ_anniversary: 'Anniversary', occ_business: 'Business',
       consent: 'I agree that {venue} and the other 24 BLVD venues may keep my name, phone, email and nationality to look after my bookings and visits.',
       privacy: 'Privacy note',
@@ -60,6 +66,12 @@
       full_day: 'วันนี้เต็มสำหรับ {n} ท่าน ลองเลือกวันอื่น หรือส่งคำขอจอง',
       name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล', nationality: 'สัญชาติ', choose: 'เลือก', occasion: 'โอกาสพิเศษ', notes: 'คำขอพิเศษ (ไม่บังคับ)', notes_ph: 'แพ้อาหาร ที่นั่ง หรือโอกาสพิเศษ',
       join: 'สมัคร 24 BLVD Friends & Family เพื่อรับโปรโมชันและข่าวกิจกรรม (ไม่บังคับ)',
+      pass: 'ตั้งรหัสผ่าน', pass_hint: 'อย่างน้อย 8 ตัวอักษร ใช้อีเมลและรหัสผ่านนี้เข้าสู่ระบบเพื่อดูการจองของคุณ',
+      e_pass: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', my_bookings: 'การจองของฉัน',
+      acc_ready: 'บัญชี Friends & Family ของคุณพร้อมแล้ว เข้าสู่ระบบด้วย {email} เพื่อดูการจองของคุณ',
+      acc_exists: 'คุณมีบัญชีที่ใช้ {email} อยู่แล้ว เข้าสู่ระบบเพื่อเพิ่มการจองนี้ในบัญชี',
+      acc_failed: 'ยังสร้างบัญชีไม่ได้ในตอนนี้ แต่การจองของคุณยืนยันแล้ว',
+      acc_signed_in: 'คุณเข้าสู่ระบบอยู่ การจองนี้จะบันทึกในบัญชีของคุณ',
       occ_none: 'ไม่มี', occ_birthday: 'วันเกิด', occ_anniversary: 'วันครบรอบ', occ_business: 'ธุรกิจ',
       consent: 'ฉันยินยอมให้ {venue} และร้านในเครือ 24 BLVD เก็บชื่อ เบอร์โทร อีเมล และสัญชาติของฉัน เพื่อดูแลการจองและการมาใช้บริการของฉัน',
       privacy: 'ประกาศความเป็นส่วนตัว',
@@ -117,17 +129,23 @@
   // ---------- API ----------
   // Staff signed in to the staff site in this browser send their sign-in, so venues in test mode open for them.
   // Guests have no sign-in: nothing extra loads for them.
-  var AUTH = '';
+  var AUTH = '', GUEST = false;
+  // staff sign-in first (opens test venues); otherwise a Friends & Family guest account (links the booking to it)
   function staffSignIn() {
+    return sessionToken('blvd-bookings-auth').then(function (tok) {
+      return tok || sessionToken('blvd-guest-auth').then(function (g) { GUEST = !!g; return g; });
+    });
+  }
+  function sessionToken(storageKey) {
     var has = false;
-    try { has = !!localStorage.getItem('blvd-bookings-auth'); } catch (e) {}
+    try { has = !!localStorage.getItem(storageKey); } catch (e) {}
     if (!has) return Promise.resolve('');
     return new Promise(function (done) {
       var el = document.createElement('script');
       el.src = '/book/vendor/supabase.js';
       el.onload = function () {
         try {
-          window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'blvd-bookings-auth' } })
+          window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: storageKey } })
             .auth.getSession().then(function (r) { done((r.data && r.data.session && r.data.session.access_token) || ''); }, function () { done(''); });
         } catch (e) { done(''); }
       };
@@ -170,7 +188,7 @@
   function foot() {
     var v = S.venue;
     return '<footer class="foot"><span>' + esc(v && v.location_note || '24 BLVD · Sukhumvit 24, Bangkok') + '</span>' +
-      '<span>' + esc(t('bkk_time')) + '</span></footer>';
+      '<span>' + esc(t('bkk_time')) + '</span><a href="/book/account/">' + esc(t('my_bookings')) + '</a></footer>';
   }
   function hero() {
     var v = S.venue, tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
@@ -261,6 +279,9 @@
         }).join('') + '</select>')) +
       field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000" placeholder="' + esc(t('notes_ph')) + '">' + esc(f.notes) + '</textarea>') +
       '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' +
+      (!f.join ? '' : GUEST ? '<p class="note">' + esc(t('acc_signed_in')) + '</p>' :
+        field('f-pass', t('pass'), '<input id="f-pass" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" value="' + esc(f.pass || '') + '">') +
+        '<p class="note">' + esc(t('pass_hint')) + '</p>') +
       '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
       esc(t('consent', { venue: v.name })) + '</span></label>' +
       '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text')) + '</p></details>' +
@@ -322,7 +343,7 @@
       '<div class="actions"><a class="btn ics" href="' + icsHref(r) + '" download="' + esc(r.ref) + '.ics">' + esc(t('add_cal')) + '</a>' +
       '<a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a>' +
       (v.map_url ? '<a class="btn ghost" href="' + esc(v.map_url) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>' : '') + '</div>' +
-      '<p class="note">' + esc(t('save_link')) + '</p>' +
+      '<p class="note">' + esc(t('save_link')) + '</p>' + accountNote() +
       '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
     window.scrollTo(0, 0);
   }
@@ -331,6 +352,7 @@
     app.innerHTML = shell('<section class="done"><span class="label">' + esc(v.name) + '</span><h2>' + esc(t('req_sent')) + '</h2>' +
       '<p class="note">' + esc(t('req_sent_text')) + '</p><div class="ref">' + esc(r.ref) + '</div>' +
       '<div class="actions" style="margin-top:22px"><a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a></div>' +
+      accountNote() +
       '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
     window.scrollTo(0, 0);
   }
@@ -412,6 +434,7 @@
     if (g('f-email')) f.email = g('f-email').value;
     if (g('f-nationality')) f.nationality = g('f-nationality').value;
     if (g('f-join')) f.join = g('f-join').checked;
+    if (g('f-pass')) f.pass = g('f-pass').value;
     if (g('f-occasion')) f.occasion = g('f-occasion').value;
     if (g('f-notes')) f.notes = g('f-notes').value;
     if (g('f-consent')) f.consent = g('f-consent').checked;
@@ -424,8 +447,9 @@
   // name, phone, email and nationality must be filled in before we send anything
   function missingDetails() {
     var f = S.form, gone = ['name', 'phone', 'email', 'nationality'].filter(function (k) { return !String(f[k] || '').trim(); });
+    if (!gone.length && f.join && !GUEST && String(f.pass || '').length < 8) gone = ['pass'];
     if (!gone.length) return false;
-    S.error = esc(t('e_missing')); render();
+    S.error = esc(t(gone[0] === 'pass' ? 'e_pass' : 'e_missing')); render();
     var el = document.getElementById('f-' + gone[0]); if (el) el.focus();
     return true;
   }
@@ -438,13 +462,34 @@
       p_venue: VENUE_ID, p_date: S.date, p_time: S.time, p_party: S.party, p_area: S.area,
       p_name: f.name, p_phone: f.phone, p_email: f.email, p_occasion: f.occasion, p_notes: f.notes,
       p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp, p_nationality: f.nationality || null, p_join: !!f.join
-    }).then(function (r) {
+    }).then(makeAccount).then(function (r) {
       S.busy = false; S.result = r; S.view = 'done'; track('booking_complete', { party_size: r.party_size }); render();
     }, function (e) {
       S.busy = false; S.error = esc(errText(e));
       if (e.code === 'slot_full' || e.code === 'too_late') { S.time = null; S.area = null; loadAvail().then(scrollToTimes); }
       else render();
     });
+  }
+  // Friends & Family: the new booking's private token lets the guest-account function make the sign-in.
+  // An email that already has an account keeps the token, so "My bookings" adds this booking after sign-in.
+  function makeAccount(r) {
+    var f = S.form, pass = f.pass; f.pass = ''; S.account = null;
+    if (!f.join || GUEST || !pass) return r;
+    return fetch(CFG.url + '/functions/v1/guest-account', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
+      body: JSON.stringify({ token: r.token, password: pass }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (x) {
+        S.account = { state: x.ok ? 'ready' : x.j.error === 'exists' ? 'exists' : 'failed', email: x.j.email || f.email };
+        if (S.account.state === 'exists') {
+          try { var c = JSON.parse(localStorage.getItem('blvd_claim') || '[]'); c.push(r.token); localStorage.setItem('blvd_claim', JSON.stringify(c.slice(-20))); } catch (e) {}
+        }
+        return r;
+      }, function () { S.account = { state: 'failed' }; return r; });
+  }
+  function accountNote() {
+    var a = S.account; if (!a) return '';
+    return '<div class="acct"><p>' + esc(t('acc_' + a.state, { email: a.email || '' })) + '</p>' +
+      (a.state === 'failed' ? '' : '<a class="btn mybk" href="/book/account/">' + esc(t('my_bookings')) + '</a>') + '</div>';
   }
   function submitRequest() {
     if (S.busy) return;
@@ -455,7 +500,7 @@
       p_venue: VENUE_ID, p_date: S.date, p_time: f.rtime, p_party: parseInt(f.rparty, 10) || 0, p_private: !!f.rprivate,
       p_name: f.name, p_phone: f.phone, p_email: f.email, p_notes: f.notes, p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp,
       p_nationality: f.nationality || null, p_join: !!f.join
-    }).then(function (r) {
+    }).then(makeAccount).then(function (r) {
       S.busy = false; S.result = r; S.view = 'reqdone'; track('request_submit', { party_size: parseInt(f.rparty, 10) || 0 }); render();
     }, function (e) { S.busy = false; S.error = esc(errText(e)); render(); });
   }
@@ -496,6 +541,7 @@
     if (act === 'again') { S.view = 'book'; S.result = null; S.time = null; S.area = null; S.error = ''; return loadAvail(); }
   });
   app.addEventListener('change', function (e) {
+    if (e.target.id === 'f-join') { readForm(); render(); var pw = document.getElementById('f-pass'); if (pw) pw.focus(); return; }
     if (e.target.id === 'other-date' && e.target.value) {
       var d = e.target.value, v = S.venue;
       if (d < v.today || d > v.max_date) return;

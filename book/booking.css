@@ -144,3 +144,15 @@ details.privacy summary { cursor: pointer; text-decoration: underline; text-unde
 /* test mode (staff only) */
 .test-note { border: 1.5px dashed var(--gold); color: var(--gold); padding: 10px 14px; margin: 14px 0 0; font-size: 14px; }
 .test-tag { justify-self: start; border: 1.5px dashed var(--gold); color: var(--gold); padding: 3px 8px; }
+/* My bookings (/book/account/) */
+.acct-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.bk-up + .bk-past, .bk-past { margin-top: 36px; }
+.bk-list { display: grid; gap: 14px; }
+@media (min-width: 720px) { .bk-list { grid-template-columns: 1fr 1fr; } }
+.bk-card { border: 1.5px solid var(--line); padding: 18px 16px 20px; display: grid; gap: 10px; align-content: start; }
+.bk-card h3 { font-size: clamp(30px, 6vw, 40px); }
+.bk-card .btn { margin-top: 6px; }
+.done .acct { border: 1.5px solid var(--gold); padding: 16px; margin: 18px 0; }
+.done .acct p { margin: 0; }
+.foot a { color: var(--gold); }
+body[data-mode="account"] .hero h1 { font-size: clamp(54px, 14vw, 120px); }
