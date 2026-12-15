@@ -1140,9 +1140,10 @@
       (lead[mine[0].id] = lead[mine[0].id] || []).push(b);
       mine.forEach(function (t) { taken[t.id] = true; });
     });
+    var extra = tables.filter(function (t) { return /^ex(tra)?\s*\d+$/i.test(t.name); }).length;
     var d = ST.date.split('-'), pax = list.reduce(function (n, b) { return n + (b.status === 'no_show' ? 0 : b.party_size); }, 0);
     var lines = ['Date ' + d[2] + '/' + d[1] + '/' + d[0] + ' · ' + dayShort(ST.date).split(' ')[0], venueLabel(),
-      'โต๊ะทั้งหมด ' + tables.length + ' โต๊ะ · จองแล้ว ' + Object.keys(taken).length + ' โต๊ะ · ' + pax + ' pax', SHEET_LINE];
+      'โต๊ะทั้งหมด ' + tables.length + ' โต๊ะ' + (extra ? ' (โต๊ะเสริม ' + extra + ')' : '') + ' · จองแล้ว ' + Object.keys(taken).length + ' โต๊ะ · ' + pax + ' pax', SHEET_LINE];
     tableGroups(tables).forEach(function (g) {
       lines.push('💥 ' + g.label + ' 💥');
       g.tables.forEach(function (t) {
