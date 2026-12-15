@@ -690,10 +690,10 @@
     var tok = q.get('t'), ext = ((file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5)) || 'jpg';
     var path = tok + '/' + Date.now() + '-slip.' + ext;
     M.busy = true; M.error = ''; renderManage();
-    fetch(CFG.url + '/storage/v1/object/booking-payments/' + path, {
-      method: 'POST', headers: { apikey: CFG.key, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file
-    }).then(function (res) {
-      if (!res.ok) throw { code: 'upload' };
+    // upload with Supabase's own client (it sends the keys the way Storage expects)
+    M.sb = M.sb || window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    M.sb.storage.from('booking-payments').upload(path, file, { contentType: file.type || undefined, upsert: false }).then(function (x) {
+      if (x.error) throw { code: 'upload' };
       return rpc('booking_pay_submit', { p_token: tok, p_path: path });
     }).then(function (b) { M.busy = false; M.booking = b; track('deposit_slip'); renderManage(); },
       function (e) { M.busy = false; M.error = esc(e && e.code === 'upload' ? t('e_upload') : errText(e)); renderManage(); });
