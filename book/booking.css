@@ -115,7 +115,7 @@ details.privacy summary { cursor: pointer; text-decoration: underline; text-unde
 /* confirmation + manage */
 .done { padding: 8px 0 0; }
 .done h2 { font-size: clamp(48px, 12vw, 84px); margin: 10px 0 18px; }
-.done .ref { font-family: var(--display); font-size: clamp(56px, 16vw, 96px); font-weight: 900; color: var(--gold); line-height: .9; letter-spacing: .02em; }
+.done .ref { white-space: nowrap; font-family: var(--display); font-size: clamp(40px, 12vw, 96px); font-weight: 900; color: var(--gold); line-height: .9; letter-spacing: .02em; }
 .facts { display: grid; gap: 0; margin: 18px 0; border-top: 1px solid var(--line); }
 .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .facts dt { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }

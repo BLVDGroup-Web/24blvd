@@ -785,7 +785,7 @@
       '<div class="section"><h3>Venue</h3><form id="set-form" novalidate><div class="grid2">' +
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="enabled"' + (s.enabled ? ' checked' : '') + '><span>Online booking is on (guests can book)</span></label>' +
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="testing"' + (s.testing ? ' checked' : '') + '><span>Test mode while booking is off: staff signed in here can open the guest page and book, guests can’t</span></label>' +
-      txt('display_name', 'Name shown to guests') + txt('ref_prefix', 'Reference prefix (2–4 letters)') + txt('tagline', 'Tagline (English)') + txt('tagline_th', 'Tagline (Thai)') +
+      txt('display_name', 'Name shown to guests') + txt('tagline', 'Tagline (English)') + txt('tagline_th', 'Tagline (Thai)') +
       txt('location_note', 'Where (shown to guests)') + txt('map_url', 'Map link') + txt('contact_note', 'How guests contact you') + txt('contact_url', 'Contact link') + '</div>' +
       '<h3>Rules</h3><div class="grid3">' + num('slot_minutes', 'Time steps (minutes)', 10, 60, 5) + num('duration_small', 'Table time, small party (min)', 30, 600, 15) +
       num('duration_large', 'Table time, large party (min)', 30, 600, 15) + num('large_party_from', '“Large party” from (guests)', 2, 50) +
@@ -851,7 +851,6 @@
       var k = el.getAttribute('data-set');
       patch[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? parseInt(el.value, 10) : (el.value.trim() || null);
     });
-    if (patch.ref_prefix) patch.ref_prefix = patch.ref_prefix.toUpperCase();
     q(sb.from('booking_settings').update(patch).eq('venue_id', ST.venueId).select().maybeSingle()).then(function (s) {
       if (s) ST.settings = s; toast('Saved.'); rpc('booking_me').then(function (me) { ST.me = me; render(); });
     }, function (e) { toast(esc(errMsg(e)), true); });
