@@ -20,11 +20,12 @@
       counter_note: 'Seats at the counter', table_note: 'Reserved tables',
       bkk_time: 'Times are Bangkok time.', closed_day: 'Closed on this date. Please pick another day.',
       full_day: 'Fully booked for {n} on this date. Try another date, or send a request.',
-      name: 'Name', phone: 'Phone', email: 'Email (optional)', occasion: 'Occasion', notes: 'Allergies or notes',
+      name: 'Name', phone: 'Phone', email: 'Email', nationality: 'Nationality', choose: 'Choose', occasion: 'Occasion', notes: 'Special request (optional)', notes_ph: 'Allergies, seating, celebrations',
+      join: 'Join 24 BLVD Friends & Family for promotions and events (optional).',
       occ_none: 'None', occ_birthday: 'Birthday', occ_anniversary: 'Anniversary', occ_business: 'Business',
-      consent: 'I agree that {venue} may keep my name, phone and email to manage this booking.',
+      consent: 'I agree that {venue} and the other 24 BLVD venues may keep my name, phone, email and nationality to look after my bookings and visits.',
       privacy: 'Privacy note',
-      privacy_text: 'We use your details only to hold and manage this booking and to contact you about it. Only the venue team can see them. To have them deleted, contact the venue.',
+      privacy_text: 'We keep your details to hold and manage your bookings, contact you about them and look after your visits. Only the teams of the 24 BLVD venues can see them. We send promotions and events only if you join Friends & Family, and you can leave at any time. To have your details deleted, contact the venue.',
       confirm: 'Confirm booking', booking: 'Booking…', change: 'Change',
       booked: 'You’re booked', ref: 'Booking reference', date: 'Date', at: 'Time', party: 'Guests', seat: 'Seating',
       where: 'Where', g1: '1 guest', gn: '{n} guests',
@@ -47,7 +48,7 @@
       e_duplicate: 'There’s already a booking for this phone number on this date.',
       e_too_late: 'That time is too soon to book online. Please pick a later time.',
       e_too_far: 'That date is too far ahead to book online.', e_party_size: 'Please choose the number of guests again.',
-      e_consent_required: 'Please tick the box to agree, then confirm.', e_invalid_input: 'Please check your name, phone number and email.',
+      e_consent_required: 'Please tick the box to agree, then confirm.', e_invalid_input: 'Please check your name, phone number, email and nationality.', e_missing: 'Please fill in your name, phone, email and nationality.',
       e_venue_closed: 'Closed on this date. Please pick another day.', e_not_found: 'We couldn’t find this booking.',
       e_cancel_closed: 'It’s too late to cancel online.', e_network: 'Connection problem. Please try again.'
     },
@@ -57,11 +58,12 @@
       counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะที่จองไว้',
       bkk_time: 'เวลาตามเวลาประเทศไทย', closed_day: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น',
       full_day: 'วันนี้เต็มสำหรับ {n} ท่าน ลองเลือกวันอื่น หรือส่งคำขอจอง',
-      name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล (ไม่บังคับ)', occasion: 'โอกาสพิเศษ', notes: 'แพ้อาหาร หรือหมายเหตุ',
+      name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล', nationality: 'สัญชาติ', choose: 'เลือก', occasion: 'โอกาสพิเศษ', notes: 'คำขอพิเศษ (ไม่บังคับ)', notes_ph: 'แพ้อาหาร ที่นั่ง หรือโอกาสพิเศษ',
+      join: 'สมัคร 24 BLVD Friends & Family เพื่อรับโปรโมชันและข่าวกิจกรรม (ไม่บังคับ)',
       occ_none: 'ไม่มี', occ_birthday: 'วันเกิด', occ_anniversary: 'วันครบรอบ', occ_business: 'ธุรกิจ',
-      consent: 'ฉันยินยอมให้ {venue} เก็บชื่อ เบอร์โทร และอีเมลของฉันเพื่อจัดการการจองนี้',
+      consent: 'ฉันยินยอมให้ {venue} และร้านในเครือ 24 BLVD เก็บชื่อ เบอร์โทร อีเมล และสัญชาติของฉัน เพื่อดูแลการจองและการมาใช้บริการของฉัน',
       privacy: 'ประกาศความเป็นส่วนตัว',
-      privacy_text: 'เราใช้ข้อมูลของคุณเพื่อจัดการการจองนี้และติดต่อคุณเกี่ยวกับการจองเท่านั้น มีเพียงทีมงานของร้านที่เห็นข้อมูลนี้ หากต้องการให้ลบข้อมูล กรุณาติดต่อร้าน',
+      privacy_text: 'เราเก็บข้อมูลของคุณเพื่อจัดการการจอง ติดต่อคุณเกี่ยวกับการจอง และดูแลการมาใช้บริการของคุณ มีเพียงทีมงานของร้านในเครือ 24 BLVD ที่เห็นข้อมูลนี้ เราจะส่งโปรโมชันและข่าวกิจกรรมให้เฉพาะเมื่อคุณสมัคร Friends & Family และยกเลิกได้ทุกเมื่อ หากต้องการให้ลบข้อมูล กรุณาติดต่อร้าน',
       confirm: 'ยืนยันการจอง', booking: 'กำลังจอง…', change: 'แก้ไข',
       booked: 'จองเรียบร้อย', ref: 'หมายเลขการจอง', date: 'วันที่', at: 'เวลา', party: 'จำนวนคน', seat: 'ที่นั่ง',
       where: 'สถานที่', g1: '1 ท่าน', gn: '{n} ท่าน',
@@ -84,7 +86,7 @@
       e_duplicate: 'เบอร์นี้มีการจองในวันนี้แล้ว',
       e_too_late: 'เวลานี้ใกล้เกินไปสำหรับการจองออนไลน์ กรุณาเลือกเวลาถัดไป',
       e_too_far: 'วันที่นี้ไกลเกินไปสำหรับการจองออนไลน์', e_party_size: 'กรุณาเลือกจำนวนคนอีกครั้ง',
-      e_consent_required: 'กรุณาติ๊กช่องยินยอม แล้วกดยืนยัน', e_invalid_input: 'กรุณาตรวจสอบชื่อ เบอร์โทร และอีเมล',
+      e_consent_required: 'กรุณาติ๊กช่องยินยอม แล้วกดยืนยัน', e_invalid_input: 'กรุณาตรวจสอบชื่อ เบอร์โทร อีเมล และสัญชาติ', e_missing: 'กรุณากรอกชื่อ เบอร์โทร อีเมล และสัญชาติ',
       e_venue_closed: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น', e_not_found: 'ไม่พบการจองนี้',
       e_cancel_closed: 'ไม่สามารถยกเลิกออนไลน์ได้แล้ว', e_network: 'การเชื่อมต่อมีปัญหา กรุณาลองอีกครั้ง'
     }
@@ -157,7 +159,7 @@
   var S = {
     venue: null, date: null, party: 2, time: null, area: null, avail: null, availFor: '',
     view: 'book', busy: false, error: '', result: null, showOther: false,
-    form: { name: '', phone: '', email: '', occasion: '', notes: '', consent: false, rparty: '', rtime: '19:00', rprivate: false }
+    form: { name: '', phone: '', email: '', nationality: '', occasion: '', notes: '', join: false, consent: false, rparty: '', rtime: '19:00', rprivate: false }
   };
 
   function shell(inner) {
@@ -250,17 +252,25 @@
       field('f-name', t('name'), '<input id="f-name" name="name" autocomplete="name" required maxlength="100" value="' + esc(f.name) + '">') +
       field('f-phone', t('phone'), '<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="08x xxx xxxx" value="' + esc(f.phone) + '">') +
       '</div><div class="fields">' +
-      field('f-email', t('email'), '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" value="' + esc(f.email) + '">') +
+      field('f-email', t('email'), '<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" value="' + esc(f.email) + '">') +
+      field('f-nationality', t('nationality'), '<select id="f-nationality" name="nationality" required><option value="">' + esc(t('choose')) + '</option>' +
+        nationalities().map(function (c) { return '<option value="' + c.code + '"' + (c.code === f.nationality ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
       (S.view === 'request' ? '' : field('f-occasion', t('occasion'), '<select id="f-occasion" name="occasion">' +
         ['', 'birthday', 'anniversary', 'business'].map(function (o) {
           return '<option value="' + o + '"' + (f.occasion === o ? ' selected' : '') + '>' + esc(t('occ_' + (o || 'none'))) + '</option>';
         }).join('') + '</select>')) +
-      field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000">' + esc(f.notes) + '</textarea>') +
+      field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000" placeholder="' + esc(t('notes_ph')) + '">' + esc(f.notes) + '</textarea>') +
+      '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' +
       '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
       esc(t('consent', { venue: v.name })) + '</span></label>' +
       '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text')) + '</p></details>' +
       '<div class="hp" aria-hidden="true"><label>Website <input id="f-hp" name="website" tabindex="-1" autocomplete="off"></label></div>' +
       '</div>';
+  }
+  // Thailand first, then every country A–Z in the reader's language (list from /book/countries.js)
+  function nationalities() {
+    var all = window.blvdCountries ? window.blvdCountries(lang) : [];
+    return all.filter(function (c) { return c.code === 'TH'; }).concat(all.filter(function (c) { return c.code !== 'TH'; }));
   }
   function field(id, label, control) { return '<label class="field" for="' + id + '"><span>' + esc(label) + '</span>' + control + '</label>'; }
 
@@ -400,6 +410,8 @@
     if (g('f-name')) f.name = g('f-name').value;
     if (g('f-phone')) f.phone = g('f-phone').value;
     if (g('f-email')) f.email = g('f-email').value;
+    if (g('f-nationality')) f.nationality = g('f-nationality').value;
+    if (g('f-join')) f.join = g('f-join').checked;
     if (g('f-occasion')) f.occasion = g('f-occasion').value;
     if (g('f-notes')) f.notes = g('f-notes').value;
     if (g('f-consent')) f.consent = g('f-consent').checked;
@@ -409,14 +421,23 @@
     return { hp: g('f-hp') ? g('f-hp').value : '' };
   }
 
+  // name, phone, email and nationality must be filled in before we send anything
+  function missingDetails() {
+    var f = S.form, gone = ['name', 'phone', 'email', 'nationality'].filter(function (k) { return !String(f[k] || '').trim(); });
+    if (!gone.length) return false;
+    S.error = esc(t('e_missing')); render();
+    var el = document.getElementById('f-' + gone[0]); if (el) el.focus();
+    return true;
+  }
   function submitBooking() {
     if (S.busy) return;
     var extra = readForm(), f = S.form;
+    if (missingDetails()) return;
     S.busy = true; S.error = ''; render();
     rpc('booking_create', {
       p_venue: VENUE_ID, p_date: S.date, p_time: S.time, p_party: S.party, p_area: S.area,
       p_name: f.name, p_phone: f.phone, p_email: f.email, p_occasion: f.occasion, p_notes: f.notes,
-      p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp
+      p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp, p_nationality: f.nationality || null, p_join: !!f.join
     }).then(function (r) {
       S.busy = false; S.result = r; S.view = 'done'; track('booking_complete', { party_size: r.party_size }); render();
     }, function (e) {
@@ -428,10 +449,12 @@
   function submitRequest() {
     if (S.busy) return;
     var extra = readForm(), f = S.form;
+    if (missingDetails()) return;
     S.busy = true; S.error = ''; render();
     rpc('booking_request', {
       p_venue: VENUE_ID, p_date: S.date, p_time: f.rtime, p_party: parseInt(f.rparty, 10) || 0, p_private: !!f.rprivate,
-      p_name: f.name, p_phone: f.phone, p_email: f.email, p_notes: f.notes, p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp
+      p_name: f.name, p_phone: f.phone, p_email: f.email, p_notes: f.notes, p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp,
+      p_nationality: f.nationality || null, p_join: !!f.join
     }).then(function (r) {
       S.busy = false; S.result = r; S.view = 'reqdone'; track('request_submit', { party_size: parseInt(f.rparty, 10) || 0 }); render();
     }, function (e) { S.busy = false; S.error = esc(errText(e)); render(); });

@@ -569,6 +569,8 @@
       '<div><dt>Guests</dt><dd>' + b.party_size + '</dd></div><div><dt>Table</dt><dd>' + esc(tableName(b.table_id)) + (b.area ? ' · ' + esc(AREA_NAME[b.area] || b.area) : '') + '</dd></div>' +
       '<div><dt>Phone</dt><dd>' + (b.phone && b.phone !== 'walk-in' ? '<a href="tel:' + esc(b.phone.replace(/[^\d+]/g, '')) + '">' + esc(b.phone) + '</a>' : '—') + '</dd></div>' +
       (b.email ? '<div><dt>Email</dt><dd><a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a></dd></div>' : '') +
+      (b.nationality ? '<div><dt>Nationality</dt><dd>' + esc(window.blvdCountryName ? window.blvdCountryName(b.nationality, 'en') : b.nationality) + '</dd></div>' : '') +
+      (b.marketing_opt_in ? '<div><dt>Friends & Family</dt><dd>Joined · OK to send promotions</dd></div>' : '') +
       (b.occasion ? '<div><dt>Occasion</dt><dd>' + esc(b.occasion) + '</dd></div>' : '') +
       (b.notes ? '<div><dt>Guest notes</dt><dd>' + esc(b.notes) + '</dd></div>' : '') + '</dl>' +
       (b.status === 'requested' ? '<p class="note">This is a request. Confirm it from the Requests tab.</p>' :
