@@ -130,6 +130,8 @@ details.privacy summary { cursor: pointer; text-decoration: underline; text-unde
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* choose a restaurant */
+.cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.cats .sq { font-size: 13px; padding: 0 18px; }
 .venues { display: grid; gap: 16px; }
 @media (min-width: 720px) { .venues { grid-template-columns: 1fr 1fr; } }
 .venue-card { display: grid; align-content: start; color: inherit; text-decoration: none; border: 1.5px solid var(--line); }
