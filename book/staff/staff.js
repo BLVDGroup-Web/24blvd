@@ -759,7 +759,8 @@
       num('duration_large', 'Table time, large party (min)', 30, 600, 15) + num('large_party_from', '“Large party” from (guests)', 2, 50) +
       num('max_online_party', 'Largest party online', 1, 50) + num('last_seating_before_close', 'Last booking before close (min)', 0, 600, 15) +
       num('book_ahead_days', 'Book up to (days ahead)', 1, 365) + num('cutoff_minutes', 'Online closes before (min)', 0, 2880, 15) +
-      num('cancel_cutoff_minutes', 'Guest can cancel until (min before)', 0, 10080, 15) + num('late_hold_minutes', 'Hold table for late guests (min)', 0, 120, 5) + '</div>' +
+      num('cancel_cutoff_minutes', 'Guest can cancel until (min before)', 0, 10080, 15) + num('late_hold_minutes', 'Hold table for late guests (min)', 0, 120, 5) +
+      '<label class="field"><span>Hold tables until (optional, e.g. 23:00; replaces the minutes above)</span><input type="time" step="900" data-set="hold_until" value="' + esc((s.hold_until || '').slice(0, 5)) + '"></label>' + '</div>' +
       '<button class="btn" type="submit">Save venue and rules</button></form></div>' +
       '<div class="section"><h3>Opening hours</h3><p class="note" style="padding-top:0">A closing time at or before the opening time means after midnight (17:00 → 00:00 runs to midnight).</p>' +
       '<div class="scroll-x"><table class="edit-table"><thead><tr><th>Day</th><th>Open</th><th>Close</th><th>Closed</th></tr></thead><tbody>' +

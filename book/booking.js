@@ -29,6 +29,7 @@
       booked: 'You’re booked', ref: 'Booking reference', date: 'Date', at: 'Time', party: 'Guests', seat: 'Seating',
       where: 'Where', g1: '1 guest', gn: '{n} guests',
       hold: 'We hold your table for {n} minutes after your booking time.',
+      hold_until: 'We hold your table until {t}.',
       add_cal: 'Add to calendar', manage: 'Change or cancel', directions: 'Directions',
       save_link: 'Keep this page or the link above: it’s how you change or cancel your booking.',
       big_group: 'Private room or {n}+ guests? Send a request',
@@ -65,6 +66,7 @@
       booked: 'จองเรียบร้อย', ref: 'หมายเลขการจอง', date: 'วันที่', at: 'เวลา', party: 'จำนวนคน', seat: 'ที่นั่ง',
       where: 'สถานที่', g1: '1 ท่าน', gn: '{n} ท่าน',
       hold: 'เราจะเก็บโต๊ะไว้ให้ {n} นาทีหลังเวลาจอง',
+      hold_until: 'เราจะเก็บโต๊ะไว้ให้ถึง {t} น.',
       add_cal: 'เพิ่มในปฏิทิน', manage: 'เปลี่ยนหรือยกเลิก', directions: 'เส้นทาง',
       save_link: 'เก็บหน้านี้หรือลิงก์ด้านบนไว้ ใช้สำหรับเปลี่ยนหรือยกเลิกการจอง',
       big_group: 'ห้องส่วนตัว หรือ {n} ท่านขึ้นไป? ส่งคำขอจอง',
@@ -306,7 +308,7 @@
       '<div><dt>' + esc(t('party')) + '</dt><dd>' + esc(guests(r.party_size)) + '</dd></div>' +
       '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(r.area)) + '</dd></div>' +
       (v.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(v.location_note) + '</dd></div>' : '') + '</dl>' +
-      '<p class="note">' + esc(t('hold', { n: v.late_hold_minutes })) + '</p>' +
+      '<p class="note">' + esc(v.hold_until ? t('hold_until', { t: v.hold_until }) : t('hold', { n: v.late_hold_minutes })) + '</p>' +
       '<div class="actions"><a class="btn ics" href="' + icsHref(r) + '" download="' + esc(r.ref) + '.ics">' + esc(t('add_cal')) + '</a>' +
       '<a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a>' +
       (v.map_url ? '<a class="btn ghost" href="' + esc(v.map_url) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>' : '') + '</div>' +
