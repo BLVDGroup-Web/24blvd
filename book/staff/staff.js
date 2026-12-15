@@ -310,7 +310,7 @@
     if (cfg) list.push(['today', 'Day'], ['requests', 'Requests']);
     list.push(['messages', 'Messages']);
     if (cfg) list.push(['add', 'Add booking'], ['blocks', 'Blocks']);
-    list.push(['guests', 'Guests']);
+    list.push(['guests', 'Booking list']);
     if (canManage()) list.push(['settings', cfg ? 'Settings' : 'Team']);
     if (ST.me && ST.me.admin) list.push(['venues', 'Venues'], ['staff', 'Staff']);
     var unread = unreadTotal();
@@ -1650,7 +1650,7 @@
   }
   function viewGuests() {
     var v = venue(), rows = ST.guestRows.filter(guestMatches), link = formLink(v.id);
-    return '<section class="panel"><h2>Guests · ' + esc(v.name) + '</h2>' +
+    return '<section class="panel"><h2>Booking list · ' + esc(v.name) + '</h2>' +
       '<p class="note" style="padding-top:0">Everyone who has chatted with ' + esc(v.name) + ' on LINE. Name, phone, email, birthday, nationality and preferences come from the LINE details form' +
       (link ? '' : ' (not set up yet — an admin can set it up in Venues)') + '. Use these details only to look after bookings and visits; send offers only to guests marked “Offers OK”.</p>' +
       '<div class="g-tools"><div class="seg" role="group" aria-label="Show">' + [['all', 'All'], ['details', 'With details'], ['offers', 'Offers OK'], ['birthday', 'Birthday this month']].map(function (x) {
@@ -1751,7 +1751,7 @@
     });
     var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'guests-' + slugify(v.name) + '-' + ymdOf(new Date()) + '.csv';
+    a.download = 'booking-list-' + slugify(v.name) + '-' + ymdOf(new Date()) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
