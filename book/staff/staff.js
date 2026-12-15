@@ -785,6 +785,7 @@
       '<div class="section"><h3>Venue</h3><form id="set-form" novalidate><div class="grid2">' +
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="enabled"' + (s.enabled ? ' checked' : '') + '><span>Online booking is on (guests can book)</span></label>' +
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="testing"' + (s.testing ? ' checked' : '') + '><span>Test mode while booking is off: staff signed in here can open the guest page and book, guests can’t</span></label>' +
+      '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="guest_changes"' + (s.guest_changes !== false ? ' checked' : '') + '><span>Guests can change or cancel their booking online (turn off for clubs: guests are asked to contact you)</span></label>' +
       txt('display_name', 'Name shown to guests') + txt('tagline', 'Tagline (English)') + txt('tagline_th', 'Tagline (Thai)') +
       txt('location_note', 'Where (shown to guests)') + txt('map_url', 'Map link') + txt('contact_note', 'How guests contact you') + txt('contact_url', 'Contact link') + '</div>' +
       '<h3>Rules</h3><div class="grid3">' + num('slot_minutes', 'Time steps (minutes)', 10, 60, 5) + num('duration_small', 'Table time, small party (min)', 30, 600, 15) +

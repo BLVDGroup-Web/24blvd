@@ -46,6 +46,11 @@
       back: 'Back to booking', book_again: 'Make another booking',
       your_booking: 'Your booking', cancel: 'Cancel booking', cancel_again: 'Tap again to cancel', cancelling: 'Cancelling…',
       cancelled_ok: 'Your booking is cancelled.',
+      change: 'Change booking', change_save: 'Save change', change_saving: 'Saving…', change_keep: 'Keep my booking as it is',
+      changed_ok: 'Your booking has been changed.', new_time: 'New time', no_times: 'No times left on this day for this many guests.',
+      contact_club: 'To change or cancel this booking, please contact {venue}:', view_booking: 'View booking',
+      save_link_club: 'Keep this page or the link above to check your booking. To change or cancel, please contact the club.',
+      e_contact_venue: 'Please contact the venue to change or cancel this booking.',
       s_confirmed: 'Confirmed', s_requested: 'Request received — we’ll call you', s_cancelled: 'Cancelled', s_seated: 'Seated',
       s_finished: 'Finished', s_no_show: 'Missed', s_declined: 'Not available',
       cannot_cancel: 'This booking can’t be cancelled online any more.',
@@ -90,6 +95,11 @@
       back: 'กลับไปหน้าจอง', book_again: 'จองอีกครั้ง',
       your_booking: 'การจองของคุณ', cancel: 'ยกเลิกการจอง', cancel_again: 'แตะอีกครั้งเพื่อยกเลิก', cancelling: 'กำลังยกเลิก…',
       cancelled_ok: 'ยกเลิกการจองแล้ว',
+      change: 'เปลี่ยนการจอง', change_save: 'บันทึกการเปลี่ยนแปลง', change_saving: 'กำลังบันทึก…', change_keep: 'ไม่เปลี่ยน ใช้การจองเดิม',
+      changed_ok: 'เปลี่ยนการจองเรียบร้อยแล้ว', new_time: 'เวลาใหม่', no_times: 'วันนี้ไม่มีเวลาว่างสำหรับจำนวนนี้แล้ว',
+      contact_club: 'หากต้องการเปลี่ยนหรือยกเลิกการจองนี้ กรุณาติดต่อ {venue}:', view_booking: 'ดูการจอง',
+      save_link_club: 'เก็บหน้านี้หรือลิงก์ด้านบนไว้เพื่อดูการจอง หากต้องการเปลี่ยนหรือยกเลิก กรุณาติดต่อคลับ',
+      e_contact_venue: 'กรุณาติดต่อร้านเพื่อเปลี่ยนหรือยกเลิกการจองนี้',
       s_confirmed: 'ยืนยันแล้ว', s_requested: 'ได้รับคำขอแล้ว — เราจะโทรหาคุณ', s_cancelled: 'ยกเลิกแล้ว', s_seated: 'เข้าร้านแล้ว',
       s_finished: 'เสร็จสิ้น', s_no_show: 'ไม่มาตามนัด', s_declined: 'ไม่สามารถรับจองได้',
       cannot_cancel: 'การจองนี้ไม่สามารถยกเลิกออนไลน์ได้แล้ว',
@@ -341,9 +351,9 @@
       (v.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(v.location_note) + '</dd></div>' : '') + '</dl>' +
       '<p class="note">' + esc(v.hold_until ? t('hold_until', { t: v.hold_until }) : t('hold', { n: v.late_hold_minutes })) + '</p>' +
       '<div class="actions"><a class="btn ics" href="' + icsHref(r) + '" download="' + esc(r.ref) + '.ics">' + esc(t('add_cal')) + '</a>' +
-      '<a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a>' +
+      '<a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t(guestChanges() ? 'manage' : 'view_booking')) + '</a>' +
       (v.map_url ? '<a class="btn ghost" href="' + esc(v.map_url) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>' : '') + '</div>' +
-      '<p class="note">' + esc(t('save_link')) + '</p>' + accountNote() +
+      '<p class="note">' + esc(t(guestChanges() ? 'save_link' : 'save_link_club')) + '</p>' + accountNote() +
       '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
     window.scrollTo(0, 0);
   }
@@ -351,7 +361,7 @@
     var r = S.result, v = S.venue;
     app.innerHTML = shell('<section class="done"><span class="label">' + esc(v.name) + '</span><h2>' + esc(t('req_sent')) + '</h2>' +
       '<p class="note">' + esc(t('req_sent_text')) + '</p><div class="ref">' + esc(r.ref) + '</div>' +
-      '<div class="actions" style="margin-top:22px"><a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t('manage')) + '</a></div>' +
+      '<div class="actions" style="margin-top:22px"><a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t(guestChanges() ? 'manage' : 'view_booking')) + '</a></div>' +
       accountNote() +
       '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
     window.scrollTo(0, 0);
@@ -383,7 +393,7 @@
   }
 
   // ---------- render: manage ----------
-  var M = { booking: null, armed: false, busy: false, error: '', loaded: false };
+  var M = { booking: null, armed: false, busy: false, error: '', loaded: false, change: null, note: '' };
   function renderManage() {
     if (!M.loaded) { app.innerHTML = shell(M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '<p class="loading">' + esc(t('loading')) + '…</p>'); return; }
     var b = M.booking;
@@ -396,11 +406,16 @@
       '<div><dt>' + esc(t('party')) + '</dt><dd>' + esc(guests(b.party_size)) + '</dd></div>' +
       (b.area ? '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(b.area)) + '</dd></div>' : '') +
       (b.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(b.location_note) + '</dd></div>' : '') + '</dl>' +
-      (M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '');
-    if (b.status === 'cancelled') {
+      (M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '') +
+      (M.note ? '<p class="note ok">' + esc(M.note) + '</p>' : '');
+    if (M.change) return void (app.innerHTML = shell(html + changeForm() + '</section>'));
+    if (b.guest_changes === false && (b.status === 'confirmed' || b.status === 'requested')) {
+      html += '<p class="note">' + esc(t('contact_club', { venue: b.venue_name })) + ' ' + contact + '</p>';
+    } else if (b.status === 'cancelled') {
       html += '<p class="note">' + esc(t('cancelled_ok')) + '</p>';
     } else if (b.can_cancel) {
-      html += '<button class="btn' + (M.armed ? ' armed' : '') + '" id="cancel" type="button"' + (M.busy ? ' disabled' : '') + '>' +
+      if (b.can_change) html += '<button class="btn" id="change" type="button"' + (M.busy ? ' disabled' : '') + '>' + esc(t('change')) + '</button>';
+      html += '<button class="btn' + (b.can_change ? ' ghost' : '') + (M.armed ? ' armed' : '') + '" id="cancel" type="button"' + (M.busy ? ' disabled' : '') + '>' +
         esc(M.busy ? t('cancelling') : M.armed ? t('cancel_again') : t('cancel')) + '</button>';
     } else if (b.status === 'confirmed' || b.status === 'requested') {
       html += '<p class="note">' + esc(t('cannot_cancel')) + ' ' + contact + '</p>';
@@ -486,6 +501,8 @@
         return r;
       }, function () { S.account = { state: 'failed' }; return r; });
   }
+  // restaurants: guests change or cancel online; clubs: they contact the club
+  function guestChanges() { return !(S.venue && S.venue.guest_changes === false); }
   function accountNote() {
     var a = S.account; if (!a) return '';
     return '<div class="acct"><p>' + esc(t('acc_' + a.state, { email: a.email || '' })) + '</p>' +
@@ -516,7 +533,14 @@
       lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {}
       return render();
     }
-    if (MODE === 'manage') { if (b.id === 'cancel') return manageCancel(); return; }
+    if (MODE === 'manage') {
+      if (b.id === 'cancel') return manageCancel();
+      if (b.id === 'change') return changeStart();
+      if (b.id === 'c-save') return changeSave();
+      if (b.id === 'c-back') { M.change = null; M.error = ''; return renderManage(); }
+      if (b.classList.contains('c-slot') && M.change) { M.change.time = b.getAttribute('data-time'); return renderManage(); }
+      return;
+    }
     if (b.hasAttribute('data-date')) {
       readForm(); S.date = b.getAttribute('data-date'); S.time = null; S.area = null; S.error = '';
       if (S.view === 'request') return render();
@@ -541,6 +565,11 @@
     if (act === 'again') { S.view = 'book'; S.result = null; S.time = null; S.area = null; S.error = ''; return loadAvail(); }
   });
   app.addEventListener('change', function (e) {
+    if (MODE === 'manage' && M.change) {
+      if (e.target.id === 'c-date' && e.target.value) { M.change.date = e.target.value; M.change.time = null; return changeLoad(); }
+      if (e.target.id === 'c-party') { M.change.party = +e.target.value; M.change.time = null; return changeLoad(); }
+      return;
+    }
     if (e.target.id === 'f-join') { readForm(); render(); var pw = document.getElementById('f-pass'); if (pw) pw.focus(); return; }
     if (e.target.id === 'other-date' && e.target.value) {
       var d = e.target.value, v = S.venue;
@@ -556,6 +585,47 @@
     if (e.target.id === 'req-form') submitRequest();
   });
 
+  // ---------- change a booking (restaurants) ----------
+  function changeForm() {
+    var c = M.change, b = M.booking, max = b.max_online_party || 6, opts = '';
+    for (var n = 1; n <= max; n++) opts += '<option value="' + n + '"' + (n === c.party ? ' selected' : '') + '>' + esc(guests(n)) + '</option>';
+    var v = c.venue || {}, times = '';
+    if (!c.avail) times = '<p class="loading">' + esc(t('loading')) + '…</p>';
+    else {
+      var list = (c.avail.slots && c.avail.slots[b.area]) || [];
+      var mine = c.date === b.local_date ? b.local_time : null;
+      var ok = list.filter(function (s) { return s.ok || s.t === mine; });
+      times = ok.length ? '<div class="times">' + ok.map(function (s) {
+        return '<button type="button" class="c-slot" data-time="' + s.t + '" aria-pressed="' + (s.t === c.time) + '">' + s.t + '</button>'; }).join('') + '</div>'
+        : '<p class="note">' + esc(t('no_times')) + '</p>';
+    }
+    return '<div class="change-form fields">' +
+      field('c-date', t('date'), '<input id="c-date" type="date" value="' + esc(c.date) + '"' + (v.today ? ' min="' + v.today + '"' : '') + (v.max_date ? ' max="' + v.max_date + '"' : '') + '>') +
+      field('c-party', t('party'), '<select id="c-party">' + opts + '</select>') +
+      '<div class="field"><span>' + esc(t('new_time')) + '</span>' + times + '</div>' +
+      '<button class="btn" id="c-save" type="button"' + (!c.time || M.busy ? ' disabled' : '') + '>' + esc(M.busy ? t('change_saving') : t('change_save')) + '</button>' +
+      '<button class="linkbtn" id="c-back" type="button">' + esc(t('change_keep')) + '</button></div>';
+  }
+  function changeLoad() {
+    var c = M.change, key = c.date + '|' + c.party; c.avail = null; renderManage();
+    rpc('booking_availability', { p_venue: M.booking.venue_id, p_date: c.date, p_party: c.party }).then(function (a) {
+      if (!M.change || key !== M.change.date + '|' + M.change.party) return;
+      M.change.avail = a; renderManage();
+    }, function (e) { if (M.change) { M.change.avail = { slots: {} }; M.error = esc(errText(e)); renderManage(); } });
+  }
+  function changeStart() {
+    var b = M.booking; M.error = ''; M.note = '';
+    M.change = { date: b.local_date, party: b.party_size, time: b.local_time, avail: null, venue: null };
+    rpc('booking_public_venue', { p_venue: b.venue_id }).then(function (v) { if (M.change) { M.change.venue = v; renderManage(); } }, function () {});
+    changeLoad();
+  }
+  function changeSave() {
+    var c = M.change; if (!c || !c.time || M.busy) return;
+    M.busy = true; M.error = ''; renderManage();
+    rpc('booking_change', { p_token: q.get('t'), p_date: c.date, p_time: c.time, p_party: c.party }).then(function (b) {
+      M.busy = false; M.change = null; M.booking = b; M.note = t('changed_ok'); track('booking_change'); renderManage();
+    }, function (e) { M.busy = false; M.error = esc(errText(e)); if (e.code === 'slot_full') changeLoad(); else renderManage(); });
+  }
   function manageCancel() {
     if (M.busy) return;
     if (!M.armed) { M.armed = true; M.error = ''; renderManage(); setTimeout(function () { if (M.armed && !M.busy) { M.armed = false; renderManage(); } }, 6000); return; }

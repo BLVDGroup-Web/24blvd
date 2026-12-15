@@ -156,3 +156,7 @@ details.privacy summary { cursor: pointer; text-decoration: underline; text-unde
 .done .acct p { margin: 0; }
 .foot a { color: var(--gold); }
 body[data-mode="account"] .hero h1 { font-size: clamp(54px, 14vw, 120px); }
+/* change a booking (manage page) */
+.change-form { margin-top: 18px; }
+.change-form .field > span { display: block; margin-bottom: 8px; }
+.note.ok { color: var(--gold); }

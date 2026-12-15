@@ -18,7 +18,7 @@
       new_pass: 'New password (at least 8 characters)', save_pass: 'Save new password', pass_saved: 'Your new password is saved.',
       e_pass: 'Your password needs at least 8 characters.', e_network: 'Connection problem. Please try again.',
       signed_in_as: 'Signed in as {email}', sign_out: 'Sign out', upcoming: 'Coming up', past: 'Past',
-      none: 'No bookings yet.', book: 'Book a table', manage: 'Change or cancel', loading: 'Loading',
+      none: 'No bookings yet.', book: 'Book a table', manage: 'Change or cancel', view: 'View booking', loading: 'Loading',
       guest_one: '1 guest', guest_many: '{n} guests', bkk_time: 'Times are Bangkok time.',
       st_confirmed: 'Booked', st_requested: 'Request sent', st_seated: 'Seated', st_finished: 'Visited',
       st_cancelled: 'Cancelled', st_declined: 'Declined', st_no_show: 'Missed'
@@ -32,7 +32,7 @@
       new_pass: 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)', save_pass: 'บันทึกรหัสผ่านใหม่', pass_saved: 'บันทึกรหัสผ่านใหม่แล้ว',
       e_pass: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', e_network: 'การเชื่อมต่อมีปัญหา กรุณาลองอีกครั้ง',
       signed_in_as: 'เข้าสู่ระบบด้วย {email}', sign_out: 'ออกจากระบบ', upcoming: 'การจองที่กำลังจะมาถึง', past: 'ที่ผ่านมา',
-      none: 'ยังไม่มีการจอง', book: 'จองโต๊ะ', manage: 'เปลี่ยนหรือยกเลิก', loading: 'กำลังโหลด',
+      none: 'ยังไม่มีการจอง', book: 'จองโต๊ะ', manage: 'เปลี่ยนหรือยกเลิก', view: 'ดูการจอง', loading: 'กำลังโหลด',
       guest_one: '1 ท่าน', guest_many: '{n} ท่าน', bkk_time: 'เวลาทั้งหมดเป็นเวลากรุงเทพฯ',
       st_confirmed: 'จองแล้ว', st_requested: 'ส่งคำขอแล้ว', st_seated: 'มาถึงแล้ว', st_finished: 'มาใช้บริการแล้ว',
       st_cancelled: 'ยกเลิกแล้ว', st_declined: 'ไม่ได้รับการยืนยัน', st_no_show: 'ไม่ได้มา'
@@ -97,7 +97,7 @@
     return '<article class="bk-card"><span class="label">' + esc(b.venue) + '</span><h3>' + esc(when(b.starts_at)) + '</h3>' +
       '<p>' + esc(n === 1 ? t('guest_one') : t('guest_many', { n: n })) + ' · ' + esc(b.ref) + ' · ' + esc(t('st_' + b.status)) + '</p>' +
       (b.location_note ? '<span class="label dim">' + esc(b.location_note) + '</span>' : '') +
-      (upcoming ? '<a class="btn ghost manage" href="/book/manage/?t=' + encodeURIComponent(b.token) + '">' + esc(t('manage')) + '</a>' : '') + '</article>';
+      (upcoming ? '<a class="btn ghost manage" href="/book/manage/?t=' + encodeURIComponent(b.token) + '">' + esc(t(b.guest_changes === false ? 'view' : 'manage')) + '</a>' : '') + '</article>';
   }
   function viewList() {
     var email = A.session && A.session.user ? A.session.user.email : '';
