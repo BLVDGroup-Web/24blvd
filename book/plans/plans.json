@@ -1,0 +1,2897 @@
+{
+ "hone": {
+  "floors": [
+   {
+    "key": "hone-1",
+    "name": "1st floor",
+    "file": "hone-1.webp",
+    "width": 1420,
+    "height": 1000,
+    "sort": 0,
+    "bg": "#ffffff"
+   },
+   {
+    "key": "hone-2",
+    "name": "2nd floor (Sampao)",
+    "file": "hone-2.webp",
+    "width": 970,
+    "height": 1100,
+    "sort": 1,
+    "bg": "#ffffff"
+   }
+  ],
+  "tables": [
+   {
+    "name": "TR.1",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 2,
+    "max": 4,
+    "shape": "c",
+    "geom": [
+     295,
+     93,
+     46
+    ],
+    "floor": "hone-1",
+    "sort": 10
+   },
+   {
+    "name": "TR.2",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 2,
+    "max": 4,
+    "shape": "c",
+    "geom": [
+     471,
+     93,
+     46
+    ],
+    "floor": "hone-1",
+    "sort": 20
+   },
+   {
+    "name": "TR.3",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 2,
+    "max": 4,
+    "shape": "c",
+    "geom": [
+     656,
+     93,
+     46
+    ],
+    "floor": "hone-1",
+    "sort": 30
+   },
+   {
+    "name": "TR.4",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 2,
+    "max": 4,
+    "shape": "c",
+    "geom": [
+     842,
+     93,
+     46
+    ],
+    "floor": "hone-1",
+    "sort": 40
+   },
+   {
+    "name": "TR.5",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     978,
+     52,
+     78,
+     79
+    ],
+    "floor": "hone-1",
+    "sort": 50
+   },
+   {
+    "name": "TR.6",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     994,
+     207,
+     148,
+     78
+    ],
+    "floor": "hone-1",
+    "sort": 60
+   },
+   {
+    "name": "TR.7",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     869,
+     207,
+     79,
+     78
+    ],
+    "floor": "hone-1",
+    "sort": 70
+   },
+   {
+    "name": "TR.8",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     736,
+     207,
+     79,
+     78
+    ],
+    "floor": "hone-1",
+    "sort": 80
+   },
+   {
+    "name": "TR.9",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     592,
+     207,
+     79,
+     78
+    ],
+    "floor": "hone-1",
+    "sort": 90
+   },
+   {
+    "name": "TR.10",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     459,
+     207,
+     79,
+     78
+    ],
+    "floor": "hone-1",
+    "sort": 100
+   },
+   {
+    "name": "TR.11",
+    "area": "table",
+    "zone": "Terrace",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     268,
+     207,
+     147,
+     78
+    ],
+    "floor": "hone-1",
+    "sort": 110
+   },
+   {
+    "name": "HN.1",
+    "area": "table",
+    "zone": "Hone",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     1096,
+     355,
+     147,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 120
+   },
+   {
+    "name": "HN.2",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     962,
+     355,
+     74,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 130
+   },
+   {
+    "name": "HN.3",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     830,
+     355,
+     74,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 140
+   },
+   {
+    "name": "HN.4",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     693,
+     355,
+     74,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 150
+   },
+   {
+    "name": "HN.5",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     556,
+     355,
+     74,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 160
+   },
+   {
+    "name": "HN.6",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     418,
+     355,
+     74,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 170
+   },
+   {
+    "name": "HN.7",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     283,
+     355,
+     74,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 180
+   },
+   {
+    "name": "HN.8",
+    "area": "table",
+    "zone": "Hone",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     712,
+     573,
+     148,
+     73
+    ],
+    "floor": "hone-1",
+    "sort": 190
+   },
+   {
+    "name": "HN.9",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     545,
+     573,
+     79,
+     72
+    ],
+    "floor": "hone-1",
+    "sort": 200
+   },
+   {
+    "name": "HN.10",
+    "area": "table",
+    "zone": "Hone",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     655,
+     726,
+     147,
+     67
+    ],
+    "floor": "hone-1",
+    "sort": 210
+   },
+   {
+    "name": "HN.11",
+    "area": "table",
+    "zone": "Hone",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     494,
+     721,
+     79,
+     77
+    ],
+    "floor": "hone-1",
+    "sort": 220
+   },
+   {
+    "name": "SB.1–2",
+    "area": "counter",
+    "zone": "Sushi bar",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     1231,
+     540,
+     152,
+     52,
+     26
+    ],
+    "floor": "hone-1",
+    "sort": 230
+   },
+   {
+    "name": "SB.3–4",
+    "area": "counter",
+    "zone": "Sushi bar",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     1042,
+     540,
+     146,
+     52,
+     26
+    ],
+    "floor": "hone-1",
+    "sort": 240
+   },
+   {
+    "name": "SB.5–6",
+    "area": "counter",
+    "zone": "Sushi bar",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     947,
+     601,
+     52,
+     122,
+     26
+    ],
+    "floor": "hone-1",
+    "sort": 250
+   },
+   {
+    "name": "SB.7–8",
+    "area": "counter",
+    "zone": "Sushi bar",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     947,
+     734,
+     52,
+     122,
+     26
+    ],
+    "floor": "hone-1",
+    "sort": 260
+   },
+   {
+    "name": "SP.1",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     228,
+     133,
+     62,
+     97
+    ],
+    "floor": "hone-2",
+    "sort": 270
+   },
+   {
+    "name": "SP.2",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     228,
+     13,
+     62,
+     97
+    ],
+    "floor": "hone-2",
+    "sort": 280
+   },
+   {
+    "name": "SP.3",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     395,
+     13,
+     63,
+     110
+    ],
+    "floor": "hone-2",
+    "sort": 290
+   },
+   {
+    "name": "SP.4",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     511,
+     13,
+     61,
+     110
+    ],
+    "floor": "hone-2",
+    "sort": 300
+   },
+   {
+    "name": "SP.5",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     629,
+     13,
+     59,
+     110
+    ],
+    "floor": "hone-2",
+    "sort": 310
+   },
+   {
+    "name": "SP.6",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "e",
+    "geom": [
+     772,
+     68,
+     29,
+     56
+    ],
+    "floor": "hone-2",
+    "sort": 320
+   },
+   {
+    "name": "SP.7",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     387,
+     200,
+     148,
+     83
+    ],
+    "floor": "hone-2",
+    "sort": 330
+   },
+   {
+    "name": "SP.8",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     537,
+     200,
+     150,
+     83
+    ],
+    "floor": "hone-2",
+    "sort": 340
+   },
+   {
+    "name": "SP.9",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     387,
+     347,
+     148,
+     83
+    ],
+    "floor": "hone-2",
+    "sort": 350
+   },
+   {
+    "name": "SP.10",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     537,
+     347,
+     150,
+     83
+    ],
+    "floor": "hone-2",
+    "sort": 360
+   },
+   {
+    "name": "SP.11",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     387,
+     492,
+     148,
+     83
+    ],
+    "floor": "hone-2",
+    "sort": 370
+   },
+   {
+    "name": "SP.12",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     537,
+     492,
+     145,
+     83
+    ],
+    "floor": "hone-2",
+    "sort": 380
+   },
+   {
+    "name": "SP.13",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     391,
+     638,
+     70,
+     70
+    ],
+    "floor": "hone-2",
+    "sort": 390
+   },
+   {
+    "name": "SP.14",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     468,
+     638,
+     70,
+     70
+    ],
+    "floor": "hone-2",
+    "sort": 400
+   },
+   {
+    "name": "SP.15",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     544,
+     638,
+     71,
+     70
+    ],
+    "floor": "hone-2",
+    "sort": 410
+   },
+   {
+    "name": "SP.16",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 1,
+    "max": 2,
+    "shape": "r",
+    "geom": [
+     623,
+     638,
+     64,
+     70
+    ],
+    "floor": "hone-2",
+    "sort": 420
+   },
+   {
+    "name": "SP.17",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     508,
+     753,
+     71,
+     87
+    ],
+    "floor": "hone-2",
+    "sort": 430
+   },
+   {
+    "name": "SP.18",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     269,
+     617,
+     79,
+     79
+    ],
+    "floor": "hone-2",
+    "sort": 440
+   },
+   {
+    "name": "SP.19",
+    "area": "table",
+    "zone": "Sampao",
+    "min": 2,
+    "max": 4,
+    "shape": "r",
+    "geom": [
+     185,
+     617,
+     78,
+     79
+    ],
+    "floor": "hone-2",
+    "sort": 450
+   },
+   {
+    "name": "VIP room.1",
+    "area": "private",
+    "zone": "VIP rooms",
+    "min": 4,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     733,
+     700,
+     211,
+     130
+    ],
+    "floor": "hone-2",
+    "sort": 460
+   },
+   {
+    "name": "VIP room.2",
+    "area": "private",
+    "zone": "VIP rooms",
+    "min": 4,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     733,
+     837,
+     211,
+     133
+    ],
+    "floor": "hone-2",
+    "sort": 470
+   }
+  ]
+ },
+ "house-of-savoy": {
+  "floors": [
+   {
+    "key": "house-of-savoy",
+    "name": "Main floor",
+    "file": "house-of-savoy.webp",
+    "width": 1400,
+    "height": 940,
+    "sort": 0,
+    "bg": "#2E100B"
+   }
+  ],
+  "tables": [
+   {
+    "name": "VV1",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     318,
+     262,
+     68,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 10
+   },
+   {
+    "name": "VV2",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     240,
+     262,
+     68,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 20
+   },
+   {
+    "name": "VV3",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     161,
+     262,
+     68,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 30
+   },
+   {
+    "name": "VV4",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     112,
+     350,
+     106,
+     70
+    ],
+    "floor": "house-of-savoy",
+    "sort": 40
+   },
+   {
+    "name": "VV5",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     112,
+     440,
+     106,
+     70
+    ],
+    "floor": "house-of-savoy",
+    "sort": 50
+   },
+   {
+    "name": "VV6",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     112,
+     530,
+     106,
+     70
+    ],
+    "floor": "house-of-savoy",
+    "sort": 60
+   },
+   {
+    "name": "VV7",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     112,
+     618,
+     106,
+     70
+    ],
+    "floor": "house-of-savoy",
+    "sort": 70
+   },
+   {
+    "name": "VV8",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     178,
+     706,
+     72,
+     94
+    ],
+    "floor": "house-of-savoy",
+    "sort": 80
+   },
+   {
+    "name": "VV9",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     270,
+     706,
+     72,
+     94
+    ],
+    "floor": "house-of-savoy",
+    "sort": 90
+   },
+   {
+    "name": "VV10",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     358,
+     706,
+     72,
+     94
+    ],
+    "floor": "house-of-savoy",
+    "sort": 100
+   },
+   {
+    "name": "ST1",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     420,
+     383,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 110
+   },
+   {
+    "name": "ST2",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     420,
+     444,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 120
+   },
+   {
+    "name": "ST3",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     420,
+     505,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 130
+   },
+   {
+    "name": "ST4",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     420,
+     565,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 140
+   },
+   {
+    "name": "ST5",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     420,
+     626,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 150
+   },
+   {
+    "name": "ST6",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     482,
+     626,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 160
+   },
+   {
+    "name": "ST7",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     482,
+     565,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 170
+   },
+   {
+    "name": "ST8",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     482,
+     505,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 180
+   },
+   {
+    "name": "ST9",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     482,
+     444,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 190
+   },
+   {
+    "name": "ST10",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     482,
+     383,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 200
+   },
+   {
+    "name": "ST11",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     541,
+     383,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 210
+   },
+   {
+    "name": "ST12",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     541,
+     444,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 220
+   },
+   {
+    "name": "ST13",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     541,
+     505,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 230
+   },
+   {
+    "name": "ST14",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     541,
+     565,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 240
+   },
+   {
+    "name": "ST15",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     541,
+     626,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 250
+   },
+   {
+    "name": "ST16",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     526,
+     671,
+     63,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 260
+   },
+   {
+    "name": "ST17",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     604,
+     671,
+     80,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 270
+   },
+   {
+    "name": "ST18",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     684,
+     671,
+     68,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 280
+   },
+   {
+    "name": "ST19",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     752,
+     671,
+     72,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 290
+   },
+   {
+    "name": "ST20",
+    "area": "table",
+    "zone": "Standing",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     839,
+     671,
+     60,
+     24
+    ],
+    "floor": "house-of-savoy",
+    "sort": 300
+   },
+   {
+    "name": "V1",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     553,
+     758,
+     40,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 310
+   },
+   {
+    "name": "V2",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     625,
+     758,
+     40,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 320
+   },
+   {
+    "name": "V3",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     698,
+     758,
+     40,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 330
+   },
+   {
+    "name": "V4",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     770,
+     758,
+     40,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 340
+   },
+   {
+    "name": "V5",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     843,
+     758,
+     40,
+     62
+    ],
+    "floor": "house-of-savoy",
+    "sort": 350
+   },
+   {
+    "name": "V6",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     593,
+     312,
+     40,
+     58
+    ],
+    "floor": "house-of-savoy",
+    "sort": 360
+   },
+   {
+    "name": "V7",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     676,
+     312,
+     40,
+     58
+    ],
+    "floor": "house-of-savoy",
+    "sort": 370
+   },
+   {
+    "name": "V8",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     766,
+     312,
+     40,
+     58
+    ],
+    "floor": "house-of-savoy",
+    "sort": 380
+   },
+   {
+    "name": "V9",
+    "area": "table",
+    "zone": "Sofa",
+    "min": 1,
+    "max": 10,
+    "shape": "r",
+    "geom": [
+     855,
+     312,
+     40,
+     58
+    ],
+    "floor": "house-of-savoy",
+    "sort": 390
+   },
+   {
+    "name": "B1",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     637,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 400
+   },
+   {
+    "name": "B2",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     677,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 410
+   },
+   {
+    "name": "B3",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     718,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 420
+   },
+   {
+    "name": "B4",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     759,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 430
+   },
+   {
+    "name": "B5",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     798,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 440
+   },
+   {
+    "name": "B6",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     839,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 450
+   },
+   {
+    "name": "B7",
+    "area": "table",
+    "zone": "Bar",
+    "min": 1,
+    "max": 2,
+    "shape": "c",
+    "geom": [
+     880,
+     411,
+     16
+    ],
+    "floor": "house-of-savoy",
+    "sort": 460
+   },
+   {
+    "name": "OC1",
+    "area": "table",
+    "zone": "Smoking Room",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     998,
+     798,
+     122,
+     86
+    ],
+    "floor": "house-of-savoy",
+    "sort": 470
+   },
+   {
+    "name": "OC2",
+    "area": "table",
+    "zone": "Smoking Room",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     1158,
+     828,
+     134,
+     38
+    ],
+    "floor": "house-of-savoy",
+    "sort": 480
+   },
+   {
+    "name": "OC3",
+    "area": "table",
+    "zone": "Smoking Room",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     1158,
+     690,
+     134,
+     52
+    ],
+    "floor": "house-of-savoy",
+    "sort": 490
+   }
+  ]
+ },
+ "upper-house": {
+  "floors": [
+   {
+    "key": "upper-house",
+    "name": "Main floor",
+    "file": "upper-house.webp",
+    "width": 1819,
+    "height": 1100,
+    "sort": 0,
+    "bg": "#2E100B"
+   }
+  ],
+  "tables": [
+   {
+    "name": "V1",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     1357,
+     205,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 10
+   },
+   {
+    "name": "V2",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     1312,
+     215,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 20
+   },
+   {
+    "name": "V3",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     1240,
+     235,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 30
+   },
+   {
+    "name": "V4",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     1195,
+     245,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 40
+   },
+   {
+    "name": "V5",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     1002,
+     285,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 50
+   },
+   {
+    "name": "V6",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     932,
+     285,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 60
+   },
+   {
+    "name": "V7",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     860,
+     285,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 70
+   },
+   {
+    "name": "V8",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     787,
+     285,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 80
+   },
+   {
+    "name": "V9",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     715,
+     285,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 90
+   },
+   {
+    "name": "V10",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     631,
+     271,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 100
+   },
+   {
+    "name": "V11",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     559,
+     249,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 110
+   },
+   {
+    "name": "V12",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "c",
+    "geom": [
+     490,
+     227,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 120
+   },
+   {
+    "name": "S1",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M1091 276 L1081 232 L1113 225 L1123 269Z",
+    "floor": "upper-house",
+    "sort": 130
+   },
+   {
+    "name": "S2",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M1101 322 L1091 277 L1123 270 L1133 315Z",
+    "floor": "upper-house",
+    "sort": 140
+   },
+   {
+    "name": "S3",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1024,
+     397,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 150
+   },
+   {
+    "name": "S4",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1006,
+     451,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 160
+   },
+   {
+    "name": "S5",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     951,
+     397,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 170
+   },
+   {
+    "name": "S6",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     932,
+     451,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 180
+   },
+   {
+    "name": "S7",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     876,
+     397,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 190
+   },
+   {
+    "name": "S8",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     856,
+     451,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 200
+   },
+   {
+    "name": "S9",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     800,
+     397,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 210
+   },
+   {
+    "name": "S10",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     780,
+     451,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 220
+   },
+   {
+    "name": "S11",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     728,
+     397,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 230
+   },
+   {
+    "name": "S12",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     705,
+     451,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 240
+   },
+   {
+    "name": "S13",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     624,
+     419,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 250
+   },
+   {
+    "name": "S14",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     572,
+     486,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 260
+   },
+   {
+    "name": "S15",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     618,
+     542,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 270
+   },
+   {
+    "name": "S16",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     551,
+     568,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 280
+   },
+   {
+    "name": "S17",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     595,
+     622,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 290
+   },
+   {
+    "name": "S18",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     530,
+     647,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 300
+   },
+   {
+    "name": "S19",
+    "area": "table",
+    "zone": "Main Floor",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     609,
+     707,
+     25
+    ],
+    "floor": "upper-house",
+    "sort": 310
+   },
+   {
+    "name": "DJ1",
+    "area": "table",
+    "zone": "DJ Area",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     1031,
+     493,
+     34,
+     42
+    ],
+    "floor": "upper-house",
+    "sort": 320
+   },
+   {
+    "name": "DJ2",
+    "area": "table",
+    "zone": "DJ Area",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     994,
+     493,
+     36,
+     42
+    ],
+    "floor": "upper-house",
+    "sort": 330
+   },
+   {
+    "name": "DJ3",
+    "area": "table",
+    "zone": "DJ Area",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     958,
+     493,
+     35,
+     42
+    ],
+    "floor": "upper-house",
+    "sort": 340
+   },
+   {
+    "name": "DJ4",
+    "area": "table",
+    "zone": "DJ Area",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     763,
+     493,
+     36,
+     42
+    ],
+    "floor": "upper-house",
+    "sort": 350
+   },
+   {
+    "name": "DJ5",
+    "area": "table",
+    "zone": "DJ Area",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     727,
+     493,
+     36,
+     42
+    ],
+    "floor": "upper-house",
+    "sort": 360
+   },
+   {
+    "name": "DJ6",
+    "area": "table",
+    "zone": "DJ Area",
+    "min": 1,
+    "max": 6,
+    "shape": "r",
+    "geom": [
+     690,
+     493,
+     36,
+     42
+    ],
+    "floor": "upper-house",
+    "sort": 370
+   },
+   {
+    "name": "VV1",
+    "area": "table",
+    "zone": "VVIP Lounge",
+    "min": 1,
+    "max": 12,
+    "shape": "d",
+    "geom": "M1304 523 L1287 460 L1333 447 L1350 510Z",
+    "floor": "upper-house",
+    "sort": 380
+   },
+   {
+    "name": "VV2",
+    "area": "table",
+    "zone": "VVIP Lounge",
+    "min": 1,
+    "max": 12,
+    "shape": "d",
+    "geom": "M1160 495 L1148 451 L1180 442 L1192 486Z",
+    "floor": "upper-house",
+    "sort": 390
+   },
+   {
+    "name": "VV3",
+    "area": "table",
+    "zone": "VVIP Lounge",
+    "min": 1,
+    "max": 12,
+    "shape": "d",
+    "geom": "M1139 590 L1130 558 L1174 546 L1182 578Z",
+    "floor": "upper-house",
+    "sort": 400
+   },
+   {
+    "name": "C1",
+    "area": "table",
+    "zone": "Couches",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M541 806 L476 787 L490 739 L555 758Z",
+    "floor": "upper-house",
+    "sort": 410
+   },
+   {
+    "name": "C2",
+    "area": "table",
+    "zone": "Couches",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M390 762 L324 742 L338 694 L404 714Z",
+    "floor": "upper-house",
+    "sort": 420
+   },
+   {
+    "name": "C3",
+    "area": "table",
+    "zone": "Couches",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M240 718 L174 698 L188 650 L254 670Z",
+    "floor": "upper-house",
+    "sort": 430
+   },
+   {
+    "name": "O1",
+    "area": "private",
+    "zone": "Balcony",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1601 158 L1587 110 L1652 91 L1666 139Z",
+    "floor": "upper-house",
+    "sort": 440
+   },
+   {
+    "name": "O2",
+    "area": "private",
+    "zone": "Balcony",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1471 199 L1457 151 L1522 131 L1536 179Z",
+    "floor": "upper-house",
+    "sort": 450
+   },
+   {
+    "name": "O3",
+    "area": "private",
+    "zone": "Balcony",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1554 391 L1542 343 L1608 326 L1621 374Z",
+    "floor": "upper-house",
+    "sort": 460
+   },
+   {
+    "name": "O4",
+    "area": "private",
+    "zone": "Balcony",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1569 448 L1556 399 L1622 382 L1635 431Z",
+    "floor": "upper-house",
+    "sort": 470
+   }
+  ]
+ },
+ "baccarat": {
+  "floors": [
+   {
+    "key": "baccarat",
+    "name": "Main floor",
+    "file": "baccarat.webp",
+    "width": 1244,
+    "height": 1183,
+    "sort": 0,
+    "bg": "#2E100B"
+   }
+  ],
+  "tables": [
+   {
+    "name": "A1",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M94 412 L94 483 L165 483 L165 412Z",
+    "floor": "baccarat",
+    "sort": 10
+   },
+   {
+    "name": "A2",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M94 569 L95 640 L166 639 L166 569Z",
+    "floor": "baccarat",
+    "sort": 20
+   },
+   {
+    "name": "A3",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     253,
+     215,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 30
+   },
+   {
+    "name": "A4",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     253,
+     313,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 40
+   },
+   {
+    "name": "A5",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     377,
+     214,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 50
+   },
+   {
+    "name": "A6",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     377,
+     313,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 60
+   },
+   {
+    "name": "A7",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     492,
+     214,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 70
+   },
+   {
+    "name": "A8",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     587,
+     299,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 80
+   },
+   {
+    "name": "A9",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M224 513 L223 583 L294 584 L295 514Z",
+    "floor": "baccarat",
+    "sort": 90
+   },
+   {
+    "name": "A10",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M364 513 L364 584 L435 584 L435 513Z",
+    "floor": "baccarat",
+    "sort": 100
+   },
+   {
+    "name": "A11",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M224 670 L223 740 L294 741 L295 671Z",
+    "floor": "baccarat",
+    "sort": 110
+   },
+   {
+    "name": "A12",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M364 670 L364 741 L435 741 L435 670Z",
+    "floor": "baccarat",
+    "sort": 120
+   },
+   {
+    "name": "A13",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M225 838 L224 910 L295 910 L295 839Z",
+    "floor": "baccarat",
+    "sort": 130
+   },
+   {
+    "name": "A14",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M364 839 L364 910 L435 910 L435 839Z",
+    "floor": "baccarat",
+    "sort": 140
+   },
+   {
+    "name": "EX1",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     129,
+     784,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 150
+   },
+   {
+    "name": "EX2",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     129,
+     912,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 160
+   },
+   {
+    "name": "S1",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "d",
+    "geom": "M333 1014 L333 1074 L338 1080 L491 1080 L495 1076 L495 1012 L490 1008 L339 1008Z M388 955 L388 999 L445 999 L445 955Z",
+    "floor": "baccarat",
+    "sort": 170
+   },
+   {
+    "name": "S2",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "d",
+    "geom": "M518 921 L517 978 L562 978 L562 922Z M573 870 L570 875 L570 1025 L574 1030 L639 1030 L642 1027 L643 1002 L642 873 L640 870Z",
+    "floor": "baccarat",
+    "sort": 180
+   },
+   {
+    "name": "S3",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "d",
+    "geom": "M517 762 L517 819 L561 819 L562 762Z M573 711 L570 715 L570 865 L572 869 L640 869 L642 867 L643 831 L642 713 L640 711Z",
+    "floor": "baccarat",
+    "sort": 190
+   },
+   {
+    "name": "S4",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "d",
+    "geom": "M517 601 L517 658 L562 658 L562 601Z M573 550 L570 554 L570 705 L573 709 L640 709 L642 706 L642 553 L640 550Z",
+    "floor": "baccarat",
+    "sort": 200
+   },
+   {
+    "name": "S5",
+    "area": "table",
+    "zone": "Laid-back Zone",
+    "min": 1,
+    "max": 8,
+    "shape": "d",
+    "geom": "M518 440 L517 497 L562 497 L562 441Z M573 389 L570 394 L570 544 L573 548 L640 548 L642 546 L642 392 L639 389Z",
+    "floor": "baccarat",
+    "sort": 210
+   },
+   {
+    "name": "DJ1",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M815 78 L863 78 L863 121 L815 121Z",
+    "floor": "baccarat",
+    "sort": 220
+   },
+   {
+    "name": "DJ2",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M815 122 L863 122 L863 164 L815 164Z",
+    "floor": "baccarat",
+    "sort": 230
+   },
+   {
+    "name": "DJ3",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M895 122 L955 122 L955 164 L895 164Z",
+    "floor": "baccarat",
+    "sort": 240
+   },
+   {
+    "name": "DJ4",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M985 122 L1032 122 L1032 164 L985 164Z",
+    "floor": "baccarat",
+    "sort": 250
+   },
+   {
+    "name": "DJ5",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "d",
+    "geom": "M985 78 L1032 78 L1032 121 L985 121Z",
+    "floor": "baccarat",
+    "sort": 260
+   },
+   {
+    "name": "ST9",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1109,
+     299,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 270
+   },
+   {
+    "name": "ST10",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1109,
+     206,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 280
+   },
+   {
+    "name": "ST11",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1109,
+     113,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 290
+   },
+   {
+    "name": "ST12",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     736,
+     299,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 300
+   },
+   {
+    "name": "ST13",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     736,
+     206,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 310
+   },
+   {
+    "name": "ST14",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     736,
+     113,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 320
+   },
+   {
+    "name": "W1",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 4,
+    "shape": "d",
+    "geom": "M1180 76 L1223 76 L1223 162 L1180 162Z",
+    "floor": "baccarat",
+    "sort": 330
+   },
+   {
+    "name": "W2",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 4,
+    "shape": "d",
+    "geom": "M1180 164 L1223 164 L1223 250 L1180 250Z",
+    "floor": "baccarat",
+    "sort": 340
+   },
+   {
+    "name": "W3",
+    "area": "table",
+    "zone": "DJ Zone",
+    "min": 1,
+    "max": 4,
+    "shape": "d",
+    "geom": "M1180 252 L1223 252 L1223 331 L1180 331Z",
+    "floor": "baccarat",
+    "sort": 350
+   },
+   {
+    "name": "ST1",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     889,
+     829,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 360
+   },
+   {
+    "name": "ST2",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1007,
+     829,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 370
+   },
+   {
+    "name": "ST3",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     889,
+     732,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 380
+   },
+   {
+    "name": "ST4",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1007,
+     733,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 390
+   },
+   {
+    "name": "ST5",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     889,
+     636,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 400
+   },
+   {
+    "name": "ST6",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1007,
+     636,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 410
+   },
+   {
+    "name": "ST7",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     888,
+     539,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 420
+   },
+   {
+    "name": "ST8",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 6,
+    "shape": "c",
+    "geom": [
+     1007,
+     539,
+     30
+    ],
+    "floor": "baccarat",
+    "sort": 430
+   },
+   {
+    "name": "VIP1",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 12,
+    "shape": "d",
+    "geom": "M771 440 L771 497 L816 497 L815 440Z M694 389 L691 393 L691 545 L693 548 L761 548 L763 545 L763 393 L760 389Z",
+    "floor": "baccarat",
+    "sort": 440
+   },
+   {
+    "name": "VIP2",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M771 601 L771 658 L815 658 L816 601Z M694 550 L691 553 L691 706 L694 709 L760 709 L763 705 L763 554 L760 550Z",
+    "floor": "baccarat",
+    "sort": 450
+   },
+   {
+    "name": "VIP3",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M772 761 L771 819 L815 819 L816 762Z M693 711 L691 714 L691 867 L696 869 L693 867 L693 864 L706 864 L712 861 L717 856 L720 846 L761 846 L762 864 L757 869 L761 869 L763 866 L763 714 L761 711Z",
+    "floor": "baccarat",
+    "sort": 460
+   },
+   {
+    "name": "VIP4",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M691 962 L691 1025 L695 1029 L848 1029 L853 1024 L853 962 L848 957 L696 957Z M743 903 L743 947 L800 947 L800 903Z",
+    "floor": "baccarat",
+    "sort": 470
+   },
+   {
+    "name": "VIP5",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1025 965 L1025 1030 L1030 1034 L1181 1034 L1186 1030 L1187 969 L1186 965 L1182 962 L1038 961 L1029 962Z M1077 907 L1078 952 L1134 951 L1134 907Z",
+    "floor": "baccarat",
+    "sort": 480
+   },
+   {
+    "name": "VIP6",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1082 761 L1082 819 L1125 819 L1125 761Z M1137 711 L1134 715 L1134 865 L1136 869 L1140 869 L1136 866 L1137 846 L1177 846 L1181 857 L1185 861 L1192 864 L1204 864 L1205 866 L1201 869 L1205 869 L1207 865 L1207 715 L1204 711Z",
+    "floor": "baccarat",
+    "sort": 490
+   },
+   {
+    "name": "VIP7",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 10,
+    "shape": "d",
+    "geom": "M1082 601 L1082 658 L1125 658 L1126 601Z M1137 550 L1134 555 L1135 707 L1137 709 L1204 709 L1207 704 L1206 552 L1204 550Z",
+    "floor": "baccarat",
+    "sort": 500
+   },
+   {
+    "name": "VIP8",
+    "area": "table",
+    "zone": "VIP Zone",
+    "min": 1,
+    "max": 12,
+    "shape": "d",
+    "geom": "M1082 440 L1082 497 L1125 497 L1125 440Z M1138 389 L1134 394 L1134 544 L1137 548 L1204 548 L1207 544 L1207 394 L1203 389Z",
+    "floor": "baccarat",
+    "sort": 510
+   }
+  ]
+ }
+}
