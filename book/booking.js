@@ -51,6 +51,18 @@
       contact_club: 'To change or cancel this booking, please contact {venue}:', view_booking: 'View booking',
       save_link_club: 'Keep this page or the link above to check your booking. To change or cancel, please contact the club.',
       e_contact_venue: 'Please contact the venue to change or cancel this booking.',
+      club_title: 'Send a booking request', club_intro: 'Tell us your details and how you’d like to pay the deposit. The club will reply with your table, the deposit amount and a short time to pay.',
+      arrive_by: 'Arrive by {time}', pay_how: 'How will you pay the deposit?', pay_qr: 'Thai QR (PromptPay)', pay_card: 'International credit card',
+      conditions: 'Conditions', cond_arrive: 'Please arrive by {time}. After {time} the club reserves the right to cancel your booking without further notice.',
+      agree: 'I have read and agree to the conditions.', e_terms: 'Please choose how you’ll pay the deposit and agree to the conditions.',
+      send_club: 'Send request', club_sent: 'The club will reply with your table and deposit amount. Then open your booking link to pay.',
+      deposit: 'Deposit', pay_within: 'Pay within', pay_scan: 'Scan with your banking app. The amount is filled in.', pay_to: 'Pays {name}.',
+      slip: 'Payment slip', send_slip: 'Upload payment slip', uploading: 'Uploading…', e_slip: 'Choose the photo of your payment slip first.',
+      e_slip_big: 'That file is too big (10 MB at most).', e_upload: 'The slip couldn’t be uploaded. Please try again.',
+      pay_card_btn: 'Pay by card', paid_btn: 'I’ve paid', pay_submitted: 'Thank you. The club is checking your payment and will confirm your booking.',
+      pay_expired: 'Payment time ran out, so the table was released. Please contact the club:', pay_wait: 'The club will reply with your table and deposit amount.',
+      pay_details_later: 'The club will send you the payment details.', e_pay_closed: 'The time to pay has passed. Please contact the club.',
+      e_pay_link_needed: 'The club still needs to add the card payment link.',
       s_confirmed: 'Confirmed', s_requested: 'Request received — we’ll call you', s_cancelled: 'Cancelled', s_seated: 'Seated',
       s_finished: 'Finished', s_no_show: 'Missed', s_declined: 'Not available',
       cannot_cancel: 'This booking can’t be cancelled online any more.',
@@ -100,6 +112,18 @@
       contact_club: 'หากต้องการเปลี่ยนหรือยกเลิกการจองนี้ กรุณาติดต่อ {venue}:', view_booking: 'ดูการจอง',
       save_link_club: 'เก็บหน้านี้หรือลิงก์ด้านบนไว้เพื่อดูการจอง หากต้องการเปลี่ยนหรือยกเลิก กรุณาติดต่อคลับ',
       e_contact_venue: 'กรุณาติดต่อร้านเพื่อเปลี่ยนหรือยกเลิกการจองนี้',
+      club_title: 'ส่งคำขอจอง', club_intro: 'กรอกข้อมูลและเลือกวิธีชำระมัดจำ คลับจะตอบกลับพร้อมโต๊ะ ยอดมัดจำ และเวลาที่ต้องชำระ',
+      arrive_by: 'มาถึงภายใน {time} น.', pay_how: 'ชำระมัดจำด้วยวิธีใด', pay_qr: 'Thai QR (พร้อมเพย์)', pay_card: 'บัตรเครดิตต่างประเทศ',
+      conditions: 'เงื่อนไข', cond_arrive: 'กรุณามาถึงภายในเวลา {time} น. หากมาหลังเวลา {time} น. คลับขอสงวนสิทธิ์ยกเลิกการจองโดยไม่แจ้งให้ทราบล่วงหน้า',
+      agree: 'ฉันได้อ่านและยอมรับเงื่อนไขทั้งหมด', e_terms: 'กรุณาเลือกวิธีชำระมัดจำและยอมรับเงื่อนไข',
+      send_club: 'ส่งคำขอ', club_sent: 'คลับจะตอบกลับพร้อมโต๊ะและยอดมัดจำ จากนั้นเปิดลิงก์การจองเพื่อชำระเงิน',
+      deposit: 'มัดจำ', pay_within: 'ชำระภายใน', pay_scan: 'สแกนด้วยแอปธนาคาร ยอดเงินกรอกไว้ให้แล้ว', pay_to: 'ชำระให้ {name}',
+      slip: 'สลิปการโอน', send_slip: 'อัปโหลดสลิป', uploading: 'กำลังอัปโหลด…', e_slip: 'กรุณาเลือกรูปสลิปก่อน',
+      e_slip_big: 'ไฟล์ใหญ่เกินไป (ไม่เกิน 10 MB)', e_upload: 'อัปโหลดสลิปไม่สำเร็จ กรุณาลองอีกครั้ง',
+      pay_card_btn: 'ชำระด้วยบัตร', paid_btn: 'ชำระแล้ว', pay_submitted: 'ขอบคุณ คลับกำลังตรวจสอบการชำระเงินและจะยืนยันการจองของคุณ',
+      pay_expired: 'หมดเวลาชำระเงิน โต๊ะถูกปล่อยแล้ว กรุณาติดต่อคลับ:', pay_wait: 'คลับจะตอบกลับพร้อมโต๊ะและยอดมัดจำ',
+      pay_details_later: 'คลับจะส่งรายละเอียดการชำระเงินให้คุณ', e_pay_closed: 'หมดเวลาชำระเงินแล้ว กรุณาติดต่อคลับ',
+      e_pay_link_needed: 'คลับยังต้องเพิ่มลิงก์ชำระด้วยบัตร',
       s_confirmed: 'ยืนยันแล้ว', s_requested: 'ได้รับคำขอแล้ว — เราจะโทรหาคุณ', s_cancelled: 'ยกเลิกแล้ว', s_seated: 'เข้าร้านแล้ว',
       s_finished: 'เสร็จสิ้น', s_no_show: 'ไม่มาตามนัด', s_declined: 'ไม่สามารถรับจองได้',
       cannot_cancel: 'การจองนี้ไม่สามารถยกเลิกออนไลน์ได้แล้ว',
@@ -218,7 +242,8 @@
     if (S.view === 'done') return renderDone();
     if (S.view === 'reqdone') return renderReqDone();
     var html = (S.venue.testing ? '<p class="test-note" role="note">' + esc(t('test_note')) + '</p>' : '') + hero() + stepWhen();
-    if (S.view === 'request') html += stepRequest();
+    if (isClub()) html += stepClub();
+    else if (S.view === 'request') html += stepRequest();
     else { html += stepTime(); if (S.time) html += stepDetails(); }
     app.innerHTML = shell(html);
   }
@@ -237,7 +262,7 @@
     for (var n = 1; n <= v.max_online_party; n++) {
       party += '<button class="sq" type="button" data-party="' + n + '" aria-pressed="' + (S.view !== 'request' && S.party === n) + '">' + n + '</button>';
     }
-    party += '<button class="sq" type="button" data-party="7+" aria-pressed="' + (S.view === 'request') + '">' + (v.max_online_party + 1) + '+</button>';
+    if (!isClub()) party += '<button class="sq" type="button" data-party="7+" aria-pressed="' + (S.view === 'request') + '">' + (v.max_online_party + 1) + '+</button>';
     return '<section class="step"><h2><span class="num">01</span>' + esc(t('when')) + '</h2>' +
       '<div class="dates" role="group" aria-label="' + esc(t('when')) + '">' + chips + '</div>' +
       (S.showOther ? '<div class="other-date"><input type="date" id="other-date" min="' + v.today + '" max="' + v.max_date + '" value="' + esc(S.date || '') + '"></div>' : '') +
@@ -283,7 +308,7 @@
       field('f-email', t('email'), '<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" value="' + esc(f.email) + '">') +
       field('f-nationality', t('nationality'), '<select id="f-nationality" name="nationality" required><option value="">' + esc(t('choose')) + '</option>' +
         nationalities().map(function (c) { return '<option value="' + c.code + '"' + (c.code === f.nationality ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
-      (S.view === 'request' ? '' : field('f-occasion', t('occasion'), '<select id="f-occasion" name="occasion">' +
+      (S.view === 'request' || isClub() ? '' : field('f-occasion', t('occasion'), '<select id="f-occasion" name="occasion">' +
         ['', 'birthday', 'anniversary', 'business'].map(function (o) {
           return '<option value="' + o + '"' + (f.occasion === o ? ' selected' : '') + '>' + esc(t('occ_' + (o || 'none'))) + '</option>';
         }).join('') + '</select>')) +
@@ -313,6 +338,40 @@
       '<button class="btn" id="confirm" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(S.busy ? t('booking') : t('confirm')) + '</button></form></section>';
   }
 
+  // ---------- clubs: request with a deposit ----------
+  function isClub() { return !!(S.venue && S.venue.deposit_requests); }
+  function stepClub() {
+    var v = S.venue, f = S.form, by = String(v.hold_until || '').slice(0, 5);
+    var conds = String((lang === 'th' && v.conditions_th) || v.conditions || '').split('\n').filter(function (x) { return x.trim(); });
+    if (by) conds.unshift(t('cond_arrive', { time: by }));
+    return '<section class="step" id="step-club"><h2><span class="num">02</span>' + esc(t('club_title')) + '</h2>' +
+      '<p class="hint" style="margin:0 0 18px">' + esc(t('club_intro')) + '</p>' +
+      '<div class="summary"><span>' + esc(longDate(S.date)) + '</span><span>' + esc(guests(S.party)) + '</span>' +
+      (by ? '<span>' + esc(t('arrive_by', { time: by })) + '</span>' : '') + '</div>' +
+      '<form id="club-form" novalidate>' + guestFields() +
+      '<fieldset class="pay-how"><legend class="label">' + esc(t('pay_how')) + '</legend>' + ['qr', 'card'].map(function (m) {
+        return '<label class="check"><input type="radio" name="pay" id="pay-' + m + '" value="' + m + '"' + (f.pay === m ? ' checked' : '') + '><span>' + esc(t('pay_' + m)) + '</span></label>';
+      }).join('') + '</fieldset>' +
+      (conds.length ? '<div class="conditions"><p class="label">' + esc(t('conditions')) + '</p><ol>' + conds.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol></div>' : '') +
+      '<label class="check"><input type="checkbox" id="f-terms"' + (f.terms ? ' checked' : '') + '><span>' + esc(t('agree')) + '</span></label>' +
+      alertBox() + '<button class="btn" id="send-club" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(S.busy ? t('sending') : t('send_club')) + '</button></form></section>';
+  }
+  function submitClub() {
+    if (S.busy) return;
+    var extra = readForm(), f = S.form;
+    if (missingDetails()) return;
+    if (!f.pay || !f.terms) { S.error = esc(t('e_terms')); return render(); }
+    // clubs have no time slots: the request starts at opening time and the guest arrives by the hold time
+    var a = S.avail && S.avail.slots, first = a && ((a.table && a.table[0]) || (a.counter && a.counter[0]));
+    S.busy = true; S.error = ''; render();
+    rpc('booking_request', {
+      p_venue: VENUE_ID, p_date: S.date, p_time: first ? first.t : '22:00', p_party: S.party, p_private: false,
+      p_name: f.name, p_phone: f.phone, p_email: f.email, p_notes: f.notes, p_lang: lang, p_consent: !!f.consent, p_hp: extra.hp,
+      p_nationality: f.nationality || null, p_join: !!f.join, p_pay_method: f.pay, p_conditions: true
+    }).then(makeAccount).then(function (r) {
+      S.busy = false; S.result = r; S.view = 'reqdone'; track('club_request', { party_size: S.party, pay: f.pay }); render();
+    }, function (e) { S.busy = false; S.error = esc(errText(e)); render(); });
+  }
   function stepRequest() {
     var f = S.form, v = S.venue;
     return '<section class="step" id="step-request"><h2 class="req"><span class="num">02</span>' + esc(t('req_title')) + '</h2>' +
@@ -360,7 +419,7 @@
   function renderReqDone() {
     var r = S.result, v = S.venue;
     app.innerHTML = shell('<section class="done"><span class="label">' + esc(v.name) + '</span><h2>' + esc(t('req_sent')) + '</h2>' +
-      '<p class="note">' + esc(t('req_sent_text')) + '</p><div class="ref">' + esc(r.ref) + '</div>' +
+      '<p class="note">' + esc(t(isClub() ? 'club_sent' : 'req_sent_text')) + '</p><div class="ref">' + esc(r.ref) + '</div>' +
       '<div class="actions" style="margin-top:22px"><a class="btn ghost manage" href="' + esc(manageUrl(r.token)) + '">' + esc(t(guestChanges() ? 'manage' : 'view_booking')) + '</a></div>' +
       accountNote() +
       '<button class="linkbtn" type="button" data-act="again">' + esc(t('book_again')) + '</button></section>');
@@ -409,7 +468,9 @@
       (M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '') +
       (M.note ? '<p class="note ok">' + esc(M.note) + '</p>' : '');
     if (M.change) return void (app.innerHTML = shell(html + changeForm() + '</section>'));
-    if (b.guest_changes === false && (b.status === 'confirmed' || b.status === 'requested')) {
+    if (b.deposit_requests && b.status === 'requested') {
+      html += paySection(b, contact);
+    } else if (b.guest_changes === false && (b.status === 'confirmed' || b.status === 'requested')) {
       html += '<p class="note">' + esc(t('contact_club', { venue: b.venue_name })) + ' ' + contact + '</p>';
     } else if (b.status === 'cancelled') {
       html += '<p class="note">' + esc(t('cancelled_ok')) + '</p>';
@@ -450,6 +511,8 @@
     if (g('f-nationality')) f.nationality = g('f-nationality').value;
     if (g('f-join')) f.join = g('f-join').checked;
     if (g('f-pass')) f.pass = g('f-pass').value;
+    var pay = document.querySelector('input[name="pay"]:checked'); if (pay) f.pay = pay.value;
+    if (g('f-terms')) f.terms = g('f-terms').checked;
     if (g('f-occasion')) f.occasion = g('f-occasion').value;
     if (g('f-notes')) f.notes = g('f-notes').value;
     if (g('f-consent')) f.consent = g('f-consent').checked;
@@ -536,6 +599,8 @@
     if (MODE === 'manage') {
       if (b.id === 'cancel') return manageCancel();
       if (b.id === 'change') return changeStart();
+      if (b.id === 'send-slip') return sendSlip();
+      if (b.id === 'paid') return payCard();
       if (b.id === 'c-save') return changeSave();
       if (b.id === 'c-back') { M.change = null; M.error = ''; return renderManage(); }
       if (b.classList.contains('c-slot') && M.change) { M.change.time = b.getAttribute('data-time'); return renderManage(); }
@@ -583,7 +648,72 @@
     e.preventDefault();
     if (e.target.id === 'book-form') submitBooking();
     if (e.target.id === 'req-form') submitRequest();
+    if (e.target.id === 'club-form') submitClub();
   });
+
+  // ---------- club deposit: pay by Thai QR (slip upload) or card link, within the time the club gives ----------
+  function payLeft() {
+    var b = M.booking, ms = Date.parse(b.pay_due_at) - (Date.now() + (M.offset || 0));
+    if (!(ms > 0)) return '0:00';
+    var sec = Math.floor(ms / 1000);
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function paySection(b, contact) {
+    var st = b.pay_status;
+    if (!st) return '<p class="note">' + esc(t('pay_wait')) + '</p>';
+    if (st === 'submitted') return '<p class="note ok">' + esc(t('pay_submitted')) + '</p>';
+    if (st === 'expired') return '<p class="note">' + esc(t('pay_expired')) + ' ' + contact + '</p>';
+    if (st !== 'due') return '';
+    var amt = '฿' + Number(b.deposit_amount).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    var h = '<div class="pay"><dl class="facts"><div><dt>' + esc(t('deposit')) + '</dt><dd>' + esc(amt) + '</dd></div>' +
+      '<div><dt>' + esc(t('pay_within')) + '</dt><dd id="pay-left">' + payLeft() + '</dd></div></dl>';
+    if (b.pay_method === 'card') {
+      h += b.pay_link ? '<a class="btn" id="pay-card-link" href="' + esc(b.pay_link) + '" target="_blank" rel="noopener">' + esc(t('pay_card_btn')) + '</a>'
+        : '<p class="note">' + esc(t('pay_details_later')) + '</p>';
+      h += '<button class="btn ghost" id="paid" type="button"' + (M.busy ? ' disabled' : '') + '>' + esc(t('paid_btn')) + '</button>';
+    } else {
+      if (b.promptpay_id && window.qrcode && window.blvdPromptPay) {
+        var qr = window.qrcode(0, 'M'); qr.addData(window.blvdPromptPay(b.promptpay_id, b.deposit_amount)); qr.make();
+        h += '<div class="pp-qr">' + qr.createSvgTag(6, 4) + '</div><p class="note">' + esc(t('pay_scan')) +
+          (b.promptpay_name ? ' ' + esc(t('pay_to', { name: b.promptpay_name })) : '') + '</p>';
+      } else h += '<p class="note">' + esc(t('pay_details_later')) + '</p>';
+      h += field('slip', t('slip'), '<input id="slip" type="file" accept="image/*,application/pdf">') +
+        '<button class="btn" id="send-slip" type="button"' + (M.busy ? ' disabled' : '') + '>' + esc(M.busy ? t('uploading') : t('send_slip')) + '</button>';
+    }
+    return h + '</div>';
+  }
+  function sendSlip() {
+    var el = document.getElementById('slip'), file = el && el.files && el.files[0];
+    if (M.busy) return;
+    if (!file) { M.error = esc(t('e_slip')); return renderManage(); }
+    if (file.size > 10 * 1024 * 1024) { M.error = esc(t('e_slip_big')); return renderManage(); }
+    var tok = q.get('t'), ext = ((file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5)) || 'jpg';
+    var path = tok + '/' + Date.now() + '-slip.' + ext;
+    M.busy = true; M.error = ''; renderManage();
+    fetch(CFG.url + '/storage/v1/object/booking-payments/' + path, {
+      method: 'POST', headers: { apikey: CFG.key, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file
+    }).then(function (res) {
+      if (!res.ok) throw { code: 'upload' };
+      return rpc('booking_pay_submit', { p_token: tok, p_path: path });
+    }).then(function (b) { M.busy = false; M.booking = b; track('deposit_slip'); renderManage(); },
+      function (e) { M.busy = false; M.error = esc(e && e.code === 'upload' ? t('e_upload') : errText(e)); renderManage(); });
+  }
+  function payCard() {
+    if (M.busy) return;
+    M.busy = true; M.error = ''; renderManage();
+    rpc('booking_pay_submit', { p_token: q.get('t'), p_path: null }).then(function (b) { M.busy = false; M.booking = b; track('deposit_card'); renderManage(); },
+      function (e) { M.busy = false; M.error = esc(errText(e)); renderManage(); });
+  }
+  // the countdown ticks without redrawing the page (a chosen slip file stays chosen); at zero the booking is reloaded
+  setInterval(function () {
+    var b = M.booking, el = document.getElementById('pay-left');
+    if (!b || b.pay_status !== 'due' || !el) return;
+    el.textContent = payLeft();
+    if (el.textContent === '0:00' && !M.reloading) {
+      M.reloading = true;
+      rpc('booking_get', { p_token: q.get('t') }).then(function (nb) { M.reloading = false; M.booking = nb; renderManage(); }, function () { M.reloading = false; });
+    }
+  }, 1000);
 
   // ---------- change a booking (restaurants) ----------
   function changeForm() {
@@ -648,7 +778,7 @@
     var tok = q.get('t');
     if (!tok) { M.error = esc(t('no_link')); return renderManage(); }
     rpc('booking_get', { p_token: tok }).then(function (b) {
-      M.booking = b; M.loaded = true;
+      M.booking = b; M.loaded = true; M.offset = b.server_now ? Date.parse(b.server_now) - Date.now() : 0;
       if (!q.get('lang') && b.lang && !(function () { try { return localStorage.getItem('blvd_lang'); } catch (e) { return null; } })()) lang = b.lang;
       renderManage();
     }, function (e) { M.error = esc(errText(e)); renderManage(); });

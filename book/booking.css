@@ -160,3 +160,12 @@ body[data-mode="account"] .hero h1 { font-size: clamp(54px, 14vw, 120px); }
 .change-form { margin-top: 18px; }
 .change-form .field > span { display: block; margin-bottom: 8px; }
 .note.ok { color: var(--gold); }
+/* clubs: request with a deposit */
+.pay-how { border: 0; padding: 0; margin: 18px 0 6px; display: grid; gap: 6px; }
+.pay-how legend { margin-bottom: 8px; }
+.conditions { border: 1.5px solid var(--line); padding: 14px 16px 6px; margin: 16px 0 8px; }
+.conditions ol { margin: 8px 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
+.pay { margin-top: 8px; }
+.pp-qr { background: #fff; padding: 12px; width: min(280px, 100%); margin: 16px 0 6px; }
+.pp-qr svg { display: block; width: 100%; height: auto; }
+#pay-left { font-variant-numeric: tabular-nums; color: var(--gold); }
