@@ -138,3 +138,7 @@ details.privacy summary { cursor: pointer; text-decoration: underline; text-unde
 .venue-card .vc-body { padding: 18px 16px 20px; display: grid; gap: 10px; }
 .venue-card h2 { font-size: clamp(44px, 8vw, 60px); }
 .venue-card .go { color: var(--gold); }
+
+/* test mode (staff only) */
+.test-note { border: 1.5px dashed var(--gold); color: var(--gold); padding: 10px 14px; margin: 14px 0 0; font-size: 14px; }
+.test-tag { justify-self: start; border: 1.5px dashed var(--gold); color: var(--gold); padding: 3px 8px; }

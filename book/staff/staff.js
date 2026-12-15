@@ -255,7 +255,7 @@
     } else if (ST.tab === 'venues') {
       p = Promise.all([
         q(sb.from('inbox_venues').select('id,name,active,sort_order').order('sort_order').order('name')),
-        q(sb.from('booking_settings').select('venue_id,enabled')),
+        q(sb.from('booking_settings').select('venue_id,enabled,testing')),
         q(sb.from('inbox_channel_accounts').select('venue_id,channel,active')),
         loadAppSettings()
       ]).then(function (r) { ST.allVenues = r[0] || []; ST.allSettings = r[1] || []; ST.allAccounts = r[2] || []; });
@@ -297,7 +297,7 @@
     var vs = (ST.me && ST.me.venues || []);
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
       '<div class="grow">' + (!minimal && vs.length ? '<select id="venue" aria-label="Venue">' + vs.map(function (v) {
-        return '<option value="' + esc(v.id) + '"' + (v.id === ST.venueId ? ' selected' : '') + '>' + esc(v.name) + (v.configured && !v.enabled ? ' (booking off)' : '') + '</option>';
+        return '<option value="' + esc(v.id) + '"' + (v.id === ST.venueId ? ' selected' : '') + '>' + esc(v.name) + (v.testing ? ' (booking: test)' : v.configured && !v.enabled ? ' (booking off)' : '') + '</option>';
       }).join('') + '</select>' : '<span class="label">Staff</span>') + '<span class="who">' + esc(ST.me && ST.me.email) + '</span></div>' +
       '<div class="tools">' + (minimal ? '' : '<button class="pill" type="button" data-act="sound" aria-pressed="' + ST.sound + '">' + (ST.sound ? 'Sound on' : 'Sound off') + '</button>') +
       '<button class="pill" type="button" data-act="signout">Sign out</button></div></div></header>';
@@ -748,9 +748,11 @@
     var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     var guestUrl = location.origin + ((CFG.pages && CFG.pages[v.id]) || '/book/?venue=' + encodeURIComponent(v.id));
     return '<section class="panel"><h2>Settings · ' + esc(v.name) + '</h2>' +
-      '<p class="note" style="padding-top:0">Guest booking page: <a href="' + esc(guestUrl) + '" target="_blank" rel="noopener">' + esc(guestUrl) + '</a></p>' +
+      '<p class="note" style="padding-top:0">Guest booking page: <a href="' + esc(guestUrl) + '" target="_blank" rel="noopener">' + esc(guestUrl) + '</a>' +
+      (s.testing && !s.enabled ? ' · <b>Test mode</b>: it opens only for staff signed in to this site in the same browser.' : '') + '</p>' +
       '<div class="section"><h3>Venue</h3><form id="set-form" novalidate><div class="grid2">' +
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="enabled"' + (s.enabled ? ' checked' : '') + '><span>Online booking is on (guests can book)</span></label>' +
+      '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="testing"' + (s.testing ? ' checked' : '') + '><span>Test mode while booking is off: staff signed in here can open the guest page and book, guests can’t</span></label>' +
       txt('display_name', 'Name shown to guests') + txt('ref_prefix', 'Reference prefix (2–4 letters)') + txt('tagline', 'Tagline (English)') + txt('tagline_th', 'Tagline (Thai)') +
       txt('location_note', 'Where (shown to guests)') + txt('map_url', 'Map link') + txt('contact_note', 'How guests contact you') + txt('contact_url', 'Contact link') + '</div>' +
       '<h3>Rules</h3><div class="grid3">' + num('slot_minutes', 'Time steps (minutes)', 10, 60, 5) + num('duration_small', 'Table time, small party (min)', 30, 600, 15) +
@@ -857,13 +859,21 @@
 
   // ---------- owner: venues and staff ----------
   // Owner: every venue, shown or hidden, with booking and chat status. Hours, tables and rules live in each venue's Settings.
+  // online booking: Off / Test (staff signed in can book, guests can't) / On (guests can book)
+  function bookingModeCell(id, s) {
+    if (!s) return '<span class="cell-state">Not set up</span><button class="mini primary" type="button" data-enable="' + esc(id) + '" data-on="false">Set up</button>';
+    var mode = s.enabled ? 'on' : s.testing ? 'test' : 'off';
+    var btn = function (m, label, cls) { return '<button class="mini' + (cls ? ' ' + cls : '') + '" type="button" data-bmode="' + esc(id) + '" data-mode="' + m + '">' + label + '</button>'; };
+    return '<span class="cell-state">' + { on: 'On', test: 'Test (staff only)', off: 'Off' }[mode] + '</span><div class="row">' +
+      (mode !== 'test' ? btn('test', 'Test', '') : '') + (mode !== 'on' ? btn('on', 'Switch on', 'primary') : '') + (mode !== 'off' ? btn('off', 'Switch off', 'danger') : '') + '</div>';
+  }
   function viewVenues() {
     var setOf = function (id) { return ST.allSettings.filter(function (s) { return s.venue_id === id; })[0]; };
     var chans = function (id) {
       return ST.allAccounts.filter(function (a) { return a.venue_id === id && a.active; }).map(function (a) { return CH_NAME[a.channel] || a.channel; });
     };
     var maxSort = ST.allVenues.reduce(function (n, v) { return Math.max(n, v.sort_order || 0); }, 0);
-    return '<section class="panel"><h2>Venues</h2><p class="note" style="padding-top:0">Add venues, choose which ones show on the staff site and switch online booking on. ' +
+    return '<section class="panel"><h2>Venues</h2><p class="note" style="padding-top:0">Add venues, choose which ones show on the staff site and switch online booking on. <b>Test</b> lets staff signed in here try the guest page before guests can. ' +
       'Opening hours, tables and booking rules are set in each venue’s Settings.</p>' +
       '<div class="scroll-x"><table class="list venues-table"><thead><tr><th>Venue</th><th>Staff site</th><th>Online booking</th><th>Chats connected</th><th></th></tr></thead><tbody>' +
       ST.allVenues.map(function (v) {
@@ -871,8 +881,7 @@
         return '<tr data-vrow="' + esc(v.id) + '"><td><input class="v-name" value="' + esc(v.name) + '" maxlength="60" aria-label="Name of ' + esc(v.name) + '">' +
           '<small class="dim">' + esc(v.id) + '</small></td>' +
           '<td><span class="cell-state">' + (v.active ? 'Shown' : 'Hidden') + '</span><button class="mini' + (v.active ? '' : ' primary') + '" type="button" data-vshow="' + esc(v.id) + '" data-on="' + (!v.active) + '">' + (v.active ? 'Hide' : 'Show') + '</button></td>' +
-          '<td><span class="cell-state">' + (s ? (s.enabled ? 'On' : 'Off') : 'Not set up') + '</span><button class="mini' + (s && s.enabled ? ' danger' : ' primary') + '" type="button" data-enable="' + esc(v.id) + '" data-on="' + (s ? !s.enabled : false) + '">' +
-          (s && s.enabled ? 'Switch off' : s ? 'Switch on' : 'Set up') + '</button></td>' +
+          '<td>' + bookingModeCell(v.id, s) + '</td>' +
           '<td>' + (ch.length ? esc(ch.join(', ')) : '<span class="dim">None yet</span>') + '</td>' +
           '<td><div class="row"><button class="mini" type="button" data-vsave="' + esc(v.id) + '">Save name</button>' +
           (v.active ? '<button class="mini" type="button" data-goto="' + esc(v.id) + '">Settings</button>' : '') + '</div></td></tr>';
@@ -1795,6 +1804,12 @@
     if (act === 'invite-admin') return createInvite(null, 'admin');
     if (el.hasAttribute('data-staff')) return rpc('booking_set_staff_active', { p_id: el.getAttribute('data-staff'), p_active: el.getAttribute('data-active') === 'true' }).then(function () { toast('Updated.'); loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
     if (el.hasAttribute('data-enable')) return rpc('booking_enable_venue', { p_venue: el.getAttribute('data-enable'), p_enabled: el.getAttribute('data-on') === 'true' }).then(function () { toast('Updated.'); return reloadMe(); }).then(function () { loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
+    if (el.hasAttribute('data-bmode')) {
+      var bm = el.getAttribute('data-mode');
+      return rpc('booking_set_mode', { p_venue: el.getAttribute('data-bmode'), p_mode: bm })
+        .then(function () { toast(bm === 'on' ? 'Online booking is on: guests can book.' : bm === 'test' ? 'Test mode: only staff signed in here can book.' : 'Online booking is off.'); return reloadMe(); })
+        .then(function () { loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
+    }
     if (el.hasAttribute('data-goto')) { ST.venueId = el.getAttribute('data-goto'); ST.tab = 'settings'; return loadVenue(); }
   });
   document.addEventListener('keydown', function (e) {

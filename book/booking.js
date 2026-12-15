@@ -15,7 +15,7 @@
   // ---------- words ----------
   var W = {
     en: {
-      book: 'Book a table', loading: 'Loading', pick: 'Choose a restaurant', pick_go: 'Book', none_open: 'Online booking isn’t open yet.', when: 'When', guests: 'Guests', other_date: 'Other date',
+      book: 'Book a table', loading: 'Loading', pick: 'Choose a restaurant', pick_go: 'Book', none_open: 'Online booking isn’t open yet.', test_tag: 'Test · staff only', test_note: 'Test mode: only staff signed in to the staff site can see this page. Guests can’t book here yet.', when: 'When', guests: 'Guests', other_date: 'Other date',
       time: 'Time', details: 'Your details', counter: 'Counter', table: 'Table', private: 'Private room',
       counter_note: 'Seats at the counter', table_note: 'Tables in the dining room',
       bkk_time: 'Times are Bangkok time.', closed_day: 'Closed on this date. Please pick another day.',
@@ -51,7 +51,7 @@
       e_cancel_closed: 'It’s too late to cancel online.', e_network: 'Connection problem. Please try again.'
     },
     th: {
-      book: 'จองโต๊ะ', loading: 'กำลังโหลด', pick: 'เลือกร้านอาหาร', pick_go: 'จอง', none_open: 'ยังไม่เปิดให้จองออนไลน์', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
+      book: 'จองโต๊ะ', loading: 'กำลังโหลด', pick: 'เลือกร้านอาหาร', pick_go: 'จอง', none_open: 'ยังไม่เปิดให้จองออนไลน์', test_tag: 'ทดสอบ · เฉพาะพนักงาน', test_note: 'โหมดทดสอบ: เห็นได้เฉพาะพนักงานที่ลงชื่อเข้าใช้หน้าพนักงาน ลูกค้ายังจองหน้านี้ไม่ได้', when: 'วันไหน', guests: 'จำนวนคน', other_date: 'วันอื่น',
       time: 'เวลา', details: 'ข้อมูลของคุณ', counter: 'เคาน์เตอร์', table: 'โต๊ะ', private: 'ห้องส่วนตัว',
       counter_note: 'ที่นั่งเคาน์เตอร์', table_note: 'โต๊ะในห้องอาหาร',
       bkk_time: 'เวลาตามเวลาประเทศไทย', closed_day: 'ร้านปิดในวันนี้ กรุณาเลือกวันอื่น',
@@ -111,10 +111,32 @@
   function guests(n) { return n === 1 ? t('g1') : t('gn', { n: n }); }
 
   // ---------- API ----------
+  // Staff signed in to the staff site in this browser send their sign-in, so venues in test mode open for them.
+  // Guests have no sign-in: nothing extra loads for them.
+  var AUTH = '';
+  function staffSignIn() {
+    var has = false;
+    try { has = !!localStorage.getItem('blvd-bookings-auth'); } catch (e) {}
+    if (!has) return Promise.resolve('');
+    return new Promise(function (done) {
+      var el = document.createElement('script');
+      el.src = '/book/vendor/supabase.js';
+      el.onload = function () {
+        try {
+          window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'blvd-bookings-auth' } })
+            .auth.getSession().then(function (r) { done((r.data && r.data.session && r.data.session.access_token) || ''); }, function () { done(''); });
+        } catch (e) { done(''); }
+      };
+      el.onerror = function () { done(''); };
+      document.head.appendChild(el);
+    });
+  }
   function rpc(name, params) {
+    var h = { apikey: CFG.key, 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (AUTH) h.Authorization = 'Bearer ' + AUTH;
     return fetch(CFG.url + '/rest/v1/rpc/' + name, {
       method: 'POST',
-      headers: { apikey: CFG.key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: h,
       body: JSON.stringify(params || {})
     }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (j) {
@@ -163,7 +185,7 @@
     if (!S.venue) { app.innerHTML = shell(S.error ? alertBox() : '<p class="loading">' + esc(t('loading')) + '…</p>'); return; }
     if (S.view === 'done') return renderDone();
     if (S.view === 'reqdone') return renderReqDone();
-    var html = hero() + stepWhen();
+    var html = (S.venue.testing ? '<p class="test-note" role="note">' + esc(t('test_note')) + '</p>' : '') + hero() + stepWhen();
     if (S.view === 'request') html += stepRequest();
     else { html += stepTime(); if (S.time) html += stepDetails(); }
     app.innerHTML = shell(html);
@@ -311,7 +333,7 @@
     else html += '<div class="venues">' + P.venues.map(function (v) {
       var photo = CFG.photos && CFG.photos[v.id], tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
       return '<a class="venue-card" href="' + esc(guestPage(v.id)) + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" width="800" height="500" loading="lazy">' : '') +
-        '<div class="vc-body"><h2>' + esc(v.name) + '</h2>' + (tag ? '<p>' + esc(tag) + '</p>' : '') +
+        '<div class="vc-body">' + (v.testing ? '<span class="test-tag label">' + esc(t('test_tag')) + '</span>' : '') + '<h2>' + esc(v.name) + '</h2>' + (tag ? '<p>' + esc(tag) + '</p>' : '') +
         (v.location_note ? '<span class="label dim">' + esc(v.location_note) + '</span>' : '') +
         '<span class="go label">' + esc(t('pick_go')) + ' →</span></div></a>';
     }).join('') + '</div>';
@@ -484,14 +506,17 @@
     return;
   }
   render();
-  if (!VENUE_ID) {
-    rpc('booking_public_venues', {}).then(function (list) { P.venues = list || []; render(); },
-      function (e) { S.error = esc(errText(e)); render(); });
-    return;
-  }
-  rpc('booking_public_venue', { p_venue: VENUE_ID }).then(function (v) {
-    S.venue = v; S.date = firstOpen(v); document.title = t('book') + ' · ' + v.name + ' · 24 BLVD';
-    if (q.get('party') === '7+' || q.get('request') === '1') { S.view = 'request'; return render(); }
-    loadAvail();
-  }, function (e) { S.error = esc(e.code === 'not_found' ? t('unavailable') : errText(e)); render(); });
+  staffSignIn().then(function (tok) {
+    AUTH = tok;
+    if (!VENUE_ID) {
+      rpc('booking_public_venues', {}).then(function (list) { P.venues = list || []; render(); },
+        function (e) { S.error = esc(errText(e)); render(); });
+      return;
+    }
+    rpc('booking_public_venue', { p_venue: VENUE_ID }).then(function (v) {
+      S.venue = v; S.date = firstOpen(v); document.title = t('book') + ' · ' + v.name + ' · 24 BLVD';
+      if (q.get('party') === '7+' || q.get('request') === '1') { S.view = 'request'; return render(); }
+      loadAvail();
+    }, function (e) { S.error = esc(e.code === 'not_found' ? t('unavailable') : errText(e)); render(); });
+  });
 })();
