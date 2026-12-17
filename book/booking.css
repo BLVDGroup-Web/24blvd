@@ -172,3 +172,7 @@ body[data-mode="account"] .hero h1 { font-size: clamp(54px, 14vw, 120px); }
 .guest-msg { border: 1.5px solid var(--gold); padding: 14px 16px; margin: 16px 0; }
 .guest-msg p { margin: 8px 0 0; white-space: pre-line; line-height: 1.5; }
 .bk-card .msg { white-space: pre-line; margin: 0; font-size: 15px; }
+.acct-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.acct-tabs .sq { padding: 0 16px; font-size: 13px; }
+.acct-tabs .badge { display: inline-block; min-width: 20px; padding: 0 6px; background: var(--gold); color: var(--ink, #111); border-radius: 10px; font-size: 12px; line-height: 20px; text-align: center; }
+.msg-card.unread { border-color: var(--gold); }

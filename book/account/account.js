@@ -21,7 +21,12 @@
       none: 'No bookings yet.', book: 'Book a table', manage: 'Change or cancel', view: 'View booking', loading: 'Loading',
       guest_one: '1 guest', guest_many: '{n} guests', bkk_time: 'Times are Bangkok time.',
       st_confirmed: 'Booked', st_requested: 'Request sent', st_seated: 'Seated', st_finished: 'Visited',
-      st_cancelled: 'Cancelled', st_declined: 'Declined', st_no_show: 'Missed'
+      st_cancelled: 'Cancelled', st_declined: 'Declined', st_no_show: 'Missed',
+      tab_bookings: 'Bookings', tab_inbox: 'Inbox', tab_profile: 'Profile', inbox_empty: 'No messages yet.', new_tag: 'New',
+      k_deposit_request: 'Deposit request', k_message: 'Message', k_expired: 'Payment time ran out', k_declined: 'Request declined',
+      pay_now: 'Pay now', p_name: 'Name', p_phone: 'Phone', p_nat: 'Nationality', choose: 'Choose',
+      p_ff: 'Friends & Family: send me promotions and events', p_save: 'Save profile', p_saved: 'Profile saved.',
+      e_profile: 'Please check your name and phone number.', p_pass_title: 'Change password', p_pass_save: 'Change password', pass_changed: 'Password changed.'
     },
     th: {
       kicker: 'Friends & Family', title: 'การจองของฉัน', intro: 'การจองทั้งหมดของคุณที่ร้านในเครือ 24 BLVD',
@@ -35,7 +40,12 @@
       none: 'ยังไม่มีการจอง', book: 'จองโต๊ะ', manage: 'เปลี่ยนหรือยกเลิก', view: 'ดูการจอง', loading: 'กำลังโหลด',
       guest_one: '1 ท่าน', guest_many: '{n} ท่าน', bkk_time: 'เวลาทั้งหมดเป็นเวลากรุงเทพฯ',
       st_confirmed: 'จองแล้ว', st_requested: 'ส่งคำขอแล้ว', st_seated: 'มาถึงแล้ว', st_finished: 'มาใช้บริการแล้ว',
-      st_cancelled: 'ยกเลิกแล้ว', st_declined: 'ไม่ได้รับการยืนยัน', st_no_show: 'ไม่ได้มา'
+      st_cancelled: 'ยกเลิกแล้ว', st_declined: 'ไม่ได้รับการยืนยัน', st_no_show: 'ไม่ได้มา',
+      tab_bookings: 'การจอง', tab_inbox: 'กล่องข้อความ', tab_profile: 'โปรไฟล์', inbox_empty: 'ยังไม่มีข้อความ', new_tag: 'ใหม่',
+      k_deposit_request: 'แจ้งชำระมัดจำ', k_message: 'ข้อความ', k_expired: 'หมดเวลาชำระ', k_declined: 'คำขอไม่ได้รับการยืนยัน',
+      pay_now: 'ชำระเงิน', p_name: 'ชื่อ', p_phone: 'เบอร์โทร', p_nat: 'สัญชาติ', choose: 'เลือก',
+      p_ff: 'Friends & Family: รับโปรโมชันและข่าวกิจกรรม', p_save: 'บันทึกโปรไฟล์', p_saved: 'บันทึกโปรไฟล์แล้ว',
+      e_profile: 'กรุณาตรวจสอบชื่อและเบอร์โทร', p_pass_title: 'เปลี่ยนรหัสผ่าน', p_pass_save: 'เปลี่ยนรหัสผ่าน', pass_changed: 'เปลี่ยนรหัสผ่านแล้ว'
     }
   };
   var lang = (function () {
@@ -62,7 +72,7 @@
     auth: { storageKey: 'blvd-guest-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
-  var A = { ready: false, session: null, recovery: false, busy: false, error: '', note: '', noteSent: false, list: null };
+  var A = { tab: /^(inbox|profile)$/.test(q.get('tab') || '') ? q.get('tab') : 'bookings', inbox: null, profile: null, ready: false, session: null, recovery: false, busy: false, error: '', note: '', noteSent: false, list: null };
 
   function shell(inner) {
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
@@ -100,10 +110,46 @@
       (b.guest_message ? '<p class="msg">' + esc(b.guest_message) + '</p>' : '') +
       (upcoming ? '<a class="btn ghost manage" href="/book/manage/?t=' + encodeURIComponent(b.token) + '">' + esc(t(b.guest_changes === false ? 'view' : 'manage')) + '</a>' : '') + '</article>';
   }
-  function viewList() {
+  function tabsBar() {
     var email = A.session && A.session.user ? A.session.user.email : '';
-    var head = '<div class="acct-bar"><span class="label dim">' + esc(t('signed_in_as', { email: email })) + '</span>' +
-      '<button class="linkbtn" type="button" data-act="signout">' + esc(t('sign_out')) + '</button></div>' + msgs();
+    var unread = (A.inbox || []).filter(function (m) { return !m.read; }).length;
+    return '<div class="acct-bar"><span class="label dim">' + esc(t('signed_in_as', { email: email })) + '</span>' +
+      '<button class="linkbtn" type="button" data-act="signout">' + esc(t('sign_out')) + '</button></div>' +
+      '<div class="acct-tabs" role="tablist">' + ['bookings', 'inbox', 'profile'].map(function (k) {
+        return '<button class="sq label" type="button" role="tab" data-tab="' + k + '" aria-selected="' + (A.tab === k) + '">' + esc(t('tab_' + k)) +
+          (k === 'inbox' && unread ? ' <span class="badge">' + unread + '</span>' : '') + '</button>';
+      }).join('') + '</div>' + msgs();
+  }
+  function viewAccount() { return A.tab === 'inbox' ? viewInbox() : A.tab === 'profile' ? viewProfile() : viewList(); }
+  function viewInbox() {
+    var head = tabsBar(); if (!A.inbox) return head + '<p class="loading">' + esc(t('loading')) + '…</p>';
+    if (!A.inbox.length) return head + '<p class="note">' + esc(t('inbox_empty')) + '</p>';
+    return head + '<div class="bk-list inbox">' + A.inbox.map(function (m) {
+      var due = m.kind === 'deposit_request' && m.pay_status === 'due' && m.status === 'requested';
+      return '<article class="bk-card msg-card' + (A.unseen && A.unseen[m.id] ? ' unread' : '') + '"><span class="label">' + esc(m.venue) + ' · ' + esc(t('k_' + m.kind)) +
+        (A.unseen && A.unseen[m.id] ? ' · <b>' + esc(t('new_tag')) + '</b>' : '') + '</span>' +
+        '<span class="label dim">' + esc(when(m.created_at)) + ' · ' + esc(m.ref) + '</span><p class="msg">' + esc(m.body) + '</p>' +
+        '<a class="btn' + (due ? '' : ' ghost') + ' manage" href="/book/manage/?t=' + encodeURIComponent(m.token) + '">' + esc(t(due ? 'pay_now' : 'view')) + '</a></article>';
+    }).join('') + '</div>';
+  }
+  function viewProfile() {
+    var head = tabsBar(), p = A.profile; if (!p) return head + '<p class="loading">' + esc(t('loading')) + '…</p>';
+    var nats = window.blvdCountries ? window.blvdCountries(lang) : [];
+    nats = nats.filter(function (c) { return c.code === 'TH'; }).concat(nats.filter(function (c) { return c.code !== 'TH'; }));
+    return head + '<section class="step"><form id="prof-form" class="fields" novalidate>' +
+      field('p-email', t('email'), '<input id="p-email" type="email" value="' + esc(p.email || '') + '" disabled>') +
+      field('p-name', t('p_name'), '<input id="p-name" maxlength="100" autocomplete="name" value="' + esc(p.full_name || '') + '">') +
+      field('p-phone', t('p_phone'), '<input id="p-phone" type="tel" maxlength="30" autocomplete="tel" value="' + esc(p.phone || '') + '">') +
+      field('p-nat', t('p_nat'), '<select id="p-nat"><option value="">' + esc(t('choose')) + '</option>' + nats.map(function (c) {
+        return '<option value="' + c.code + '"' + (c.code === p.nationality ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
+      '<label class="check"><input type="checkbox" id="p-ff"' + (p.marketing_consent ? ' checked' : '') + '><span>' + esc(t('p_ff')) + '</span></label>' +
+      '<button class="btn" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(t('p_save')) + '</button></form></section>' +
+      '<section class="step"><h2 class="cat-head">' + esc(t('p_pass_title')) + '</h2><form id="pw-form" class="fields" novalidate>' +
+      field('pw-new', t('new_pass'), '<input id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="72">') +
+      '<button class="btn ghost" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(t('p_pass_save')) + '</button></form></section>';
+  }
+  function viewList() {
+    var head = tabsBar();
     if (!A.list) return head + '<p class="loading">' + esc(t('loading')) + '…</p>';
     var soon = Date.now() - 4 * 3600e3;
     var up = A.list.filter(function (b) { return ['confirmed', 'requested', 'seated'].indexOf(b.status) >= 0 && Date.parse(b.starts_at) >= soon; })
@@ -118,7 +164,7 @@
   function render() {
     document.documentElement.lang = lang;
     if (!A.ready) { app.innerHTML = shell('<p class="loading">' + esc(t('loading')) + '…</p>'); return; }
-    app.innerHTML = shell(A.recovery ? viewNewPass() : A.session ? viewList() : viewSignIn());
+    app.innerHTML = shell(A.recovery ? viewNewPass() : A.session ? viewAccount() : viewSignIn());
   }
 
   // bookings made with an email that already had an account wait here until the guest signs in
@@ -131,10 +177,44 @@
   }
   function load() {
     A.list = null; render();
-    return claimPending().then(function () { return sb.rpc('booking_my_bookings'); }).then(function (r) {
-      if (r.error) throw r.error;
-      A.list = r.data || []; render();
-    }).catch(function () { A.list = []; A.error = t('e_network'); render(); });
+    return claimPending().then(function () { return Promise.all([sb.rpc('booking_my_bookings'), sb.rpc('booking_my_inbox')]); }).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      A.list = r[0].data || []; A.inbox = (r[1] && r[1].data) || [];
+      openTab(A.tab);
+    }).catch(function () { A.list = A.list || []; A.inbox = A.inbox || []; A.error = t('e_network'); render(); });
+  }
+  // opening the inbox marks its messages read; they keep a "New" tag until the guest leaves the tab
+  function openTab(k) {
+    A.tab = k; A.error = ''; A.note = '';
+    if (k === 'inbox' && A.inbox) {
+      A.unseen = {}; A.inbox.forEach(function (m) { if (!m.read) { A.unseen[m.id] = true; m.read = true; } });
+      if (Object.keys(A.unseen).length) sb.rpc('booking_inbox_read').then(function () {}, function () {});
+    } else A.unseen = null;
+    if (k === 'profile' && !A.profile) {
+      sb.rpc('booking_my_profile').then(function (r) { A.profile = (r && r.data) || {}; render(); }, function () { A.profile = {}; render(); });
+    }
+    render();
+  }
+  function saveProfile() {
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var name = v('p-name'), phone = v('p-phone'), nat = v('p-nat') || null, ff = document.getElementById('p-ff').checked;
+    if (!name || phone.replace(/\D/g, '').length < 8) { A.error = t('e_profile'); return render(); }
+    A.busy = true; A.error = ''; A.note = ''; render();
+    sb.rpc('booking_profile_save', { p_name: name, p_phone: phone, p_nationality: nat, p_marketing: ff }).then(function (r) {
+      A.busy = false;
+      if (r.error) { A.error = t(/invalid/.test(r.error.message || '') ? 'e_profile' : 'e_network'); return render(); }
+      A.profile = r.data; A.note = t('p_saved'); render();
+    }, function () { A.busy = false; A.error = t('e_network'); render(); });
+  }
+  function changePass() {
+    var pass = document.getElementById('pw-new').value; A.error = ''; A.note = '';
+    if (pass.length < 8) { A.error = t('e_pass'); return render(); }
+    A.busy = true; render();
+    sb.auth.updateUser({ password: pass }).then(function (r) {
+      A.busy = false;
+      if (r.error) { A.error = /least|short|weak/i.test(r.error.message || '') ? t('e_pass') : t('e_network'); return render(); }
+      A.note = t('pass_changed'); render();
+    }, function () { A.busy = false; A.error = t('e_network'); render(); });
   }
 
   function signIn() {
@@ -172,15 +252,21 @@
     if (A.busy) return;
     if (e.target.id === 'a-form') signIn();
     if (e.target.id === 'p-form') savePass();
+    if (e.target.id === 'prof-form') saveProfile();
+    if (e.target.id === 'pw-form') changePass();
   });
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !app.contains(b)) return;
     var act = b.getAttribute('data-act');
     if (act === 'lang') { lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {} return render(); }
     if (act === 'forgot') return forgot();
+    if (b.hasAttribute('data-tab')) {
+      try { var u = new URL(location.href); u.searchParams.set('tab', b.getAttribute('data-tab')); history.replaceState(null, '', u.pathname + u.search); } catch (x) {}
+      return openTab(b.getAttribute('data-tab'));
+    }
     if (act === 'signout') {
       sb.auth.signOut().then(function () {}, function () {});
-      A.session = null; A.list = null; A.error = ''; A.note = ''; return render();
+      A.session = null; A.list = null; A.inbox = null; A.profile = null; A.error = ''; A.note = ''; return render();
     }
   });
 

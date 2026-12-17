@@ -466,7 +466,10 @@
       (b.table_name ? '<div><dt>' + esc(t('table')) + '</dt><dd>' + esc(b.table_name) + '</dd></div>'
         : b.area ? '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(b.area)) + '</dd></div>' : '') +
       (b.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(b.location_note) + '</dd></div>' : '') + '</dl>' +
-      (b.guest_message ? '<div class="guest-msg"><span class="label">' + esc(t('msg_from', { venue: b.venue_name })) + '</span><p>' + esc(b.guest_message) + '</p></div>' : '') +
+      ((b.messages && b.messages.length ? b.messages : b.guest_message ? [{ body: b.guest_message }] : []).map(function (m) {
+        return '<div class="guest-msg"><span class="label">' + esc(t('msg_from', { venue: b.venue_name })) + (m.created_at ? ' · ' + esc(shortWhen(m.created_at)) : '') +
+          '</span><p>' + esc(m.body) + '</p></div>';
+      }).join('')) +
       (M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '') +
       (M.note ? '<p class="note ok">' + esc(M.note) + '</p>' : '');
     if (M.change) return void (app.innerHTML = shell(html + changeForm() + '</section>'));
@@ -718,6 +721,11 @@
   }, 1000);
 
   // ---------- change a booking (restaurants) ----------
+  function shortWhen(iso) {
+    var d = new Date(iso);
+    return new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-GB', { timeZone: CFG.timezone || 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(d) + ' ' +
+      new Intl.DateTimeFormat('en-GB', { timeZone: CFG.timezone || 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  }
   function changeForm() {
     var c = M.change, b = M.booking, max = b.max_online_party || 6, opts = '';
     for (var n = 1; n <= max; n++) opts += '<option value="' + n + '"' + (n === c.party ? ' selected' : '') + '>' + esc(guests(n)) + '</option>';
