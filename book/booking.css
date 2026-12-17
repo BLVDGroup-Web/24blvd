@@ -169,3 +169,6 @@ body[data-mode="account"] .hero h1 { font-size: clamp(54px, 14vw, 120px); }
 .pp-qr { background: #fff; padding: 12px; width: min(280px, 100%); margin: 16px 0 6px; }
 .pp-qr svg { display: block; width: 100%; height: auto; }
 #pay-left { font-variant-numeric: tabular-nums; color: var(--gold); }
+.guest-msg { border: 1.5px solid var(--gold); padding: 14px 16px; margin: 16px 0; }
+.guest-msg p { margin: 8px 0 0; white-space: pre-line; line-height: 1.5; }
+.bk-card .msg { white-space: pre-line; margin: 0; font-size: 15px; }

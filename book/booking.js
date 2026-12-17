@@ -62,7 +62,7 @@
       pay_card_btn: 'Pay by card', paid_btn: 'I’ve paid', pay_submitted: 'Thank you. The club is checking your payment and will confirm your booking.',
       pay_expired: 'Payment time ran out, so the table was released. Please contact the club:', pay_wait: 'The club will reply with your table and deposit amount.',
       pay_details_later: 'The club will send you the payment details.', e_pay_closed: 'The time to pay has passed. Please contact the club.',
-      e_pay_link_needed: 'The club still needs to add the card payment link.',
+      e_pay_link_needed: 'The club still needs to add the card payment link.', msg_from: 'Message from {venue}',
       s_confirmed: 'Confirmed', s_requested: 'Request received — we’ll call you', s_cancelled: 'Cancelled', s_seated: 'Seated',
       s_finished: 'Finished', s_no_show: 'Missed', s_declined: 'Not available',
       cannot_cancel: 'This booking can’t be cancelled online any more.',
@@ -123,7 +123,7 @@
       pay_card_btn: 'ชำระด้วยบัตร', paid_btn: 'ชำระแล้ว', pay_submitted: 'ขอบคุณ คลับกำลังตรวจสอบการชำระเงินและจะยืนยันการจองของคุณ',
       pay_expired: 'หมดเวลาชำระเงิน โต๊ะถูกปล่อยแล้ว กรุณาติดต่อคลับ:', pay_wait: 'คลับจะตอบกลับพร้อมโต๊ะและยอดมัดจำ',
       pay_details_later: 'คลับจะส่งรายละเอียดการชำระเงินให้คุณ', e_pay_closed: 'หมดเวลาชำระเงินแล้ว กรุณาติดต่อคลับ',
-      e_pay_link_needed: 'คลับยังต้องเพิ่มลิงก์ชำระด้วยบัตร',
+      e_pay_link_needed: 'คลับยังต้องเพิ่มลิงก์ชำระด้วยบัตร', msg_from: 'ข้อความจาก {venue}',
       s_confirmed: 'ยืนยันแล้ว', s_requested: 'ได้รับคำขอแล้ว — เราจะโทรหาคุณ', s_cancelled: 'ยกเลิกแล้ว', s_seated: 'เข้าร้านแล้ว',
       s_finished: 'เสร็จสิ้น', s_no_show: 'ไม่มาตามนัด', s_declined: 'ไม่สามารถรับจองได้',
       cannot_cancel: 'การจองนี้ไม่สามารถยกเลิกออนไลน์ได้แล้ว',
@@ -463,8 +463,10 @@
       '<dl class="facts"><div><dt>' + esc(t('date')) + '</dt><dd>' + esc(longDate(b.local_date)) + '</dd></div>' +
       '<div><dt>' + esc(t('at')) + '</dt><dd>' + esc(b.local_time) + '</dd></div>' +
       '<div><dt>' + esc(t('party')) + '</dt><dd>' + esc(guests(b.party_size)) + '</dd></div>' +
-      (b.area ? '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(b.area)) + '</dd></div>' : '') +
+      (b.table_name ? '<div><dt>' + esc(t('table')) + '</dt><dd>' + esc(b.table_name) + '</dd></div>'
+        : b.area ? '<div><dt>' + esc(t('seat')) + '</dt><dd>' + esc(t(b.area)) + '</dd></div>' : '') +
       (b.location_note ? '<div><dt>' + esc(t('where')) + '</dt><dd>' + esc(b.location_note) + '</dd></div>' : '') + '</dl>' +
+      (b.guest_message ? '<div class="guest-msg"><span class="label">' + esc(t('msg_from', { venue: b.venue_name })) + '</span><p>' + esc(b.guest_message) + '</p></div>' : '') +
       (M.error ? '<div class="alert" role="alert">' + M.error + '</div>' : '') +
       (M.note ? '<p class="note ok">' + esc(M.note) + '</p>' : '');
     if (M.change) return void (app.innerHTML = shell(html + changeForm() + '</section>'));

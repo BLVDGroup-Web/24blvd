@@ -97,6 +97,7 @@
     return '<article class="bk-card"><span class="label">' + esc(b.venue) + '</span><h3>' + esc(when(b.starts_at)) + '</h3>' +
       '<p>' + esc(n === 1 ? t('guest_one') : t('guest_many', { n: n })) + ' · ' + esc(b.ref) + ' · ' + esc(t('st_' + b.status)) + '</p>' +
       (b.location_note ? '<span class="label dim">' + esc(b.location_note) + '</span>' : '') +
+      (b.guest_message ? '<p class="msg">' + esc(b.guest_message) + '</p>' : '') +
       (upcoming ? '<a class="btn ghost manage" href="/book/manage/?t=' + encodeURIComponent(b.token) + '">' + esc(t(b.guest_changes === false ? 'view' : 'manage')) + '</a>' : '') + '</article>';
   }
   function viewList() {

@@ -344,7 +344,7 @@
     var scroll = window.scrollY, sh = document.getElementById('share-text');
     var shKeep = sh && act === sh ? [sh.selectionStart, sh.selectionEnd, sh.scrollTop] : null;
     app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' +
-      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '');
+      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '') + (ST.approve ? approveModal() : '');
     window.scrollTo(0, scroll);
     if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
     else if (focusId === 'g-search') { var gs = document.getElementById('g-search'); if (gs) { gs.focus(); try { gs.setSelectionRange(selS, selE); } catch (x) {} } }
@@ -722,10 +722,36 @@
       return rpc('booking_pay_add', { p_id: b.id, p_path: path, p_amount: null, p_note: 'Receipt added by staff' });
     }).then(function () { toast('Receipt saved.'); }, function () { toast('Couldn’t save the receipt.', true); });
   }
-  function approvePay(card) {
-    var b = reqOf(card);
-    rpc('booking_pay_approve', { p_id: b.id }).then(function () { toast('Approved. The booking is confirmed.'); loadRequests(true).then(render); },
-      function (e) { toast(esc(errMsg(e)), true); });
+  // approving posts a message on the guest's booking page; staff can edit it first, then also send it by LINE
+  function approvalMsg(b) {
+    var v = venue(), by = ST.settings && ST.settings.hold_until ? String(ST.settings.hold_until).slice(0, 5) : '';
+    var amt = b.deposit_amount ? money(b.deposit_amount) : '';
+    if (b.lang === 'th') return 'การจองของคุณที่ ' + v.name + ' ยืนยันแล้ว\n' + shortDate(b.starts_at) + ' · โต๊ะ ' + tableName(b.table_id) + ' · ' + b.party_size + ' ท่าน' +
+      (amt ? '\nได้รับมัดจำ ' + amt + ' แล้ว ขอบคุณ' : '') + (by ? '\nกรุณามาถึงภายใน ' + by + ' น.' : '') + '\nแล้วพบกัน';
+    return 'Your booking at ' + v.name + ' is confirmed.\n' + shortDate(b.starts_at) + ' · table ' + tableName(b.table_id) + ' · ' + b.party_size + ' guests' +
+      (amt ? '\nDeposit ' + amt + ' received, thank you.' : '') + (by ? '\nPlease arrive by ' + by + '.' : '') + '\nSee you soon!';
+  }
+  function approvePay(card) { var b = reqOf(card); ST.approve = { id: b.id, text: approvalMsg(b) }; render(); }
+  function approveModal() {
+    var a = ST.approve;
+    return '<div class="scrim share-scrim" data-act="approve-close"></div><aside class="drawer share" role="dialog" aria-label="Approve booking">' +
+      '<div class="head"><span class="label">Approve booking</span><button class="mini" type="button" data-act="approve-close">Cancel</button></div>' +
+      '<p class="note">This message appears on the guest’s booking page (their booking link and My bookings). You can change it first. After approving you can also send it by LINE.</p>' +
+      '<textarea id="approve-text" class="share-text" rows="9" maxlength="1000" aria-label="Message to the guest">' + esc(a.text) + '</textarea>' +
+      '<div class="row share-acts"><button class="mini primary" type="button" data-act="approve-send"' + (a.busy ? ' disabled' : '') + '>' +
+      (a.busy ? 'Approving…' : 'Approve and post message') + '</button></div></aside>';
+  }
+  function approveSend() {
+    var a = ST.approve; if (!a || a.busy) return;
+    var text = (document.getElementById('approve-text') || {}).value; text = String(text == null ? a.text : text).trim();
+    a.busy = true; render();
+    rpc('booking_pay_approve', { p_id: a.id }).then(function () {
+      return q(sb.from('booking_bookings').update({ guest_message: text || null, guest_message_at: text ? new Date().toISOString() : null }).eq('id', a.id));
+    }).then(function () {
+      ST.approve = null; toast('Approved. The message is on the guest’s booking page.');
+      ST.share = text ? { title: 'Approval message', text: text } : null;
+      return loadRequests(true).then(render);
+    }, function (e) { a.busy = false; toast(esc(errMsg(e)), true); render(); });
   }
 
   // ---------- payments (deposits) for the accountants ----------
@@ -1905,6 +1931,7 @@
     if (e.target.id === 'm-search') { ST.msgSearch = e.target.value; var l = document.getElementById('m-list'); if (l) l.innerHTML = listItems(); }
     else if (e.target.id === 'g-search') { ST.guestSearch = e.target.value; render(); }
     else if (e.target.id === 'm-text' && ST.convId) ST.draft[ST.convId] = e.target.value;
+    else if (e.target.id === 'approve-text' && ST.approve) ST.approve.text = e.target.value;
     else if (e.target.id === 'share-text' && ST.share) { ST.share.text = e.target.value; if (ST.share.live && !ST.share.edited) { ST.share.edited = true; render(); } }
   });
   app.addEventListener('keydown', function (e) {
@@ -2042,6 +2069,8 @@
     if (el.classList.contains('req-msg')) { ST.share = { title: 'Message to guest', text: guestPayMsg(reqOf(el.closest('.req-card'))) }; return render(); }
     if (act === 'pay-csv') return saveBlob(new Blob([payCsv()], { type: 'text/csv;charset=utf-8' }), payBase() + '.csv');
     if (act === 'pay-zip') return payZip();
+    if (act === 'approve-close') { ST.approve = null; return render(); }
+    if (act === 'approve-send') return approveSend();
     if (act === 'pay-file') return openFile(el.getAttribute('data-path'));
     if (el.classList.contains('req-decline')) { var c = el.closest('.req-card'); return q(sb.from('booking_bookings').update({ status: 'declined' }).eq('id', c.getAttribute('data-id'))).then(function () { toast('Declined.'); loadRequests(true).then(render); }, function (x) { toast(esc(errMsg(x)), true); }); }
     if (act === 'walkin') return walkIn();
