@@ -27,7 +27,8 @@
       acc_ready: 'Your Friends & Family account is ready. Sign in with {email} to see your bookings.',
       acc_exists: 'You already have an account with {email}. Sign in to add this booking to it.',
       acc_failed: 'We couldn’t create your account just now, but your booking is confirmed.',
-      acc_signed_in: 'You’re signed in, so this booking will be saved to your account.',
+      acc_signed_in: 'You’re signed in as {email}. This booking will be saved to your account.',
+      acc_saved: 'This booking is saved to your account ({email}).',
       occ_none: 'None', occ_birthday: 'Birthday', occ_anniversary: 'Anniversary', occ_business: 'Business',
       consent: 'I agree that {venue} and the other 24 BLVD venues may keep my name, phone, email and nationality to look after my bookings and visits.',
       privacy: 'Privacy note',
@@ -88,7 +89,8 @@
       acc_ready: 'บัญชี Friends & Family ของคุณพร้อมแล้ว เข้าสู่ระบบด้วย {email} เพื่อดูการจองของคุณ',
       acc_exists: 'คุณมีบัญชีที่ใช้ {email} อยู่แล้ว เข้าสู่ระบบเพื่อเพิ่มการจองนี้ในบัญชี',
       acc_failed: 'ยังสร้างบัญชีไม่ได้ในตอนนี้ แต่การจองของคุณยืนยันแล้ว',
-      acc_signed_in: 'คุณเข้าสู่ระบบอยู่ การจองนี้จะบันทึกในบัญชีของคุณ',
+      acc_signed_in: 'คุณเข้าสู่ระบบด้วย {email} การจองนี้จะบันทึกในบัญชีของคุณ',
+      acc_saved: 'การจองนี้บันทึกในบัญชีของคุณแล้ว ({email})',
       occ_none: 'ไม่มี', occ_birthday: 'วันเกิด', occ_anniversary: 'วันครบรอบ', occ_business: 'ธุรกิจ',
       consent: 'ฉันยินยอมให้ {venue} และร้านในเครือ 24 BLVD เก็บชื่อ เบอร์โทร อีเมล และสัญชาติของฉัน เพื่อดูแลการจองและการมาใช้บริการของฉัน',
       privacy: 'ประกาศความเป็นส่วนตัว',
@@ -163,33 +165,56 @@
   // ---------- API ----------
   // Staff signed in to the staff site in this browser send their sign-in, so venues in test mode open for them.
   // Guests have no sign-in: nothing extra loads for them.
-  var AUTH = '', GUEST = false;
-  // staff sign-in first (opens test venues); otherwise a Friends & Family guest account (links the booking to it)
-  function staffSignIn() {
-    return sessionToken('blvd-bookings-auth').then(function (tok) {
-      return tok || sessionToken('blvd-guest-auth').then(function (g) { GUEST = !!g; return g; });
+  var AUTH = '', GUEST = false, TOK = { staff: '', guest: '' }, PROFILE = null;
+  // Look for both sign-ins: staff (opens venues in test mode) and a Friends & Family guest account
+  // (fills in the guest's details and saves the booking to their account).
+  function signIns() {
+    return Promise.all([sessionToken('blvd-bookings-auth'), sessionToken('blvd-guest-auth')]).then(function (r) {
+      TOK.staff = r[0]; TOK.guest = r[1];
+      if (!TOK.guest) return;
+      return rpc('booking_my_profile', {}, TOK.guest).then(function (p) {
+        PROFILE = p || {}; GUEST = true; fillFromProfile();
+      }, function () { TOK.guest = ''; });
     });
+  }
+  // only fills boxes the guest hasn't typed in yet
+  function fillFromProfile() {
+    var f = S.form, p = PROFILE; if (!p) return;
+    if (!f.name && p.full_name) f.name = p.full_name;
+    if (!f.phone && p.phone) f.phone = p.phone;
+    if (!f.email && p.email) f.email = p.email;
+    if (!f.nationality && p.nationality) f.nationality = p.nationality;
+    if (p.marketing_consent) f.join = true;
+  }
+  var LIB = null;
+  function loadLib() {
+    if (LIB) return LIB;
+    LIB = new Promise(function (done) {
+      if (window.supabase) return done(true);
+      var el = document.createElement('script');
+      el.src = '/book/vendor/supabase.js';
+      el.onload = function () { done(true); };
+      el.onerror = function () { done(false); };
+      document.head.appendChild(el);
+    });
+    return LIB;
   }
   function sessionToken(storageKey) {
     var has = false;
     try { has = !!localStorage.getItem(storageKey); } catch (e) {}
     if (!has) return Promise.resolve('');
-    return new Promise(function (done) {
-      var el = document.createElement('script');
-      el.src = '/book/vendor/supabase.js';
-      el.onload = function () {
-        try {
-          window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: storageKey } })
-            .auth.getSession().then(function (r) { done((r.data && r.data.session && r.data.session.access_token) || ''); }, function () { done(''); });
-        } catch (e) { done(''); }
-      };
-      el.onerror = function () { done(''); };
-      document.head.appendChild(el);
+    return loadLib().then(function (ok) {
+      if (!ok) return '';
+      try {
+        return window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: storageKey } })
+          .auth.getSession().then(function (r) { return (r.data && r.data.session && r.data.session.access_token) || ''; }, function () { return ''; });
+      } catch (e) { return ''; }
     });
   }
-  function rpc(name, params) {
+  function rpc(name, params, tok) {
     var h = { apikey: CFG.key, 'Content-Type': 'application/json', Accept: 'application/json' };
-    if (AUTH) h.Authorization = 'Bearer ' + AUTH;
+    tok = tok || AUTH;
+    if (tok) h.Authorization = 'Bearer ' + tok;
     return fetch(CFG.url + '/rest/v1/rpc/' + name, {
       method: 'POST',
       headers: h,
@@ -314,7 +339,7 @@
         }).join('') + '</select>')) +
       field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000" placeholder="' + esc(t('notes_ph')) + '">' + esc(f.notes) + '</textarea>') +
       '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' +
-      (!f.join ? '' : GUEST ? '<p class="note">' + esc(t('acc_signed_in')) + '</p>' :
+      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' : !f.join ? '' :
         field('f-pass', t('pass'), '<input id="f-pass" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" value="' + esc(f.pass || '') + '">') +
         '<p class="note">' + esc(t('pass_hint')) + '</p>') +
       '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
@@ -557,7 +582,13 @@
   // An email that already has an account keeps the token, so "My bookings" adds this booking after sign-in.
   function makeAccount(r) {
     var f = S.form, pass = f.pass; f.pass = ''; S.account = null;
-    if (!f.join || GUEST || !pass) return r;
+    if (GUEST) {
+      // booked with the staff sign-in (club test pages): My bookings adds it at the next visit
+      if (AUTH !== TOK.guest) { try { var c0 = JSON.parse(localStorage.getItem('blvd_claim') || '[]'); c0.push(r.token); localStorage.setItem('blvd_claim', JSON.stringify(c0.slice(-20))); } catch (e) {} }
+      S.account = { state: 'saved', email: PROFILE.email || '' };
+      return r;
+    }
+    if (!f.join || !pass) return r;
     return fetch(CFG.url + '/functions/v1/guest-account', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
       body: JSON.stringify({ token: r.token, password: pass }) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; }); })
@@ -795,14 +826,20 @@
     return;
   }
   render();
-  staffSignIn().then(function (tok) {
-    AUTH = tok;
+  signIns().then(function () {
+    if (GUEST) render();
     if (!VENUE_ID) {
+      AUTH = TOK.staff || TOK.guest;
       rpc('booking_public_venues', {}).then(function (list) { P.venues = list || []; render(); },
         function (e) { S.error = esc(errText(e)); render(); });
       return;
     }
-    rpc('booking_public_venue', { p_venue: VENUE_ID }).then(function (v) {
+    // a signed-in guest books with their own sign-in, so the booking goes to their account;
+    // a venue in test mode opens only with the staff sign-in
+    AUTH = TOK.guest || TOK.staff;
+    var venue = rpc('booking_public_venue', { p_venue: VENUE_ID });
+    if (TOK.guest && TOK.staff) venue = venue.catch(function () { AUTH = TOK.staff; return rpc('booking_public_venue', { p_venue: VENUE_ID }); });
+    venue.then(function (v) {
       S.venue = v; S.date = firstOpen(v); document.title = t('book') + ' · ' + v.name + ' · 24 BLVD';
       if (q.get('party') === '7+' || q.get('request') === '1') { S.view = 'request'; return render(); }
       loadAvail();
