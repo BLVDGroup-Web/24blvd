@@ -101,6 +101,7 @@
       '<label class="field" for="a-pass"><span>Password' + (signup ? ' (at least 8 characters)' : '') + '</span><input id="a-pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required minlength="' + (signup ? 8 : 1) + '"></label>' +
       (ST.authMsg ? '<div class="alert" role="alert">' + ST.authMsg + '</div>' : '') +
       '<button class="btn" id="a-signin" type="submit"' + (ST.busy ? ' disabled' : '') + '>' + (signup ? 'Create account' : 'Sign in') + '</button></form>' +
+      (signup ? '' : '<p class="note"><button class="linkbtn" type="button" data-act="forgot"' + (ST.busy ? ' disabled' : '') + '>Forgot password?</button></p>') +
       '<p class="note">' + (signup ? 'Already have an account? ' : 'New to the team? Create your account with the invite code from your manager. ') +
       '<button class="linkbtn" type="button" data-act="authmode">' + (signup ? 'Sign in' : 'Create account') + '</button></p></section></main>';
     var em = document.getElementById(ST.authEmail ? 'a-pass' : (signup ? 'a-code' : 'a-email')); if (em) em.focus();
@@ -124,6 +125,53 @@
       if (!r.data.session) { ST.authMode = 'signin'; ST.authMsg = 'Account created. Check your email to confirm it, then sign in.'; return renderAuth(); }
       loadMe();
     }, function (e) { ST.busy = false; ST.authMsg = esc(errMsg(e)); renderAuth(); });
+  }
+
+  // Forgot password: an email with a link back here, where they set a new one (Supabase sends it).
+  function forgotPw() {
+    var email = document.getElementById('a-email').value.trim(); ST.authEmail = email;
+    if (!email) { ST.authMsg = 'Type your email first, then tap Forgot password.'; return renderAuth(); }
+    ST.busy = true; ST.authMsg = ''; renderAuth();
+    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/book/staff/' }).then(function (r) {
+      ST.busy = false;
+      ST.authMsg = r.error && /rate|security purposes|seconds/i.test(r.error.message || '') ? 'Too many tries. Please wait a few minutes and try again.'
+        : r.error ? esc(r.error.message) : 'If ' + esc(email) + ' has a staff account, we’ve emailed a link to set a new password. Check your inbox and spam folder.';
+      renderAuth();
+    }, function (e) { ST.busy = false; ST.authMsg = esc(errMsg(e)); renderAuth(); });
+  }
+  // Own password: while signed in (or from the reset link) — no old password needed.
+  function pwModal() {
+    var p = ST.pw, title = p.recovery ? 'Set a new password' : 'Change password';
+    return '<div class="scrim share-scrim" data-act="pw-close"></div><aside class="drawer share" role="dialog" aria-label="' + title + '">' +
+      '<div class="head"><span class="label">' + title + '</span><button class="mini" type="button" data-act="pw-close">' + (p.recovery ? 'Later' : 'Cancel') + '</button></div>' +
+      '<form id="pw-form" class="fields" novalidate><p class="note" style="padding-top:0">For ' + esc(ST.me && ST.me.email) + '. At least 8 characters. You’ll use it the next time you sign in.</p>' +
+      '<label class="field" for="pw-new"><span>New password</span><input id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>' +
+      '<label class="field" for="pw-again"><span>Type it again</span><input id="pw-again" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>' +
+      (p.msg ? '<div class="alert" role="alert">' + p.msg + '</div>' : '') +
+      '<button class="btn" id="pw-save" type="submit"' + (p.busy ? ' disabled' : '') + '>' + (p.busy ? 'Saving…' : 'Save new password') + '</button></form></aside>';
+  }
+  function openPw(recovery) {
+    ST.pw = { recovery: !!recovery }; render();
+    var el = document.getElementById('pw-new'); if (el) el.focus();
+  }
+  function savePw() {
+    var p = ST.pw; if (!p || p.busy) return;
+    var a = document.getElementById('pw-new').value, b = document.getElementById('pw-again').value;
+    var bad = function (msg) { p.msg = msg; render(); var el = document.getElementById('pw-new'); if (el) el.focus(); };
+    if (a.length < 8) return bad('Use at least 8 characters.');
+    if (a !== b) return bad('The two passwords don’t match. Type them again.');
+    p.busy = true; p.msg = ''; render();
+    sb.auth.updateUser({ password: a }).then(function (r) {
+      p.busy = false;
+      if (r.error) {
+        var c = r.error.code || '';
+        return bad(c === 'same_password' ? 'That’s your current password. Choose a new one.'
+          : c === 'weak_password' ? 'That password is too easy to guess. Try a longer one.'
+          : c === 'reauthentication_needed' ? 'For safety this needs a fresh sign-in. Sign out, then use Forgot password.'
+          : esc(r.error.message || 'Couldn’t save. Please try again.'));
+      }
+      ST.pw = null; render(); toast('New password saved. Use it next time you sign in.');
+    }, function (e) { p.busy = false; bad(esc(errMsg(e))); });
   }
 
   // New staff: the booking-join function creates the account only for a valid, unused invite code.
@@ -305,6 +353,7 @@
         return '<option value="' + esc(v.id) + '"' + (v.id === ST.venueId ? ' selected' : '') + '>' + esc(v.name) + (v.testing ? ' (booking: test)' : v.configured && !v.enabled ? ' (booking off)' : '') + '</option>';
       }).join('') + '</select>' : '<span class="label">Staff</span>') + '<span class="who">' + esc(ST.me && ST.me.email) + '</span></div>' +
       '<div class="tools">' + (minimal ? '' : '<button class="pill" type="button" data-act="sound" aria-pressed="' + ST.sound + '">' + (ST.sound ? 'Sound on' : 'Sound off') + '</button>') +
+      (minimal ? '' : '<button class="pill" type="button" data-act="mypw">Password</button>') +
       '<button class="pill" type="button" data-act="signout">Sign out</button></div></div></header>';
   }
   function tabs() {
@@ -343,9 +392,14 @@
     var box = document.getElementById('m-msgs'), prevTop = box ? box.scrollTop : 0;
     var scroll = window.scrollY, sh = document.getElementById('share-text');
     var shKeep = sh && act === sh ? [sh.selectionStart, sh.selectionEnd, sh.scrollTop] : null;
+    var pwKeep = ST.pw && document.getElementById('pw-new') ? [document.getElementById('pw-new').value, document.getElementById('pw-again').value, act && act.id] : null;
     app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' +
-      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '') + (ST.approve ? approveModal() : '');
+      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '') + (ST.approve ? approveModal() : '') + (ST.pw ? pwModal() : '');
     window.scrollTo(0, scroll);
+    if (pwKeep && ST.pw && !ST.pw.msg) {
+      document.getElementById('pw-new').value = pwKeep[0]; document.getElementById('pw-again').value = pwKeep[1];
+      if (pwKeep[2] === 'pw-new' || pwKeep[2] === 'pw-again') document.getElementById(pwKeep[2]).focus();
+    }
     if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
     else if (focusId === 'g-search') { var gs = document.getElementById('g-search'); if (gs) { gs.focus(); try { gs.setSelectionRange(selS, selE); } catch (x) {} } }
     if (shKeep) { var st2 = document.getElementById('share-text'); if (st2) { st2.focus(); st2.scrollTop = shKeep[2]; try { st2.setSelectionRange(shKeep[0], shKeep[1]); } catch (x) {} } }
@@ -1955,6 +2009,7 @@
     e.preventDefault();
     var id = e.target.id;
     if (id === 'auth-form') doAuth();
+    else if (id === 'pw-form') savePw();
     else if (id === 'invite-form') acceptInvite();
     else if (id === 'add-form') saveNew();
     else if (id === 'block-form') saveBlock();
@@ -1984,6 +2039,9 @@
     if (el.hasAttribute('data-spot')) { var sp = el.getAttribute('data-spot'); ST.planTable = ST.planTable === sp ? null : sp; return render(); }
     if (el.tagName === 'BUTTON' && el.disabled) return;
     var act = el.getAttribute('data-act');
+    if (act === 'forgot') return forgotPw();
+    if (act === 'mypw') return openPw(false);
+    if (act === 'pw-close') { ST.pw = null; return render(); }
     if (act === 'authmode') { ST.authMode = ST.authMode === 'signup' ? 'signin' : 'signup'; ST.authMsg = ''; return renderAuth(); }
     if (act === 'signout') {
       sb.auth.signOut().then(function () {}, function () {});
@@ -2092,16 +2150,19 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (ST.share) { ST.share = null; render(); } else if (ST.guestDrawer) { ST.guestDrawer = null; render(); } else if (ST.blockDrawer) { ST.blockDrawer = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
+    if (ST.pw) { ST.pw = null; render(); } else if (ST.share) { ST.share = null; render(); } else if (ST.guestDrawer) { ST.guestDrawer = null; render(); } else if (ST.blockDrawer) { ST.blockDrawer = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
   });
   // keep the day fresh on a host-stand tablet left open all night
-  setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && document.visibilityState === 'visible') loadTab(); }, 120000);
+  setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && !ST.pw && document.visibilityState === 'visible') loadTab(); }, 120000);
   // and the chat list, in case a live update was missed while the screen slept
   setInterval(function () {
     if (ST.me && ST.tab === 'messages' && !ST.sending && document.visibilityState === 'visible') loadInbox().then(function () { if (ST.tab === 'messages') render(); });
   }, 90000);
 
   // ---------- start ----------
-  sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_OUT' && ST.me) { ST.me = null; renderAuth(); } });
+  sb.auth.onAuthStateChange(function (evt) {
+    if (evt === 'SIGNED_OUT' && ST.me) { ST.me = null; ST.pw = null; renderAuth(); }
+    if (evt === 'PASSWORD_RECOVERY') { ST.pw = { recovery: true }; if (ST.me) render(); }
+  });
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) loadMe(); else renderAuth(); }, renderAuth);
 })();
