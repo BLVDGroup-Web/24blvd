@@ -241,13 +241,14 @@
 
   function shell(inner) {
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
-      '<button class="pill lang" type="button" data-act="lang">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button></div></header>' +
+      '<div class="bar-r"><a class="pill" href="/book/account/">' + esc(t('my_bookings')) + '</a>' +
+      '<button class="pill lang" type="button" data-act="lang">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button></div></div></header>' +
       '<main>' + inner + foot() + '</main>';
   }
   function foot() {
     var v = S.venue;
     return '<footer class="foot"><span>' + esc(v && v.location_note || '24 BLVD · Sukhumvit 24, Bangkok') + '</span>' +
-      '<span>' + esc(t('bkk_time')) + '</span><a href="/book/account/">' + esc(t('my_bookings')) + '</a></footer>';
+      '<span>' + esc(t('bkk_time')) + '</span></footer>';
   }
   function hero() {
     var v = S.venue, tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
