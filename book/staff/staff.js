@@ -1,5 +1,5 @@
 /* 24 BLVD staff page — bookings and guest messages (LINE OA, Facebook Messenger, Instagram, WhatsApp) for every venue.
-   Each staff member is linked to one venue; admins see all. Who sees what is decided by the database
+   Each staff member is linked to one venue (Host or Admin); the owner sees all. Who sees what is decided by the database
    (booking_staff + row-level security); this page only follows it.
    All dates and times are venue time (Bangkok, UTC+7, no daylight saving). A "day" runs 06:00 to 06:00. */
 (function () {
@@ -26,7 +26,7 @@
   };
   var BOOK_TABS = ['today', 'requests', 'add', 'blocks'];
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
-  (function () { try { ST.view = localStorage.getItem('blvd_bk_view') || ST.view; ST.sound = localStorage.getItem('blvd_bk_sound') !== 'off'; } catch (e) {} })();
+  (function () { try { ST.view = localStorage.getItem('blvd_bk_view') || ST.view; } catch (e) {} })();
 
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -96,13 +96,13 @@
     app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Messages · Staff</span></div></header>' +
       '<main><section class="authbox"><span class="label">24 BLVD</span><h1>' + (signup ? 'Create account' : 'Staff sign in') + '</h1>' +
       '<form id="auth-form" class="fields" novalidate>' +
-      (signup ? '<label class="field" for="a-code"><span>Invite code (from your manager)</span><input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + esc(ST.authCode || '') + '"></label>' : '') +
+      (signup ? '<label class="field" for="a-code"><span>Invite code (from your venue admin)</span><input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + esc(ST.authCode || '') + '"></label>' : '') +
       '<label class="field" for="a-email"><span>Email</span><input id="a-email" type="email" autocomplete="email" required value="' + esc(ST.authEmail || '') + '"></label>' +
       '<label class="field" for="a-pass"><span>Password' + (signup ? ' (at least 8 characters)' : '') + '</span><input id="a-pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required minlength="' + (signup ? 8 : 1) + '"></label>' +
       (ST.authMsg ? '<div class="alert" role="alert">' + ST.authMsg + '</div>' : '') +
       '<button class="btn" id="a-signin" type="submit"' + (ST.busy ? ' disabled' : '') + '>' + (signup ? 'Create account' : 'Sign in') + '</button></form>' +
       (signup ? '' : '<p class="note"><button class="linkbtn" type="button" data-act="forgot"' + (ST.busy ? ' disabled' : '') + '>Forgot password?</button></p>') +
-      '<p class="note">' + (signup ? 'Already have an account? ' : 'New to the team? Create your account with the invite code from your manager. ') +
+      '<p class="note">' + (signup ? 'Already have an account? ' : 'New to the team? Create your account with the invite code from your venue admin. ') +
       '<button class="linkbtn" type="button" data-act="authmode">' + (signup ? 'Sign in' : 'Create account') + '</button></p></section></main>';
     var em = document.getElementById(ST.authEmail ? 'a-pass' : (signup ? 'a-code' : 'a-email')); if (em) em.focus();
   }
@@ -140,15 +140,24 @@
     }, function (e) { ST.busy = false; ST.authMsg = esc(errMsg(e)); renderAuth(); });
   }
   // Own password: while signed in (or from the reset link) — no old password needed.
+  function accessText() {
+    if (!ST.me) return '';
+    if (ST.me.admin) return 'All venues · ' + ROLE_NAME.admin;
+    return (ST.me.venues || []).map(function (v) { return esc(v.name) + ' · ' + esc(ROLE_NAME[v.role] || v.role); }).join('<br>') || 'No venue yet';
+  }
   function pwModal() {
-    var p = ST.pw, title = p.recovery ? 'Set a new password' : 'Change password';
+    var p = ST.pw, title = p.recovery ? 'Set a new password' : 'Profile';
     return '<div class="scrim share-scrim" data-act="pw-close"></div><aside class="drawer share" role="dialog" aria-label="' + title + '">' +
-      '<div class="head"><span class="label">' + title + '</span><button class="mini" type="button" data-act="pw-close">' + (p.recovery ? 'Later' : 'Cancel') + '</button></div>' +
-      '<form id="pw-form" class="fields" novalidate><p class="note" style="padding-top:0">For ' + esc(ST.me && ST.me.email) + '. At least 8 characters. You’ll use it the next time you sign in.</p>' +
+      '<div class="head"><span class="label">' + title + '</span><button class="mini" type="button" data-act="pw-close">' + (p.recovery ? 'Later' : 'Close') + '</button></div>' +
+      (p.recovery ? '' : '<div class="fields"><div class="field"><span>Email</span><p class="big" style="margin:0">' + esc(ST.me && ST.me.email) + '</p></div>' +
+        '<div class="field"><span>Venue and role</span><p style="margin:0">' + accessText() + '</p></div></div>' +
+        '<h3 style="margin:22px 0 0">Change password</h3>') +
+      '<form id="pw-form" class="fields" novalidate><p class="note" style="padding-top:0">' + (p.recovery ? 'For ' + esc(ST.me && ST.me.email) + '. ' : '') + 'At least 8 characters. You’ll use it the next time you sign in.</p>' +
       '<label class="field" for="pw-new"><span>New password</span><input id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>' +
       '<label class="field" for="pw-again"><span>Type it again</span><input id="pw-again" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>' +
       (p.msg ? '<div class="alert" role="alert">' + p.msg + '</div>' : '') +
-      '<button class="btn" id="pw-save" type="submit"' + (p.busy ? ' disabled' : '') + '>' + (p.busy ? 'Saving…' : 'Save new password') + '</button></form></aside>';
+      '<button class="btn" id="pw-save" type="submit"' + (p.busy ? ' disabled' : '') + '>' + (p.busy ? 'Saving…' : 'Save new password') + '</button></form>' +
+      (p.recovery ? '' : '<button class="btn ghost" type="button" data-act="signout" style="margin-top:22px">Sign out</button>') + '</aside>';
   }
   function openPw(recovery) {
     ST.pw = { recovery: !!recovery }; render();
@@ -176,14 +185,14 @@
 
   // New staff: the booking-join function creates the account only for a valid, unused invite code.
   var JOIN_ERR = {
-    invalid_invite: 'That code is wrong, used or expired. Ask your manager for a new one.',
+    invalid_invite: 'That code is wrong, used or expired. Ask your venue admin for a new one.',
     email_exists: 'This email already has an account. Sign in instead, then enter the code.',
     weak_password: 'Use a password of at least 8 characters.',
     invalid_input: 'Check the code and the email address.'
   };
   function joinWithCode(email, pass) {
     var codeEl = document.getElementById('a-code'), code = codeEl ? codeEl.value : '';
-    if (!code.trim()) { ST.authMsg = 'Enter the invite code from your manager.'; return renderAuth(); }
+    if (!code.trim()) { ST.authMsg = 'Enter the invite code from your venue admin.'; return renderAuth(); }
     if (pass.length < 8) { ST.authMsg = JOIN_ERR.weak_password; return renderAuth(); }
     ST.busy = true; ST.authMsg = ''; renderAuth();
     fetch(CFG.url + '/functions/v1/booking-join', {
@@ -224,7 +233,7 @@
   function formLink(venueId) { return ST.app.line_liff_id ? 'https://liff.line.me/' + ST.app.line_liff_id + '?venue=' + encodeURIComponent(venueId) : ''; }
   function renderInvite(msg) {
     app.innerHTML = topBar(true) + '<main><section class="authbox"><span class="label">Signed in as ' + esc(ST.me && ST.me.email) + '</span><h1>Invite code</h1>' +
-      '<p class="note" style="padding-top:0">Your account isn’t linked to a venue yet. Enter the 8-letter code from your manager.</p>' +
+      '<p class="note" style="padding-top:0">Your account isn’t linked to a venue yet. Enter the 8-letter code from your venue admin.</p>' +
       '<form id="invite-form" class="fields" novalidate><label class="field" for="invite-code"><span>Code</span><input id="invite-code" autocomplete="off" autocapitalize="characters" required></label>' +
       (msg ? '<div class="alert" role="alert">' + msg + '</div>' : '') +
       '<button class="btn" id="invite-go" type="submit">Join</button></form></section></main>';
@@ -352,9 +361,8 @@
       '<div class="grow">' + (!minimal && vs.length ? '<select id="venue" aria-label="Venue">' + vs.map(function (v) {
         return '<option value="' + esc(v.id) + '"' + (v.id === ST.venueId ? ' selected' : '') + '>' + esc(v.name) + (v.testing ? ' (booking: test)' : v.configured && !v.enabled ? ' (booking off)' : '') + '</option>';
       }).join('') + '</select>' : '<span class="label">Staff</span>') + '<span class="who">' + esc(ST.me && ST.me.email) + '</span></div>' +
-      '<div class="tools">' + (minimal ? '' : '<button class="pill" type="button" data-act="sound" aria-pressed="' + ST.sound + '">' + (ST.sound ? 'Sound on' : 'Sound off') + '</button>') +
-      (minimal ? '' : '<button class="pill" type="button" data-act="mypw">Password</button>') +
-      '<button class="pill" type="button" data-act="signout">Sign out</button></div></div></header>';
+      '<div class="tools">' + (minimal ? '<button class="pill" type="button" data-act="signout">Sign out</button>'
+        : '<button class="pill" type="button" data-act="profile">Profile</button>') + '</div></div></header>';
   }
   function tabs() {
     var v = venue(), cfg = !!(v && v.configured), list = [];
@@ -471,7 +479,7 @@
     });
     var lost = shown.filter(function (b) { return !b.table_id || !ST.tables.some(function (t) { return t.id === b.table_id && t.active; }); });
     if (lost.length) rows += '<div class="tl-area">No table</div><div class="tl-row tl-lost" data-table=""><div class="tl-name">—</div><div class="tl-track" style="--n:' + hours + '">' + bks(lost) + '</div></div>';
-    if (!ST.tables.length) return '<p class="note">No tables yet. ' + (canManage() ? 'Add them in Settings.' : 'Ask a manager to add them.') + '</p>';
+    if (!ST.tables.length) return '<p class="note">No tables yet. ' + (canManage() ? 'Add them in Settings.' : 'Ask your venue admin to add them.') + '</p>';
     return '<div class="tl"><div class="tl-inner"><div class="tl-head"><div></div><div class="tl-track" style="--n:' + hours + '">' + ticks + '</div></div>' + rows + '</div></div>' +
       (dayWindow().closed ? '<p class="note">Closed on this weekday by opening hours.</p>' : '');
   }
@@ -1037,13 +1045,13 @@
   }
   function roleSelect() {
     return '<select id="inv-role" style="width:auto"><option value="host">Host (bookings + messages)</option>' +
-      '<option value="manager">Manager (also settings + staff)</option></select>';
+      (role() === 'admin' ? '<option value="manager">Admin (also settings + invite codes)</option>' : '') + '</select>';
   }
-  // Venues without online booking yet: managers still add the staff who answer its messages.
+  // Venues without online booking yet: the venue admin still invites the hosts who answer its messages.
   function viewTeam() {
     var v = venue();
     return '<section class="panel"><h2>Team · ' + esc(v.name) + '</h2>' +
-      '<p class="note" style="padding-top:0">Staff added here only see ' + esc(v.name) + '. Admins see every venue.</p>' +
+      '<p class="note" style="padding-top:0">Staff added here only see ' + esc(v.name) + '. The owner sees every venue.</p>' +
       '<div class="section"><h3>Staff</h3>' + staffList() +
       '<div class="row" style="margin-top:14px">' + roleSelect() +
       '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div>' + botSection() + '</section>';
@@ -1058,8 +1066,8 @@
     if (!ST.staff.length) return '<p class="note">No one yet.</p>';
     return '<div class="scroll-x"><table class="list"><thead><tr><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>' + ST.staff.map(function (s) {
       var me = ST.me && s.user_id === ST.me.user_id;
-      return '<tr><td>' + esc(s.email || '—') + (me ? ' <small class="dim">(you)</small>' : '') + '</td><td>' + esc(s.role) + '</td><td>' + (s.active ? 'Active' : 'Removed') + '</td><td>' +
-        (me ? '' : '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-staff="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>') + '</td></tr>';
+      return '<tr><td>' + esc(s.email || '—') + (me ? ' <small class="dim">(you)</small>' : '') + '</td><td>' + esc(ROLE_NAME[s.role] || s.role) + '</td><td>' + (s.active ? 'Active' : 'Removed') + '</td><td>' +
+        (me || (s.role !== 'host' && role() !== 'admin') ? '' : '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-staff="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function inviteBox() {
@@ -1067,7 +1075,7 @@
     if (ST.newCode) html += '<div class="card" style="margin-top:14px"><span class="label">New invite code</span><div class="code">' + esc(ST.newCode) + '</div>' +
       '<p class="note" style="padding:0">Send this code to the person. They open ' + esc(location.origin) + '/book/staff/, create an account with their own email and password, then enter the code. It works once, for 7 days.</p></div>';
     if (ST.invites.length) html += '<p class="label" style="margin-top:16px">Unused codes</p><p class="dim">' + ST.invites.map(function (i) {
-      return esc(i.code) + ' (' + esc(i.role) + ', until ' + esc(shortDate(i.expires_at)) + ')'; }).join(' · ') + '</p>';
+      return esc(i.code) + ' (' + esc(ROLE_NAME[i.role] || i.role) + ', until ' + esc(shortDate(i.expires_at)) + ')'; }).join(' · ') + '</p>';
     return html;
   }
   function saveSettings() {
@@ -1195,15 +1203,16 @@
   }
 
   // Owner: everyone's access, across venues. One choice = venue + role; admins cover every venue.
-  var ROLE_NAME = { host: 'Host', manager: 'Manager', admin: 'Admin' };
+  // Names people see. The database keeps host / manager / admin: a venue's 'manager' is shown as Admin, the all-venues 'admin' as Owner.
+  var ROLE_NAME = { host: 'Host', manager: 'Admin', admin: 'Owner' };
   var STAFF_ERR = {
     invalid_email: 'Check the email address.', password_needed: 'This email has no account yet. Add a temporary password (8+ characters).',
     weak_password: 'Use a password of at least 8 characters.', not_yourself: 'You can’t change your own access here.',
     already_there: 'This person is already linked to that venue.', workspace_user: 'This person also uses BLVD Workspace, so their password is changed there.',
-    forbidden: 'Only admins can do that.', not_signed_in: 'Please sign in again.', invalid_input: 'Please check the details.'
+    forbidden: 'Only the owner can do that.', not_signed_in: 'Please sign in again.', invalid_input: 'Please check the details.'
   };
   function accessOptions(sel) {
-    var opts = '<option value="admin|"' + (sel === 'admin|' ? ' selected' : '') + '>All venues · Admin</option>';
+    var opts = '<option value="admin|"' + (sel === 'admin|' ? ' selected' : '') + '>All venues · Owner</option>';
     ST.allVenues.forEach(function (v) {
       ['manager', 'host'].forEach(function (r) {
         var val = r + '|' + v.id;
@@ -1230,7 +1239,7 @@
           (ST.pwFor === s.id ? '<tr class="pw-row"><td colspan="4"><div class="row"><input type="text" id="st-pw" autocomplete="off" placeholder="New temporary password (8+ characters)" style="width:auto;flex:1;min-height:44px">' +
             '<button class="mini primary" type="button" data-stpwsave="' + esc(s.id) + '">Set password</button><button class="mini" type="button" data-stpw="">Cancel</button></div></td></tr>' : '');
       }).join('') + '</tbody></table></div>';
-    return '<section class="panel"><h2>Staff</h2><p class="note" style="padding-top:0">Link each person to their venue. Hosts handle bookings and messages; managers also change settings and add staff for their venue; admins see every venue.</p>' +
+    return '<section class="panel"><h2>Staff</h2><p class="note" style="padding-top:0">Link each person to their venue. Hosts handle bookings and messages. Admins also change their venue’s settings and send invite codes for hosts. Owners see every venue.</p>' +
       table + '<div class="section"><h3>Add staff</h3><form id="staff-form" novalidate><div class="grid3">' +
       '<label class="field"><span>Email</span><input id="ns-email" type="email" autocomplete="off" required maxlength="200"></label>' +
       '<label class="field"><span>Venue and role</span><select id="ns-access">' + accessOptions('host|' + (ST.venueId || '')) + '</select></label>' +
@@ -2040,12 +2049,12 @@
     if (el.tagName === 'BUTTON' && el.disabled) return;
     var act = el.getAttribute('data-act');
     if (act === 'forgot') return forgotPw();
-    if (act === 'mypw') return openPw(false);
+    if (act === 'profile') return openPw(false);
     if (act === 'pw-close') { ST.pw = null; return render(); }
     if (act === 'authmode') { ST.authMode = ST.authMode === 'signup' ? 'signin' : 'signup'; ST.authMsg = ''; return renderAuth(); }
     if (act === 'signout') {
       sb.auth.signOut().then(function () {}, function () {});
-      ST.me = null; ST.convs = []; ST.msgs = []; ST.convId = null; ST.accounts = []; ST.draft = {}; ST.media = {}; ST.inboxVenue = null;
+      ST.me = null; ST.pw = null; ST.convs = []; ST.msgs = []; ST.convId = null; ST.accounts = []; ST.draft = {}; ST.media = {}; ST.inboxVenue = null;
       subscribe(); return renderAuth();
     }
     if (el.hasAttribute('data-conv')) return openConv(el.getAttribute('data-conv'));
@@ -2108,7 +2117,6 @@
     if (el.hasAttribute('data-altest')) return alertAction(el.closest('[data-alert]'), 'test');
     if (el.hasAttribute('data-alnow')) return alertAction(el.closest('[data-alert]'), 'summary');
     if (el.hasAttribute('data-aldel')) return alertAction(el.closest('[data-alert]'), 'delete');
-    if (act === 'sound') { ST.sound = !ST.sound; try { localStorage.setItem('blvd_bk_sound', ST.sound ? 'on' : 'off'); } catch (x) {} if (ST.sound) beep(); return render(); }
     if (el.hasAttribute('data-tab')) { ST.tab = el.getAttribute('data-tab'); ST.drawer = null; ST.guestDrawer = null; ST.blockDrawer = null; ST.newCode = null; ST.prefill = null; window.scrollTo(0, 0); return loadTab(); }
     if (el.hasAttribute('data-view')) { ST.view = el.getAttribute('data-view'); try { localStorage.setItem('blvd_bk_view', ST.view); } catch (x) {} return render(); }
     if (act === 'prev') { ST.date = addDays(ST.date, -1); return loadTab(); }
