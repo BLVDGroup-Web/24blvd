@@ -22,8 +22,8 @@
       full_day: 'Fully booked for {n} on this date. Try another date, or send a request.',
       name: 'Name', phone: 'Phone', email: 'Email', nationality: 'Nationality', choose: 'Choose', occasion: 'Occasion', notes: 'Special request (optional)', notes_ph: 'Allergies, seating, celebrations',
       join: 'Join 24 BLVD Friends & Family for promotions and events (optional).',
-      pass: 'Create a password', pass_hint: 'At least 8 characters. This makes your account: you’re signed in when you book, and can see your bookings in My bookings.',
-      e_pass: 'Your password needs at least 8 characters.', my_bookings: 'My bookings',
+      pass: 'Create a password', pass_hint: 'At least 6 characters. This makes your account: you’re signed in when you book, and can see your bookings in My bookings.',
+      e_pass: 'Your password needs at least 6 characters.', my_bookings: 'My bookings',
       acc_ready: 'Your account is ready. Sign in with {email} to see your bookings.',
       acc_signed: 'You’re signed in as {email}. This booking is in My bookings.',
       acc_exists: 'You already have an account with {email}. Sign in to My bookings to add this booking to it.',
@@ -85,8 +85,8 @@
       full_day: 'วันนี้เต็มสำหรับ {n} ท่าน ลองเลือกวันอื่น หรือส่งคำขอจอง',
       name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล', nationality: 'สัญชาติ', choose: 'เลือก', occasion: 'โอกาสพิเศษ', notes: 'คำขอพิเศษ (ไม่บังคับ)', notes_ph: 'แพ้อาหาร ที่นั่ง หรือโอกาสพิเศษ',
       join: 'สมัคร 24 BLVD Friends & Family เพื่อรับโปรโมชันและข่าวกิจกรรม (ไม่บังคับ)',
-      pass: 'ตั้งรหัสผ่าน', pass_hint: 'อย่างน้อย 8 ตัวอักษร ใช้สร้างบัญชีของคุณ เมื่อจองแล้วจะเข้าสู่ระบบให้อัตโนมัติ และดูการจองได้ที่ การจองของฉัน',
-      e_pass: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', my_bookings: 'การจองของฉัน',
+      pass: 'ตั้งรหัสผ่าน', pass_hint: 'อย่างน้อย 6 ตัวอักษร ใช้สร้างบัญชีของคุณ เมื่อจองแล้วจะเข้าสู่ระบบให้อัตโนมัติ และดูการจองได้ที่ การจองของฉัน',
+      e_pass: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', my_bookings: 'การจองของฉัน',
       acc_ready: 'บัญชีของคุณพร้อมแล้ว เข้าสู่ระบบด้วย {email} เพื่อดูการจองของคุณ',
       acc_signed: 'คุณเข้าสู่ระบบด้วย {email} แล้ว ดูการจองนี้ได้ที่ การจองของฉัน',
       acc_exists: 'คุณมีบัญชีที่ใช้ {email} อยู่แล้ว เข้าสู่ระบบที่ การจองของฉัน เพื่อเพิ่มการจองนี้ในบัญชี',
@@ -348,6 +348,8 @@
       field('f-phone', t('phone'), '<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="08x xxx xxxx" value="' + esc(f.phone) + '">') +
       '</div><div class="fields">' +
       field('f-email', t('email'), '<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" value="' + esc(f.email) + '">') +
+      (GUEST ? '' : field('f-pass', t('pass'), '<input id="f-pass" name="new-password" type="password" autocomplete="new-password" minlength="6" maxlength="72" value="' + esc(f.pass || '') + '">') +
+        '<p class="note">' + esc(t('pass_hint')) + '</p>') +
       field('f-nationality', t('nationality'), '<select id="f-nationality" name="nationality" required><option value="">' + esc(t('choose')) + '</option>' +
         nationalities().map(function (c) { return '<option value="' + c.code + '"' + (c.code === f.nationality ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
       (S.view === 'request' || isClub() ? '' : field('f-occasion', t('occasion'), '<select id="f-occasion" name="occasion">' +
@@ -356,9 +358,7 @@
         }).join('') + '</select>')) +
       field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000" placeholder="' + esc(t('notes_ph')) + '">' + esc(f.notes) + '</textarea>') +
       (CFG.friends_signup ? '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' : '') +
-      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' :
-        field('f-pass', t('pass'), '<input id="f-pass" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" value="' + esc(f.pass || '') + '">') +
-        '<p class="note">' + esc(t('pass_hint')) + '</p>') +
+      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' : '') +
       '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
       esc(t('consent', { venue: v.name })) + '</span></label>' +
       '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text')) + '</p></details>' +
@@ -572,7 +572,7 @@
   // name, phone, email and nationality must be filled in before we send anything
   function missingDetails() {
     var f = S.form, gone = ['name', 'phone', 'email', 'nationality'].filter(function (k) { return !String(f[k] || '').trim(); });
-    if (!gone.length && !GUEST && String(f.pass || '').length < 8) gone = ['pass'];
+    if (!gone.length && !GUEST && String(f.pass || '').length < 6) gone = ['pass'];
     if (!gone.length) return false;
     S.error = esc(t(gone[0] === 'pass' ? 'e_pass' : 'e_missing')); render();
     var el = document.getElementById('f-' + gone[0]); if (el) el.focus();

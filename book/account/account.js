@@ -10,13 +10,14 @@
 
   var W = {
     en: {
-      kicker: 'Friends & Family', title: 'My bookings', intro: 'Your 24 BLVD bookings in one place.',
-      email: 'Email', password: 'Password', sign_in: 'Sign in', signing_in: 'Signing in…',
+      kicker: '24 BLVD', title: 'My bookings', intro: 'Your 24 BLVD bookings in one place.',
+      email: 'Email', login: 'Email or phone', password: 'Password', sign_in: 'Sign in', signing_in: 'Signing in…',
       forgot: 'Forgot your password?', need_email: 'Type your email first, then tap “Forgot your password?”.',
       sent: 'If {email} has an account, we’ve sent it a link to choose a new password.',
-      bad_login: 'That email and password don’t match.', no_account: 'No account yet? Tick “Join 24 BLVD Friends & Family” when you book a table.',
-      new_pass: 'New password (at least 8 characters)', save_pass: 'Save new password', pass_saved: 'Your new password is saved.',
-      e_pass: 'Your password needs at least 8 characters.', e_network: 'Connection problem. Please try again.',
+      bad_login: 'That email or phone and password don’t match.', no_account: 'No account yet? Create a password when you book a table.',
+      too_many: 'Too many tries. Please wait 15 minutes and try again.',
+      new_pass: 'New password (at least 6 characters)', save_pass: 'Save new password', pass_saved: 'Your new password is saved.',
+      e_pass: 'Your password needs at least 6 characters.', e_network: 'Connection problem. Please try again.',
       signed_in_as: 'Signed in as {email}', sign_out: 'Sign out', upcoming: 'Coming up', past: 'Past',
       none: 'No bookings yet.', book: 'Book a table', manage: 'Change or cancel', view: 'View booking', loading: 'Loading',
       guest_one: '1 guest', guest_many: '{n} guests', bkk_time: 'Times are Bangkok time.',
@@ -29,13 +30,14 @@
       e_profile: 'Please check your name and phone number.', p_pass_title: 'Change password', p_pass_save: 'Change password', pass_changed: 'Password changed.'
     },
     th: {
-      kicker: 'Friends & Family', title: 'การจองของฉัน', intro: 'การจองทั้งหมดของคุณที่ร้านในเครือ 24 BLVD',
-      email: 'อีเมล', password: 'รหัสผ่าน', sign_in: 'เข้าสู่ระบบ', signing_in: 'กำลังเข้าสู่ระบบ…',
+      kicker: '24 BLVD', title: 'การจองของฉัน', intro: 'การจองทั้งหมดของคุณที่ร้านในเครือ 24 BLVD',
+      email: 'อีเมล', login: 'อีเมลหรือเบอร์โทร', password: 'รหัสผ่าน', sign_in: 'เข้าสู่ระบบ', signing_in: 'กำลังเข้าสู่ระบบ…',
       forgot: 'ลืมรหัสผ่าน?', need_email: 'กรุณาพิมพ์อีเมลก่อน แล้วกด “ลืมรหัสผ่าน?”',
       sent: 'หาก {email} มีบัญชีอยู่ เราได้ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปแล้ว',
-      bad_login: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', no_account: 'ยังไม่มีบัญชี? ติ๊ก “สมัคร 24 BLVD Friends & Family” ตอนจองโต๊ะ',
-      new_pass: 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)', save_pass: 'บันทึกรหัสผ่านใหม่', pass_saved: 'บันทึกรหัสผ่านใหม่แล้ว',
-      e_pass: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', e_network: 'การเชื่อมต่อมีปัญหา กรุณาลองอีกครั้ง',
+      bad_login: 'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง', no_account: 'ยังไม่มีบัญชี? ตั้งรหัสผ่านตอนจองโต๊ะ',
+      too_many: 'ลองหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่',
+      new_pass: 'รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)', save_pass: 'บันทึกรหัสผ่านใหม่', pass_saved: 'บันทึกรหัสผ่านใหม่แล้ว',
+      e_pass: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', e_network: 'การเชื่อมต่อมีปัญหา กรุณาลองอีกครั้ง',
       signed_in_as: 'เข้าสู่ระบบด้วย {email}', sign_out: 'ออกจากระบบ', upcoming: 'การจองที่กำลังจะมาถึง', past: 'ที่ผ่านมา',
       none: 'ยังไม่มีการจอง', book: 'จองโต๊ะ', manage: 'เปลี่ยนหรือยกเลิก', view: 'ดูการจอง', loading: 'กำลังโหลด',
       guest_one: '1 ท่าน', guest_many: '{n} ท่าน', bkk_time: 'เวลาทั้งหมดเป็นเวลากรุงเทพฯ',
@@ -91,7 +93,7 @@
   function viewSignIn() {
     var email = (document.getElementById('a-email') || {}).value || A.email || '';
     return '<section class="step"><form id="a-form" class="fields" novalidate>' +
-      field('a-email', t('email'), '<input id="a-email" type="email" autocomplete="email" maxlength="200" value="' + esc(email) + '">') +
+      field('a-email', t('login'), '<input id="a-email" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="' + esc(email) + '">') +
       field('a-pass', t('password'), '<input id="a-pass" type="password" autocomplete="current-password" maxlength="72">') +
       msgs() + '<button class="btn" id="a-signin" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(A.busy ? t('signing_in') : t('sign_in')) + '</button>' +
       '<button class="linkbtn" id="a-forgot" type="button" data-act="forgot">' + esc(t('forgot')) + '</button>' +
@@ -99,7 +101,7 @@
   }
   function viewNewPass() {
     return '<section class="step"><form id="p-form" class="fields" novalidate>' +
-      field('p-pass', t('new_pass'), '<input id="p-pass" type="password" autocomplete="new-password" minlength="8" maxlength="72">') +
+      field('p-pass', t('new_pass'), '<input id="p-pass" type="password" autocomplete="new-password" minlength="6" maxlength="72">') +
       msgs() + '<button class="btn" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(t('save_pass')) + '</button></form></section>';
   }
   function card(b, upcoming) {
@@ -113,8 +115,7 @@
   function tabsBar() {
     var email = A.session && A.session.user ? A.session.user.email : '';
     var unread = (A.inbox || []).filter(function (m) { return !m.read; }).length;
-    return '<div class="acct-bar"><span class="label dim">' + esc(t('signed_in_as', { email: email })) + '</span>' +
-      '<button class="linkbtn" type="button" data-act="signout">' + esc(t('sign_out')) + '</button></div>' +
+    return '<div class="acct-bar"><span class="label dim">' + esc(t('signed_in_as', { email: email })) + '</span></div>' +
       '<div class="acct-tabs" role="tablist">' + ['bookings', 'inbox', 'profile'].map(function (k) {
         return '<button class="sq label" type="button" role="tab" data-tab="' + k + '" aria-selected="' + (A.tab === k) + '">' + esc(t('tab_' + k)) +
           (k === 'inbox' && unread ? ' <span class="badge">' + unread + '</span>' : '') + '</button>';
@@ -133,7 +134,8 @@
     }).join('') + '</div>';
   }
   function viewProfile() {
-    var head = tabsBar(), p = A.profile; if (!p) return head + '<p class="loading">' + esc(t('loading')) + '…</p>';
+    var head = tabsBar(), p = A.profile, out = '<section class="step"><button class="btn ghost" type="button" data-act="signout">' + esc(t('sign_out')) + '</button></section>';
+    if (!p) return head + '<p class="loading">' + esc(t('loading')) + '…</p>' + out;
     var nats = window.blvdCountries ? window.blvdCountries(lang) : [];
     nats = nats.filter(function (c) { return c.code === 'TH'; }).concat(nats.filter(function (c) { return c.code !== 'TH'; }));
     return head + '<section class="step"><form id="prof-form" class="fields" novalidate>' +
@@ -142,11 +144,11 @@
       field('p-phone', t('p_phone'), '<input id="p-phone" type="tel" maxlength="30" autocomplete="tel" value="' + esc(p.phone || '') + '">') +
       field('p-nat', t('p_nat'), '<select id="p-nat"><option value="">' + esc(t('choose')) + '</option>' + nats.map(function (c) {
         return '<option value="' + c.code + '"' + (c.code === p.nationality ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
-      '<label class="check"><input type="checkbox" id="p-ff"' + (p.marketing_consent ? ' checked' : '') + '><span>' + esc(t('p_ff')) + '</span></label>' +
+      (CFG.friends_signup ? '<label class="check"><input type="checkbox" id="p-ff"' + (p.marketing_consent ? ' checked' : '') + '><span>' + esc(t('p_ff')) + '</span></label>' : '') +
       '<button class="btn" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(t('p_save')) + '</button></form></section>' +
       '<section class="step"><h2 class="cat-head">' + esc(t('p_pass_title')) + '</h2><form id="pw-form" class="fields" novalidate>' +
-      field('pw-new', t('new_pass'), '<input id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="72">') +
-      '<button class="btn ghost" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(t('p_pass_save')) + '</button></form></section>';
+      field('pw-new', t('new_pass'), '<input id="pw-new" type="password" autocomplete="new-password" minlength="6" maxlength="72">') +
+      '<button class="btn ghost" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(t('p_pass_save')) + '</button></form></section>' + out;
   }
   function viewList() {
     var head = tabsBar();
@@ -197,7 +199,7 @@
   }
   function saveProfile() {
     var v = function (id) { return document.getElementById(id).value.trim(); };
-    var name = v('p-name'), phone = v('p-phone'), nat = v('p-nat') || null, ff = document.getElementById('p-ff').checked;
+    var name = v('p-name'), phone = v('p-phone'), nat = v('p-nat') || null, ff = document.getElementById('p-ff') ? document.getElementById('p-ff').checked : !!(A.profile && A.profile.marketing_consent);
     if (!name || phone.replace(/\D/g, '').length < 8) { A.error = t('e_profile'); return render(); }
     A.busy = true; A.error = ''; A.note = ''; render();
     sb.rpc('booking_profile_save', { p_name: name, p_phone: phone, p_nationality: nat, p_marketing: ff }).then(function (r) {
@@ -208,7 +210,7 @@
   }
   function changePass() {
     var pass = document.getElementById('pw-new').value; A.error = ''; A.note = '';
-    if (pass.length < 8) { A.error = t('e_pass'); return render(); }
+    if (pass.length < 6) { A.error = t('e_pass'); return render(); }
     A.busy = true; render();
     sb.auth.updateUser({ password: pass }).then(function (r) {
       A.busy = false;
@@ -222,23 +224,33 @@
     A.email = email; A.error = ''; A.note = '';
     if (!email || !pass) { A.error = t('bad_login'); return render(); }
     A.busy = true; render();
-    sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+    var done = function (r) {
       A.busy = false;
       if (r.error || !r.data.session) { A.error = r.error && /fetch|network/i.test(r.error.message || '') ? t('e_network') : t('bad_login'); return render(); }
       A.session = r.data.session; load();
-    }, function () { A.busy = false; A.error = t('e_network'); render(); });
+    }, fail = function () { A.busy = false; A.error = t('e_network'); render(); };
+    if (email.indexOf('@') >= 0) return sb.auth.signInWithPassword({ email: email, password: pass }).then(done, fail);
+    // a phone number: the guest-login function finds their account and checks the password
+    if (email.replace(/\D/g, '').length < 8) { A.busy = false; A.error = t('bad_login'); return render(); }
+    fetch(CFG.url + '/functions/v1/guest-login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
+      body: JSON.stringify({ phone: email, password: pass }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, status: res.status, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { A.busy = false; A.error = x.status === 429 ? t('too_many') : t('bad_login'); return render(); }
+        return sb.auth.setSession({ access_token: x.j.access_token, refresh_token: x.j.refresh_token }).then(done, fail);
+      }, fail);
   }
   function forgot() {
     var el = document.getElementById('a-email'), email = el ? el.value.trim() : '';
     A.email = email; A.error = ''; A.note = ''; A.noteSent = false;
-    if (!email) { A.error = t('need_email'); return render(); }
+    if (!email || email.indexOf('@') < 0) { A.error = t('need_email'); return render(); }
     sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/book/account/' }).then(function () {
       A.note = t('sent', { email: email }); A.noteSent = true; render();
     }, function () { A.error = t('e_network'); render(); });
   }
   function savePass() {
     var pass = document.getElementById('p-pass').value; A.error = ''; A.note = '';
-    if (pass.length < 8) { A.error = t('e_pass'); return render(); }
+    if (pass.length < 6) { A.error = t('e_pass'); return render(); }
     A.busy = true; render();
     sb.auth.updateUser({ password: pass }).then(function (r) {
       A.busy = false;
