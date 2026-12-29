@@ -24,6 +24,8 @@
       join: 'Join 24 BLVD Friends & Family for promotions and events (optional).',
       pass: 'Create a password', pass_hint: 'At least 6 characters. This makes your account: you’re signed in when you book, and can see your bookings in My bookings.',
       e_pass: 'Your password needs at least 6 characters.', my_bookings: 'My bookings',
+      profile: 'Profile', log_in: 'Log in', sign_up: 'Sign up', signup_note: 'You set your password when you book a table.',
+      change_pass: 'Change password', signed_as: 'Signed in as {email}',
       acc_ready: 'Your account is ready. Sign in with {email} to see your bookings.',
       acc_signed: 'You’re signed in as {email}. This booking is in My bookings.',
       acc_exists: 'You already have an account with {email}. Sign in to My bookings to add this booking to it.',
@@ -87,6 +89,8 @@
       join: 'สมัคร 24 BLVD Friends & Family เพื่อรับโปรโมชันและข่าวกิจกรรม (ไม่บังคับ)',
       pass: 'ตั้งรหัสผ่าน', pass_hint: 'อย่างน้อย 6 ตัวอักษร ใช้สร้างบัญชีของคุณ เมื่อจองแล้วจะเข้าสู่ระบบให้อัตโนมัติ และดูการจองได้ที่ การจองของฉัน',
       e_pass: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', my_bookings: 'การจองของฉัน',
+      profile: 'โปรไฟล์', log_in: 'เข้าสู่ระบบ', sign_up: 'สมัครสมาชิก', signup_note: 'ตั้งรหัสผ่านได้ตอนจองโต๊ะ',
+      change_pass: 'เปลี่ยนรหัสผ่าน', signed_as: 'เข้าสู่ระบบด้วย {email}',
       acc_ready: 'บัญชีของคุณพร้อมแล้ว เข้าสู่ระบบด้วย {email} เพื่อดูการจองของคุณ',
       acc_signed: 'คุณเข้าสู่ระบบด้วย {email} แล้ว ดูการจองนี้ได้ที่ การจองของฉัน',
       acc_exists: 'คุณมีบัญชีที่ใช้ {email} อยู่แล้ว เข้าสู่ระบบที่ การจองของฉัน เพื่อเพิ่มการจองนี้ในบัญชี',
@@ -243,10 +247,33 @@
 
   function shell(inner) {
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
-      '<div class="bar-r"><a class="pill" href="/book/account/">' + esc(t('my_bookings')) + '</a>' +
+      '<div class="bar-r">' + profileMenu() +
       '<button class="pill lang" type="button" data-act="lang">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button></div></div></header>' +
       '<main>' + inner + foot() + '</main>';
   }
+  // Profile button: signed out → Log in / Sign up (the account is made when booking); signed in → My bookings / Change password
+  function guestEmail() {
+    try { var x = JSON.parse(localStorage.getItem('blvd-guest-auth') || 'null'); return (x && x.refresh_token && x.user && x.user.email) || ''; } catch (e) { return ''; }
+  }
+  function profileMenu() {
+    var email = (PROFILE && GUEST && PROFILE.email) || guestEmail(), item = function (href, k) { return '<a role="menuitem" href="' + href + '">' + esc(t(k)) + '</a>'; };
+    var signup = VENUE_ID ? '/book/?venue=' + encodeURIComponent(VENUE_ID) : '/book/';
+    return '<div class="prof"><button class="pill" type="button" data-act="profile" aria-haspopup="menu" aria-expanded="false">' + esc(t('profile')) + '</button>' +
+      '<div class="prof-menu" role="menu" hidden>' + (email
+        ? '<span class="who">' + esc(t('signed_as', { email: email })) + '</span>' + item('/book/account/', 'my_bookings') + item('/book/account/?tab=profile', 'change_pass')
+        : item('/book/account/', 'log_in') + '<a role="menuitem" href="' + signup + '" data-act="signup">' + esc(t('sign_up')) + '</a><span class="note">' + esc(t('signup_note')) + '</span>') +
+      '</div></div>';
+  }
+  function setMenu(open) {
+    var b = document.querySelector('.prof [data-act="profile"]'), m = document.querySelector('.prof-menu'); if (!b || !m) return;
+    m.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  // a tap outside the menu, or Escape, closes it
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.prof')) setMenu(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var m = document.querySelector('.prof-menu'); if (m && !m.hidden) { setMenu(false); var b = document.querySelector('.prof [data-act="profile"]'); if (b) b.focus(); }
+  });
   function foot() {
     var v = S.venue;
     return '<footer class="foot"><span>' + esc(v && v.location_note || '24 BLVD · Sukhumvit 24, Bangkok') + '</span>' +
@@ -668,6 +695,14 @@
     var b = e.target.closest('button, a'); if (!b || !app.contains(b)) return;
     if (b.tagName === 'BUTTON' && b.disabled) return;
     var act = b.getAttribute('data-act');
+    if (act === 'profile') { var mm = document.querySelector('.prof-menu'); return setMenu(!!(mm && mm.hidden)); }
+    if (act === 'signup') {
+      // already on that booking page: just close the menu and go back to the start of the booking
+      var here = location.pathname + location.search, to = b.getAttribute('href');
+      setMenu(false);
+      if (to === here || (to === '/book/' && location.pathname === '/book/' && !VENUE_ID)) { e.preventDefault(); window.scrollTo(0, 0); }
+      return;
+    }
     if (act === 'lang') {
       if (MODE !== 'manage') readForm();
       lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {}
