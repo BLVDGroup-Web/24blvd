@@ -15,6 +15,8 @@
   var ST = {
     me: null, venueId: null, tab: 'today', date: serviceToday(), view: 'timeline',
     tables: [], hours: [], settings: null, bookings: [], blocks: [], requests: [], staff: [], invites: [],
+    // Bookings tab (upcoming / past, all dates) and answered requests
+    bkView: 'upcoming', bkRows: [], bkSearch: '', bkLimit: 100, reqView: 'waiting', reqRows: [], reqLimit: 100,
     drawer: null, events: [], toast: null, authMode: 'signin', authMsg: '', newCode: null, channel: null, sound: true, busy: false,
     // messages
     accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
@@ -273,6 +275,20 @@
       return loadTab();
     }, function (e) { toast(esc(errMsg(e)), true); render(); });
   }
+  // Upcoming = from the start of today's service day (06:00) on, oldest first; Past = before it, newest first.
+  function loadHistory(which) {
+    var past = (which === 'bk' ? ST.bkView : ST.reqView) === 'past', start = isoAt(serviceToday(), '06:00');
+    var qy = sb.from('booking_bookings').select('*').eq('venue_id', ST.venueId);
+    qy = past ? qy.lt('starts_at', start) : qy.gte('starts_at', start);
+    if (which === 'req') qy = qy.eq('from_request', true).neq('status', 'requested');
+    else {
+      qy = qy.not('status', 'in', '(requested,declined)');
+      var term = ST.bkSearch.trim().replace(/[^\p{L}\p{N} +\-]/gu, ' ').trim();
+      if (term) qy = qy.or(['guest_name', 'phone', 'ref'].map(function (c) { return c + '.ilike.*' + term + '*'; }).join(','));
+    }
+    qy = qy.order('starts_at', { ascending: !past }).limit(which === 'bk' ? ST.bkLimit : ST.reqLimit);
+    return q(qy).then(function (rows) { if (which === 'bk') ST.bkRows = rows || []; else ST.reqRows = rows || []; });
+  }
   function loadRequests(silent) {
     return q(sb.from('booking_bookings').select('*').eq('venue_id', ST.venueId).eq('status', 'requested')
       .gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at')).then(function (rows) { ST.requests = rows || []; if (!silent) render(); });
@@ -285,8 +301,10 @@
         q(sb.from('booking_bookings').select('*').eq('venue_id', v).gte('starts_at', from).lt('starts_at', to).neq('status', 'requested').order('starts_at')),
         q(sb.from('booking_blocks').select('*').eq('venue_id', v).lt('starts_at', to).gt('ends_at', from))
       ]).then(function (r) { ST.bookings = r[0] || []; ST.blocks = r[1] || []; });
+    } else if (ST.tab === 'bookings') {
+      p = loadHistory('bk');
     } else if (ST.tab === 'requests') {
-      p = loadRequests(true);
+      p = ST.reqView === 'waiting' ? loadRequests(true) : Promise.all([loadRequests(true), loadHistory('req')]);
     } else if (ST.tab === 'payments') {
       p = loadPayments();
     } else if (ST.tab === 'messages') {
@@ -332,7 +350,7 @@
   }
 
   // ---------- realtime ----------
-  var reloadTimer = null;
+  var reloadTimer = null, bkSearchTimer = null;
   function subscribe() {
     if (ST.channel) { try { sb.removeChannel(ST.channel); } catch (e) {} ST.channel = null; }
     if (!ST.venueId) return;
@@ -351,7 +369,7 @@
       beep();
     }
     clearTimeout(reloadTimer);
-    reloadTimer = setTimeout(function () { loadRequests(true).then(function () { if (ST.tab === 'today' || ST.tab === 'requests') loadTab(); else render(); }); }, 400);
+    reloadTimer = setTimeout(function () { loadRequests(true).then(function () { if (ST.tab === 'today' || ST.tab === 'requests' || ST.tab === 'bookings') loadTab(); else render(); }); }, 400);
   }
 
   // ---------- layout ----------
@@ -366,7 +384,7 @@
   }
   function tabs() {
     var v = venue(), cfg = !!(v && v.configured), list = [];
-    if (cfg) list.push(['today', 'Day'], ['requests', 'Requests']);
+    if (cfg) list.push(['today', 'Day'], ['bookings', 'Bookings'], ['requests', 'Requests']);
     list.push(['messages', 'Messages']);
     if (cfg) list.push(['add', 'Add booking'], ['blocks', 'Blocks']);
     if (cfg && ST.settings && ST.settings.deposit_requests) list.push(['payments', 'Payments']);
@@ -392,10 +410,10 @@
       body = ST.tab === 'settings' ? viewTeam() : '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
         (ST.me.admin ? ' Switch it on in <button class="linkbtn" type="button" data-tab="venues">Venues</button>.' : ' Ask an admin to switch it on.') + '</p></section>';
     } else {
-      body = { today: viewDay, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings, payments: viewPayments }[ST.tab]();
+      body = { today: viewDay, bookings: viewBookings, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings, payments: viewPayments }[ST.tab]();
     }
     // keep what staff are typing, where the cursor is and the chat scroll position across redraws
-    var act = document.activeElement, focusId = act && (act.id === 'm-text' || act.id === 'm-search' || act.id === 'g-search') ? act.id : null;
+    var act = document.activeElement, focusId = act && (act.id === 'm-text' || act.id === 'm-search' || act.id === 'g-search' || act.id === 'bk-search') ? act.id : null;
     var selS = focusId ? act.selectionStart : null, selE = focusId ? act.selectionEnd : null;
     var box = document.getElementById('m-msgs'), prevTop = box ? box.scrollTop : 0;
     var scroll = window.scrollY, sh = document.getElementById('share-text');
@@ -409,7 +427,7 @@
       if (pwKeep[2] === 'pw-new' || pwKeep[2] === 'pw-again') document.getElementById(pwKeep[2]).focus();
     }
     if (ST.tab === 'messages') afterMessages(focusId, selS, selE, prevTop);
-    else if (focusId === 'g-search') { var gs = document.getElementById('g-search'); if (gs) { gs.focus(); try { gs.setSelectionRange(selS, selE); } catch (x) {} } }
+    else if (focusId === 'g-search' || focusId === 'bk-search') { var gs = document.getElementById(focusId); if (gs) { gs.focus(); try { gs.setSelectionRange(selS, selE); } catch (x) {} } }
     if (shKeep) { var st2 = document.getElementById('share-text'); if (st2) { st2.focus(); st2.scrollTop = shKeep[2]; try { st2.setSelectionRange(shKeep[0], shKeep[1]); } catch (x) {} } }
   }
 
@@ -663,7 +681,7 @@
       }).join('') : '<span>—</span>') + '</div></aside>';
   }
   function openDrawer(id) {
-    var b = ST.bookings.concat(ST.requests).filter(function (x) { return x.id === id; })[0]; if (!b) return;
+    var b = ST.bookings.concat(ST.requests, ST.bkRows, ST.reqRows).filter(function (x) { return x.id === id; })[0]; if (!b) return;
     ST.drawer = b; ST.events = []; render();
     q(sb.from('booking_events').select('*').eq('booking_id', id).order('at')).then(function (ev) { if (ST.drawer && ST.drawer.id === id) { ST.events = ev || []; render(); } }, function () {});
   }
@@ -693,9 +711,41 @@
   }
 
   // ---------- requests ----------
+  function segBar(attr, cur, items) {
+    return '<div class="seg" role="group" aria-label="Show">' + items.map(function (x) {
+      return '<button type="button" data-' + attr + '="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  // bookings over several dates: a row per booking, tap to open it
+  function historyTable(rows, cls, withArea) {
+    return '<div class="scroll-x"><table class="list ' + cls + '"><thead><tr><th>Date</th><th>Time</th><th>Guest</th><th>Guests</th><th>' + (withArea ? 'Seating' : 'Table') + '</th><th>Status</th></tr></thead><tbody>' +
+      rows.map(function (b) {
+        var seat = b.table_id ? tableName(b.table_id) + ((b.joined_table_ids || []).length ? ' + ' + b.joined_table_ids.map(tableName).join(' + ') : '') : (b.area === 'private' ? 'Private room' : '—');
+        return '<tr class="' + esc(b.status) + '" data-open="' + esc(b.id) + '" tabindex="0"><td>' + esc(shortDate(b.starts_at)) + '</td><td>' + esc(hm(b.starts_at)) + '</td><td>' + esc(b.guest_name) +
+          '<small class="dim"> · ' + esc(b.ref) + (b.notes ? ' · ' + esc(b.notes) : '') + '</small></td><td>' + b.party_size + '</td><td>' + esc(seat) +
+          '</td><td><span class="chipstatus ' + esc(b.status) + '">' + esc(STATUS_NAME[b.status] || b.status) + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function viewBookings() {
+    var rows = ST.bkRows, past = ST.bkView === 'past';
+    return '<section class="panel"><h2>Bookings</h2><div class="g-tools">' + segBar('bkview', ST.bkView, [['upcoming', 'Upcoming'], ['past', 'Past']]) +
+      '<input id="bk-search" type="search" placeholder="Search name, phone, reference" aria-label="Search bookings" autocomplete="off" value="' + esc(ST.bkSearch) + '"></div>' +
+      '<p class="note" style="padding-top:0">' + (past ? 'Before today, newest first.' : 'From today on, soonest first.') + ' Requests waiting for an answer are in Requests.</p>' +
+      (rows.length ? historyTable(rows, 'bk-hist') +
+        (rows.length >= ST.bkLimit ? '<button class="mini" type="button" data-act="bk-more">Show more</button>' : '')
+        : '<p class="note">' + (ST.bkSearch.trim() ? 'No bookings match.' : past ? 'No past bookings yet.' : 'No bookings coming up.') + '</p>') + '</section>';
+  }
   function viewRequests() {
-    if (!ST.requests.length) return '<section class="panel"><h2>Requests</h2><p class="note">No requests waiting.</p></section>';
-    return '<section class="panel"><h2>Requests</h2><p class="note" style="padding-top:0">Call the guest, then confirm with a table or decline. ' +
+    var bar = segBar('reqview', ST.reqView, [['waiting', 'Waiting' + (ST.requests.length ? ' (' + ST.requests.length + ')' : '')], ['upcoming', 'Upcoming'], ['past', 'Past']]);
+    if (ST.reqView !== 'waiting') {
+      var past = ST.reqView === 'past', rows = ST.reqRows;
+      return '<section class="panel"><h2>Requests</h2><div class="g-tools">' + bar + '</div><p class="note" style="padding-top:0">Requests already answered, ' +
+        (past ? 'before today, newest first.' : 'from today on, soonest first.') + '</p>' +
+        (rows.length ? historyTable(rows, 'req-hist', true) + (rows.length >= ST.reqLimit ? '<button class="mini" type="button" data-act="req-more">Show more</button>' : '')
+          : '<p class="note">' + (past ? 'No past requests.' : 'No answered requests coming up.') + '</p>') + '</section>';
+    }
+    if (!ST.requests.length) return '<section class="panel"><h2>Requests</h2><div class="g-tools">' + bar + '</div><p class="note">No requests waiting.</p></section>';
+    return '<section class="panel"><h2>Requests</h2><div class="g-tools">' + bar + '</div><p class="note" style="padding-top:0">Call the guest, then confirm with a table or decline. ' +
       '<button class="mini" type="button" data-act="share-req">Share list</button></p><div class="cards">' +
       ST.requests.map(function (b) {
         var fit = ST.tables.filter(function (t) { return t.active; }).sort(function (a, c) {
@@ -1995,6 +2045,7 @@
   app.addEventListener('input', function (e) {
     if (e.target.id === 'm-search') { ST.msgSearch = e.target.value; var l = document.getElementById('m-list'); if (l) l.innerHTML = listItems(); }
     else if (e.target.id === 'g-search') { ST.guestSearch = e.target.value; render(); }
+    else if (e.target.id === 'bk-search') { ST.bkSearch = e.target.value; clearTimeout(bkSearchTimer); bkSearchTimer = setTimeout(function () { ST.bkLimit = 100; loadTab(); }, 300); }
     else if (e.target.id === 'm-text' && ST.convId) ST.draft[ST.convId] = e.target.value;
     else if (e.target.id === 'approve-text' && ST.approve) ST.approve.text = e.target.value;
     else if (e.target.id === 'share-text' && ST.share) { ST.share.text = e.target.value; if (ST.share.live && !ST.share.edited) { ST.share.edited = true; render(); } }
@@ -2070,6 +2121,10 @@
     // guests
     if (el.hasAttribute('data-guest')) return openGuest(el.getAttribute('data-guest'));
     if (el.hasAttribute('data-gfilter')) { ST.guestFilter = el.getAttribute('data-gfilter'); return render(); }
+    if (el.hasAttribute('data-bkview')) { ST.bkView = el.getAttribute('data-bkview'); ST.bkLimit = 100; ST.bkRows = []; return loadTab(); }
+    if (el.hasAttribute('data-reqview')) { ST.reqView = el.getAttribute('data-reqview'); ST.reqLimit = 100; ST.reqRows = []; return loadTab(); }
+    if (act === 'bk-more') { ST.bkLimit += 100; return loadTab(); }
+    if (act === 'req-more') { ST.reqLimit += 100; return loadTab(); }
     if (act === 'g-close') { ST.guestDrawer = null; return render(); }
     if (act === 'g-delete') return deleteGuest();
     if (act === 'g-export') return exportGuests();
