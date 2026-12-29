@@ -253,9 +253,20 @@
   function hero() {
     var v = S.venue, tag = lang === 'th' && v.tagline_th ? v.tagline_th : v.tagline;
     return '<section class="hero"><div><span class="label">' + esc(t('book')) + '</span><h1>' + esc(v.name) + '</h1>' +
-      (tag ? '<p class="tag">' + esc(tag) + '</p>' : '') +
+      (tag ? '<p class="tag">' + esc(tag) + '</p>' : '') + venueLinks(v) +
       (v.location_note ? '<p class="meta label">' + esc(v.location_note) + '</p>' : '') + '</div>' +
       (PHOTO ? '<figure><img src="' + esc(PHOTO) + '" alt="" width="800" height="856"></figure>' : '') + '</section>';
+  }
+  // Instagram and phone under the description, like the venue links on the home page
+  function venueLinks(v) {
+    var out = [];
+    if (v.instagram) out.push('<a href="https://www.instagram.com/' + encodeURIComponent(v.instagram) + '/" target="_blank" rel="noopener">@' + esc(v.instagram) + '</a>');
+    if (v.phone) {
+      var d = String(v.phone).replace(/[^\d+]/g, ''), tel = d.charAt(0) === '0' ? '+66' + d.slice(1) : d;
+      var shown = /^0\d{9}$/.test(d) ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : /^0\d{8}$/.test(d) ? d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5) : v.phone;
+      out.push('<a href="tel:' + esc(tel) + '">' + esc(shown) + '</a>');
+    }
+    return out.length ? '<div class="v-links">' + out.join('') + '</div>' : '';
   }
   function alertBox() { return S.error ? '<div class="alert" role="alert">' + S.error + '</div>' : ''; }
 

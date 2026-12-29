@@ -1011,7 +1011,8 @@
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="testing"' + (s.testing ? ' checked' : '') + '><span>Test mode while booking is off: staff signed in here can open the guest page and book, guests can’t</span></label>' +
       '<label class="check" style="grid-column:1/-1"><input type="checkbox" data-set="guest_changes"' + (s.guest_changes !== false ? ' checked' : '') + '><span>Guests can change or cancel their booking online (turn off for clubs: guests are asked to contact you)</span></label>' +
       txt('display_name', 'Name shown to guests') + txt('tagline', 'Tagline (English)') + txt('tagline_th', 'Tagline (Thai)') +
-      txt('location_note', 'Where (shown to guests)') + txt('map_url', 'Map link') + txt('contact_note', 'How guests contact you') + txt('contact_url', 'Contact link') + '</div>' +
+      txt('location_note', 'Where (shown to guests)') + txt('map_url', 'Map link') + txt('contact_note', 'How guests contact you') + txt('contact_url', 'Contact link') +
+      txt('instagram', 'Instagram (shown to guests, e.g. hone.bangkok)') + txt('phone', 'Phone (shown to guests)') + '</div>' +
       '<h3>Rules</h3><div class="grid3">' + num('slot_minutes', 'Time steps (minutes)', 10, 60, 5) + num('duration_small', 'Table time, small party (min)', 30, 600, 15) +
       num('duration_large', 'Table time, large party (min)', 30, 600, 15) + num('large_party_from', '“Large party” from (guests)', 2, 50) +
       num('max_online_party', 'Largest party online', 1, 50) + num('last_seating_before_close', 'Last booking before close (min)', 0, 600, 15) +
@@ -1085,6 +1086,7 @@
       patch[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? parseInt(el.value, 10) : (el.value.trim() || null);
     });
     if (patch.promptpay_id) patch.promptpay_id = patch.promptpay_id.replace(/\D/g, '');
+    if (patch.instagram) patch.instagram = patch.instagram.replace(/^@|^https?:\/\/(www\.)?instagram\.com\/|\/.*$/g, '').replace(/\/$/, '');
     q(sb.from('booking_settings').update(patch).eq('venue_id', ST.venueId).select().maybeSingle()).then(function (s) {
       if (s) ST.settings = s; toast('Saved.'); rpc('booking_me').then(function (me) { ST.me = me; render(); });
     }, function (e) { toast(esc(errMsg(e)), true); });
