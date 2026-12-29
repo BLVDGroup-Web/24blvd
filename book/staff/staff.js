@@ -420,7 +420,7 @@
     var shKeep = sh && act === sh ? [sh.selectionStart, sh.selectionEnd, sh.scrollTop] : null;
     var pwKeep = ST.pw && document.getElementById('pw-new') ? [document.getElementById('pw-new').value, document.getElementById('pw-again').value, act && act.id] : null;
     app.innerHTML = topBar(false) + tabs() + '<main' + (ST.tab === 'messages' ? ' class="msg-main"' : '') + '>' + body + '</main>' +
-      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '') + (ST.approve ? approveModal() : '') + (ST.pw ? pwModal() : '');
+      (ST.drawer ? drawer() : '') + (ST.guestDrawer ? guestDrawer() : '') + (ST.blockDrawer ? blockDrawerHtml() : '') + (ST.share ? shareModal() : '') + (ST.approve ? approveModal() : '') + (ST.decide ? decideModal() : '') + (ST.pw ? pwModal() : '');
     window.scrollTo(0, scroll);
     if (pwKeep && ST.pw && !ST.pw.msg) {
       document.getElementById('pw-new').value = pwKeep[0]; document.getElementById('pw-again').value = pwKeep[1];
@@ -923,13 +923,65 @@
     }).then(function (blob) { saveBlob(blob, payBase() + '.zip'); toast('Downloaded.'); }, function () { toast('Couldn’t make the download.', true); });
   }
 
-  function confirmRequest(card) {
-    var id = card.getAttribute('data-id'), b = ST.requests.filter(function (x) { return x.id === id; })[0];
-    var t = card.querySelector('.req-time').value, start = null;
-    if (t && t !== hm(b.starts_at)) start = isoService(serviceDateOf(b.starts_at), t);
-    rpc('booking_confirm_request', { p_id: id, p_table_id: card.querySelector('.req-table').value, p_starts_at: start, p_ends_at: null }).then(function () {
-      toast('Confirmed.'); loadRequests(true).then(render);
-    }, function (e) { toast(esc(errMsg(e)), true); });
+  // Confirm and Decline open a box: the message goes on the guest's booking page (booking link and My bookings).
+  // Confirm starts with a ready message staff can change or clear; Decline shows the line the guest gets anyway, plus an optional note.
+  function venueName() { return (ST.settings && ST.settings.display_name) || (venue() || {}).name || ''; }
+  function guestDay(lang, iso) {
+    return lang === 'th' ? new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso)) : shortDate(iso);
+  }
+  function confirmMsg(b, tableId, iso) {
+    var v = venueName(), day = guestDay(b.lang, iso), at = hm(iso), n = b.party_size;
+    if (b.lang === 'th') return 'คำขอจองของคุณที่ ' + v + ' ได้รับการยืนยันแล้ว\n' + day + ' เวลา ' + at + ' น. · ' + tableName(tableId) + ' · ' + n + ' ท่าน\nแล้วพบกัน ขอบคุณ';
+    return 'Your booking request at ' + v + ' is confirmed.\n' + day + ' at ' + at + ' · ' + tableName(tableId) + ' · ' + n + (n === 1 ? ' guest' : ' guests') + '\nSee you soon!';
+  }
+  // the same words the database posts on a decline (private.booking_message_write)
+  function declineLine(b) {
+    var v = venueName(), day = guestDay(b.lang, b.starts_at);
+    return b.lang === 'th' ? 'ขออภัย ' + v + ' ไม่สามารถรับคำขอจองวันที่ ' + day + ' ได้' : 'Sorry, ' + v + ' can’t accept your booking request for ' + day + '.';
+  }
+  function openDecide(card, kind) {
+    var b = reqOf(card); if (!b) return;
+    if (kind === 'decline') { ST.decide = { kind: 'decline', id: b.id, text: '' }; return render(); }
+    var t = card.querySelector('.req-time').value, table = card.querySelector('.req-table').value;
+    var start = t && t !== hm(b.starts_at) ? isoService(serviceDateOf(b.starts_at), t) : null;
+    ST.decide = { kind: 'confirm', id: b.id, table: table, start: start, text: confirmMsg(b, table, start || b.starts_at) };
+    render();
+  }
+  function decideModal() {
+    var d = ST.decide, yes = d.kind === 'confirm', b = ST.requests.filter(function (x) { return x.id === d.id; })[0];
+    if (!b) return '';
+    var title = yes ? 'Confirm request' : 'Decline request';
+    return '<div class="scrim share-scrim" data-act="decide-close"></div><aside class="drawer share decide" role="dialog" aria-label="' + title + '">' +
+      '<div class="head"><span class="label">' + title + ' · ' + esc(b.guest_name) + '</span><button class="mini" type="button" data-act="decide-close">Cancel</button></div>' +
+      (yes ? '<p class="note">This message appears on the guest’s booking page (their booking link and My bookings). Change it as you like, or clear it to send nothing. After confirming you can also send it by LINE.</p>'
+        : '<p class="note">The guest’s booking page will say:</p><p class="auto">' + esc(declineLine(b)) + '</p><p class="note">Add a note if you like, for example another day or time you can offer.</p>') +
+      '<textarea id="decide-text" class="share-text" rows="6" maxlength="1000" aria-label="Message to the guest"' + (yes ? '' : ' placeholder="Note for the guest (optional)"') + '>' + esc(d.text) + '</textarea>' +
+      '<div class="row share-acts"><button class="mini ' + (yes ? 'primary' : 'danger') + '" type="button" data-act="decide-send"' + (d.busy ? ' disabled' : '') + '>' +
+      (d.busy ? (yes ? 'Confirming…' : 'Declining…') : yes ? 'Confirm' : 'Decline') + '</button></div></aside>';
+  }
+  function decideSend() {
+    var d = ST.decide; if (!d || d.busy) return;
+    var yes = d.kind === 'confirm', b = ST.requests.filter(function (x) { return x.id === d.id; })[0] || {};
+    var el = document.getElementById('decide-text'), text = String(el ? el.value : d.text || '').trim(), msgFailed = false;
+    var msg = text ? { guest_message: text, guest_message_at: new Date().toISOString() } : {};
+    d.busy = true; render();
+    var work = yes
+      ? rpc('booking_confirm_request', { p_id: d.id, p_table_id: d.table, p_starts_at: d.start, p_ends_at: null }).then(function () {
+          // the booking is confirmed by now; a failed message must not leave the box open to confirm twice
+          return text ? q(sb.from('booking_bookings').update(msg).eq('id', d.id)).then(null, function () { msgFailed = true; }) : null;
+        })
+      : q(sb.from('booking_bookings').update(Object.assign({ status: 'declined' }, msg)).eq('id', d.id));
+    work.then(function () {
+      ST.decide = null;
+      toast(msgFailed ? 'Confirmed, but the message couldn’t be posted. Send it by LINE or phone.' : yes ? (text ? 'Confirmed. The message is on the guest’s booking page.' : 'Confirmed.')
+        : 'Declined. The guest sees it on their booking page.', msgFailed);
+      var share = yes ? text : declineLine(b) + (text ? '\n' + text : '');
+      ST.share = share ? { title: 'Message to guest', text: share } : null;
+      return loadRequests(true).then(render);
+    }, function (e) {
+      d.busy = false;
+      toast(e && e.code === '23P01' ? 'That table is already booked at this time. Pick another.' : esc(errMsg(e)), true); render();
+    });
   }
 
   // ---------- add ----------
@@ -2048,6 +2100,7 @@
     else if (e.target.id === 'bk-search') { ST.bkSearch = e.target.value; clearTimeout(bkSearchTimer); bkSearchTimer = setTimeout(function () { ST.bkLimit = 100; loadTab(); }, 300); }
     else if (e.target.id === 'm-text' && ST.convId) ST.draft[ST.convId] = e.target.value;
     else if (e.target.id === 'approve-text' && ST.approve) ST.approve.text = e.target.value;
+    else if (e.target.id === 'decide-text' && ST.decide) ST.decide.text = e.target.value;
     else if (e.target.id === 'share-text' && ST.share) { ST.share.text = e.target.value; if (ST.share.live && !ST.share.edited) { ST.share.edited = true; render(); } }
   });
   app.addEventListener('keydown', function (e) {
@@ -2185,7 +2238,7 @@
     if (act === 'close') { ST.drawer = null; return render(); }
     if (el.hasAttribute('data-status') && ST.drawer) return setStatus(ST.drawer.id, el.getAttribute('data-status'));
     if (act === 'save-booking') return saveBooking();
-    if (el.classList.contains('req-confirm')) return confirmRequest(el.closest('.req-card'));
+    if (el.classList.contains('req-confirm')) return openDecide(el.closest('.req-card'), 'confirm');
     if (el.classList.contains('req-pay')) return sendPayRequest(el.closest('.req-card'));
     if (el.classList.contains('req-approve')) return approvePay(el.closest('.req-card'));
     if (el.classList.contains('req-slip')) return viewSlip(reqOf(el.closest('.req-card')));
@@ -2194,8 +2247,10 @@
     if (act === 'pay-zip') return payZip();
     if (act === 'approve-close') { ST.approve = null; return render(); }
     if (act === 'approve-send') return approveSend();
+    if (act === 'decide-close') { ST.decide = null; return render(); }
+    if (act === 'decide-send') return decideSend();
     if (act === 'pay-file') return openFile(el.getAttribute('data-path'));
-    if (el.classList.contains('req-decline')) { var c = el.closest('.req-card'); return q(sb.from('booking_bookings').update({ status: 'declined' }).eq('id', c.getAttribute('data-id'))).then(function () { toast('Declined.'); loadRequests(true).then(render); }, function (x) { toast(esc(errMsg(x)), true); }); }
+    if (el.classList.contains('req-decline')) return openDecide(el.closest('.req-card'), 'decline');
     if (act === 'walkin') return walkIn();
     if (el.hasAttribute('data-unblock')) return q(sb.from('booking_blocks').delete().eq('id', el.getAttribute('data-unblock'))).then(function () { toast('Block removed.'); loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
     if (act === 'save-hours') return saveHours();
@@ -2215,7 +2270,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (ST.pw) { ST.pw = null; render(); } else if (ST.share) { ST.share = null; render(); } else if (ST.guestDrawer) { ST.guestDrawer = null; render(); } else if (ST.blockDrawer) { ST.blockDrawer = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
+    if (ST.pw) { ST.pw = null; render(); } else if (ST.decide && !ST.decide.busy) { ST.decide = null; render(); } else if (ST.share) { ST.share = null; render(); } else if (ST.guestDrawer) { ST.guestDrawer = null; render(); } else if (ST.blockDrawer) { ST.blockDrawer = null; render(); } else if (ST.drawer) { ST.drawer = null; render(); }
   });
   // keep the day fresh on a host-stand tablet left open all night
   setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && !ST.pw && document.visibilityState === 'visible') loadTab(); }, 120000);

@@ -217,6 +217,8 @@ button.tl-name:hover { color: var(--gold); }
 .share-text { width: 100%; min-height: 280px; font-family: var(--mono); font-size: 14px; line-height: 1.5; resize: vertical; margin-top: 8px; }
 .share-acts { margin-top: 12px; }
 .share-acts .mini { min-height: 48px; padding: 0 16px; }
+.decide .share-text { min-height: 150px; }
+.decide .auto { margin: 4px 0 10px; padding: 10px 12px; border-left: 2px solid var(--gold); white-space: pre-wrap; }
 
 /* LINE free mode and the bot */
 .m-window.free { color: var(--gold); }
