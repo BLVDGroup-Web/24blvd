@@ -3,6 +3,8 @@ window.BOOKING_CONFIG = {
   url: 'https://edysufluwrvolbipzqox.supabase.co',
   key: 'sb_publishable_U6MjsShK-Sm52wspB6QERA_4SkFERBM',
   timezone: 'Asia/Bangkok',
+  // the "Join 24 BLVD Friends & Family" box on the booking form (with its password). Off for now; set to true to bring it back.
+  friends_signup: false,
   // every venue's guest booking page is /book/?venue=<id>; add an entry here only to give a venue a different address
   pages: {},
   // type of venue: the "choose a venue" page lists them under Restaurants, Clubs, Bars; a venue not listed counts as a restaurant

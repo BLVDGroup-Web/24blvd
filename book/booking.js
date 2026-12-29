@@ -29,7 +29,7 @@
       acc_failed: 'We couldn’t create your account just now, but your booking is confirmed.',
       acc_signed_in: 'You’re signed in as {email}. This booking will be saved to your account.',
       acc_saved: 'This booking is saved to your account ({email}).',
-      occ_none: 'None', occ_birthday: 'Birthday', occ_anniversary: 'Anniversary', occ_business: 'Business',
+      occ_none: 'Optional', occ_birthday: 'Birthday', occ_anniversary: 'Anniversary', occ_business: 'Business',
       consent: 'I agree that {venue} and the other 24 BLVD venues may keep my name, phone, email and nationality to look after my bookings and visits.',
       privacy: 'Privacy note',
       privacy_text: 'We keep your details to hold and manage your bookings, contact you about them and look after your visits. Only the teams of the 24 BLVD venues can see them. We send promotions and events only if you join Friends & Family, and you can leave at any time. To have your details deleted, contact the venue.',
@@ -40,7 +40,7 @@
       hold_until: 'We hold your table until {t}.',
       add_cal: 'Add to calendar', manage: 'Change or cancel', directions: 'Directions',
       save_link: 'Keep this page or the link above: it’s how you change or cancel your booking.',
-      big_group: 'Private room or {n}+ guests? Send a request',
+      big_group: 'Private room or {n}+ guests? Send a request', or_call: 'or call',
       req_title: 'Send a request', req_intro: 'For groups of {n} or more and the private room, send a request and the team will call you to confirm.',
       req_party: 'Number of guests', req_time: 'Preferred time', req_private: 'I’d like the private room',
       send: 'Send request', sending: 'Sending…', req_sent: 'Request sent', req_sent_text: 'The team will call you to confirm. Your reference:',
@@ -91,7 +91,7 @@
       acc_failed: 'ยังสร้างบัญชีไม่ได้ในตอนนี้ แต่การจองของคุณยืนยันแล้ว',
       acc_signed_in: 'คุณเข้าสู่ระบบด้วย {email} การจองนี้จะบันทึกในบัญชีของคุณ',
       acc_saved: 'การจองนี้บันทึกในบัญชีของคุณแล้ว ({email})',
-      occ_none: 'ไม่มี', occ_birthday: 'วันเกิด', occ_anniversary: 'วันครบรอบ', occ_business: 'ธุรกิจ',
+      occ_none: 'ไม่บังคับ', occ_birthday: 'วันเกิด', occ_anniversary: 'วันครบรอบ', occ_business: 'ธุรกิจ',
       consent: 'ฉันยินยอมให้ {venue} และร้านในเครือ 24 BLVD เก็บชื่อ เบอร์โทร อีเมล และสัญชาติของฉัน เพื่อดูแลการจองและการมาใช้บริการของฉัน',
       privacy: 'ประกาศความเป็นส่วนตัว',
       privacy_text: 'เราเก็บข้อมูลของคุณเพื่อจัดการการจอง ติดต่อคุณเกี่ยวกับการจอง และดูแลการมาใช้บริการของคุณ มีเพียงทีมงานของร้านในเครือ 24 BLVD ที่เห็นข้อมูลนี้ เราจะส่งโปรโมชันและข่าวกิจกรรมให้เฉพาะเมื่อคุณสมัคร Friends & Family และยกเลิกได้ทุกเมื่อ หากต้องการให้ลบข้อมูล กรุณาติดต่อร้าน',
@@ -102,7 +102,7 @@
       hold_until: 'เราจะเก็บโต๊ะไว้ให้ถึง {t} น.',
       add_cal: 'เพิ่มในปฏิทิน', manage: 'เปลี่ยนหรือยกเลิก', directions: 'เส้นทาง',
       save_link: 'เก็บหน้านี้หรือลิงก์ด้านบนไว้ ใช้สำหรับเปลี่ยนหรือยกเลิกการจอง',
-      big_group: 'ห้องส่วนตัว หรือ {n} ท่านขึ้นไป? ส่งคำขอจอง',
+      big_group: 'ห้องส่วนตัว หรือ {n} ท่านขึ้นไป? ส่งคำขอจอง', or_call: 'หรือโทร',
       req_title: 'ส่งคำขอจอง', req_intro: 'สำหรับกลุ่ม {n} ท่านขึ้นไปและห้องส่วนตัว ส่งคำขอแล้วทีมงานจะโทรหาคุณเพื่อยืนยัน',
       req_party: 'จำนวนคน', req_time: 'เวลาที่ต้องการ', req_private: 'ต้องการห้องส่วนตัว',
       send: 'ส่งคำขอ', sending: 'กำลังส่ง…', req_sent: 'ส่งคำขอแล้ว', req_sent_text: 'ทีมงานจะโทรหาคุณเพื่อยืนยัน หมายเลขอ้างอิง:',
@@ -261,12 +261,14 @@
   function venueLinks(v) {
     var out = [];
     if (v.instagram) out.push('<a href="https://www.instagram.com/' + encodeURIComponent(v.instagram) + '/" target="_blank" rel="noopener">@' + esc(v.instagram) + '</a>');
-    if (v.phone) {
-      var d = String(v.phone).replace(/[^\d+]/g, ''), tel = d.charAt(0) === '0' ? '+66' + d.slice(1) : d;
-      var shown = /^0\d{9}$/.test(d) ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : /^0\d{8}$/.test(d) ? d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5) : v.phone;
-      out.push('<a href="tel:' + esc(tel) + '">' + esc(shown) + '</a>');
-    }
+    if (v.phone) out.push(phoneLink(v.phone));
     return out.length ? '<div class="v-links">' + out.join('') + '</div>' : '';
+  }
+  // 0822484864 → "082 248 4864", dialling +66822484864
+  function phoneLink(phone) {
+    var d = String(phone).replace(/[^\d+]/g, ''), tel = d.charAt(0) === '0' ? '+66' + d.slice(1) : d;
+    var shown = /^0\d{9}$/.test(d) ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : /^0\d{8}$/.test(d) ? d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5) : phone;
+    return '<a href="tel:' + esc(tel) + '">' + esc(shown) + '</a>';
   }
   function alertBox() { return S.error ? '<div class="alert" role="alert">' + S.error + '</div>' : ''; }
 
@@ -332,7 +334,8 @@
       });
       if (!any) html += '<p class="note">' + esc(t('full_day', { n: S.party })) + '</p>';
     }
-    html += (S.time ? '' : alertBox()) + '<button class="linkbtn" type="button" data-act="request">' + esc(t('big_group', { n: S.venue.max_online_party + 1 })) + '</button>';
+    html += (S.time ? '' : alertBox()) + '<p class="big-group"><button class="linkbtn" type="button" data-act="request">' + esc(t('big_group', { n: S.venue.max_online_party + 1 })) + '</button>' +
+      (S.venue.phone ? ' <span>' + esc(t('or_call')) + ' ' + phoneLink(S.venue.phone) + '</span>' : '') + '</p>';
     return html + '</section>';
   }
 
@@ -350,8 +353,8 @@
           return '<option value="' + o + '"' + (f.occasion === o ? ' selected' : '') + '>' + esc(t('occ_' + (o || 'none'))) + '</option>';
         }).join('') + '</select>')) +
       field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000" placeholder="' + esc(t('notes_ph')) + '">' + esc(f.notes) + '</textarea>') +
-      '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' +
-      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' : !f.join ? '' :
+      (CFG.friends_signup ? '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' : '') +
+      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' : !f.join || !CFG.friends_signup ? '' :
         field('f-pass', t('pass'), '<input id="f-pass" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" value="' + esc(f.pass || '') + '">') +
         '<p class="note">' + esc(t('pass_hint')) + '</p>') +
       '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
