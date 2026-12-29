@@ -22,10 +22,11 @@
       full_day: 'Fully booked for {n} on this date. Try another date, or send a request.',
       name: 'Name', phone: 'Phone', email: 'Email', nationality: 'Nationality', choose: 'Choose', occasion: 'Occasion', notes: 'Special request (optional)', notes_ph: 'Allergies, seating, celebrations',
       join: 'Join 24 BLVD Friends & Family for promotions and events (optional).',
-      pass: 'Create a password', pass_hint: 'At least 8 characters. Sign in with your email and this password to see your bookings.',
+      pass: 'Create a password', pass_hint: 'At least 8 characters. This makes your account: you’re signed in when you book, and can see your bookings in My bookings.',
       e_pass: 'Your password needs at least 8 characters.', my_bookings: 'My bookings',
-      acc_ready: 'Your Friends & Family account is ready. Sign in with {email} to see your bookings.',
-      acc_exists: 'You already have an account with {email}. Sign in to add this booking to it.',
+      acc_ready: 'Your account is ready. Sign in with {email} to see your bookings.',
+      acc_signed: 'You’re signed in as {email}. This booking is in My bookings.',
+      acc_exists: 'You already have an account with {email}. Sign in to My bookings to add this booking to it.',
       acc_failed: 'We couldn’t create your account just now, but your booking is confirmed.',
       acc_signed_in: 'You’re signed in as {email}. This booking will be saved to your account.',
       acc_saved: 'This booking is saved to your account ({email}).',
@@ -84,10 +85,11 @@
       full_day: 'วันนี้เต็มสำหรับ {n} ท่าน ลองเลือกวันอื่น หรือส่งคำขอจอง',
       name: 'ชื่อ', phone: 'เบอร์โทร', email: 'อีเมล', nationality: 'สัญชาติ', choose: 'เลือก', occasion: 'โอกาสพิเศษ', notes: 'คำขอพิเศษ (ไม่บังคับ)', notes_ph: 'แพ้อาหาร ที่นั่ง หรือโอกาสพิเศษ',
       join: 'สมัคร 24 BLVD Friends & Family เพื่อรับโปรโมชันและข่าวกิจกรรม (ไม่บังคับ)',
-      pass: 'ตั้งรหัสผ่าน', pass_hint: 'อย่างน้อย 8 ตัวอักษร ใช้อีเมลและรหัสผ่านนี้เข้าสู่ระบบเพื่อดูการจองของคุณ',
+      pass: 'ตั้งรหัสผ่าน', pass_hint: 'อย่างน้อย 8 ตัวอักษร ใช้สร้างบัญชีของคุณ เมื่อจองแล้วจะเข้าสู่ระบบให้อัตโนมัติ และดูการจองได้ที่ การจองของฉัน',
       e_pass: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', my_bookings: 'การจองของฉัน',
-      acc_ready: 'บัญชี Friends & Family ของคุณพร้อมแล้ว เข้าสู่ระบบด้วย {email} เพื่อดูการจองของคุณ',
-      acc_exists: 'คุณมีบัญชีที่ใช้ {email} อยู่แล้ว เข้าสู่ระบบเพื่อเพิ่มการจองนี้ในบัญชี',
+      acc_ready: 'บัญชีของคุณพร้อมแล้ว เข้าสู่ระบบด้วย {email} เพื่อดูการจองของคุณ',
+      acc_signed: 'คุณเข้าสู่ระบบด้วย {email} แล้ว ดูการจองนี้ได้ที่ การจองของฉัน',
+      acc_exists: 'คุณมีบัญชีที่ใช้ {email} อยู่แล้ว เข้าสู่ระบบที่ การจองของฉัน เพื่อเพิ่มการจองนี้ในบัญชี',
       acc_failed: 'ยังสร้างบัญชีไม่ได้ในตอนนี้ แต่การจองของคุณยืนยันแล้ว',
       acc_signed_in: 'คุณเข้าสู่ระบบด้วย {email} การจองนี้จะบันทึกในบัญชีของคุณ',
       acc_saved: 'การจองนี้บันทึกในบัญชีของคุณแล้ว ({email})',
@@ -354,7 +356,7 @@
         }).join('') + '</select>')) +
       field('f-notes', t('notes'), '<textarea id="f-notes" name="notes" maxlength="1000" placeholder="' + esc(t('notes_ph')) + '">' + esc(f.notes) + '</textarea>') +
       (CFG.friends_signup ? '<label class="check"><input type="checkbox" id="f-join" name="join"' + (f.join ? ' checked' : '') + '><span>' + esc(t('join')) + '</span></label>' : '') +
-      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' : !f.join || !CFG.friends_signup ? '' :
+      (GUEST ? '<p class="note signed-in">' + esc(t('acc_signed_in', { email: PROFILE.email || '' })) + '</p>' :
         field('f-pass', t('pass'), '<input id="f-pass" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" value="' + esc(f.pass || '') + '">') +
         '<p class="note">' + esc(t('pass_hint')) + '</p>') +
       '<label class="check"><input type="checkbox" id="f-consent" name="consent"' + (f.consent ? ' checked' : '') + '><span>' +
@@ -570,7 +572,7 @@
   // name, phone, email and nationality must be filled in before we send anything
   function missingDetails() {
     var f = S.form, gone = ['name', 'phone', 'email', 'nationality'].filter(function (k) { return !String(f[k] || '').trim(); });
-    if (!gone.length && f.join && !GUEST && String(f.pass || '').length < 8) gone = ['pass'];
+    if (!gone.length && !GUEST && String(f.pass || '').length < 8) gone = ['pass'];
     if (!gone.length) return false;
     S.error = esc(t(gone[0] === 'pass' ? 'e_pass' : 'e_missing')); render();
     var el = document.getElementById('f-' + gone[0]); if (el) el.focus();
@@ -603,17 +605,41 @@
       S.account = { state: 'saved', email: PROFILE.email || '' };
       return r;
     }
-    if (!f.join || !pass) return r;
+    if (!pass) return r;
+    var email = String(f.email || '').trim().toLowerCase(), who = { full_name: f.name, phone: f.phone, nationality: f.nationality };
+    var done = function (state) { S.account = { state: state, email: email }; return r; };
     return fetch(CFG.url + '/functions/v1/guest-account', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
       body: JSON.stringify({ token: r.token, password: pass }) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; }); })
       .then(function (x) {
-        S.account = { state: x.ok ? 'ready' : x.j.error === 'exists' ? 'exists' : 'failed', email: x.j.email || f.email };
-        if (S.account.state === 'exists') {
-          try { var c = JSON.parse(localStorage.getItem('blvd_claim') || '[]'); c.push(r.token); localStorage.setItem('blvd_claim', JSON.stringify(c.slice(-20))); } catch (e) {}
-        }
-        return r;
-      }, function () { S.account = { state: 'failed' }; return r; });
+        // new account: sign straight in
+        if (x.ok) return signInGuest(email, pass, who).then(function (ok) { return done(ok ? 'signed' : 'ready'); });
+        if (x.j.error !== 'exists') return done('failed');
+        // the email has an account already: their password signs them in and adds the booking; otherwise it waits for their next sign-in
+        return signInGuest(email, pass, who).then(function (ok) {
+          if (!ok) { keepClaim(r.token); return done('exists'); }
+          return rpc('booking_claim', { p_token: r.token }, TOK.guest).then(function () { return done('signed'); },
+            function () { keepClaim(r.token); return done('signed'); });
+        });
+      }, function () { return done('failed'); });
+  }
+  function keepClaim(token) {
+    try { var c = JSON.parse(localStorage.getItem('blvd_claim') || '[]'); c.push(token); localStorage.setItem('blvd_claim', JSON.stringify(c.slice(-20))); } catch (e) {}
+  }
+  // signs the guest in on this browser (the same sign-in My bookings uses), so they don't have to
+  function signInGuest(email, pass, who) {
+    return loadLib().then(function (ok) {
+      if (!ok) return false;
+      var client = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'blvd-guest-auth' } });
+      return client.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+        var s = res && res.data && res.data.session;
+        if (!s) return false;
+        TOK.guest = s.access_token; GUEST = true;
+        PROFILE = { email: email, full_name: who.full_name, phone: who.phone, nationality: who.nationality };
+        if (!TOK.staff) AUTH = TOK.guest;
+        return true;
+      }, function () { return false; });
+    }, function () { return false; });
   }
   // restaurants: guests change or cancel online; clubs: they contact the club
   function guestChanges() { return !(S.venue && S.venue.guest_changes === false); }
@@ -686,7 +712,6 @@
       if (e.target.id === 'c-party') { M.change.party = +e.target.value; M.change.time = null; return changeLoad(); }
       return;
     }
-    if (e.target.id === 'f-join') { readForm(); render(); var pw = document.getElementById('f-pass'); if (pw) pw.focus(); return; }
     if (e.target.id === 'other-date' && e.target.value) {
       var d = e.target.value, v = S.venue;
       if (d < v.today || d > v.max_date) return;
