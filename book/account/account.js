@@ -1,6 +1,7 @@
-/* My bookings: guests with a 24 BLVD Friends & Family account sign in with email and password and see their bookings.
-   Accounts are made on the booking page (tick "Join", choose a password); this page never creates one.
-   Guest sign-in is kept apart from staff sign-in (its own storage key). */
+/* My bookings: guests sign in with email or phone and password and see their bookings.
+   Accounts are made on the booking page (the guest sets a password); this page never creates one.
+   Guest sign-in is kept apart from staff sign-in (its own storage key). The Staff switch on the sign-in
+   screen signs staff in with the staff site's own storage key and sends them on to /book/staff/. */
 (function () {
   'use strict';
   var CFG = window.BOOKING_CONFIG || {};
@@ -27,7 +28,11 @@
       k_deposit_request: 'Deposit request', k_message: 'Message', k_expired: 'Payment time ran out', k_declined: 'Request declined',
       pay_now: 'Pay now', p_name: 'Name', p_phone: 'Phone', p_nat: 'Nationality', choose: 'Choose',
       p_ff: 'Friends & Family: send me promotions and events', p_save: 'Save profile', p_saved: 'Profile saved.',
-      e_profile: 'Please check your name and phone number.', p_pass_title: 'Change password', p_pass_save: 'Change password', pass_changed: 'Password changed.'
+      e_profile: 'Please check your name and phone number.', p_pass_title: 'Change password', p_pass_save: 'Change password', pass_changed: 'Password changed.',
+      as_guest: 'Guest', as_staff: 'Staff', staff_email: 'Staff email', staff_sign_in: 'Sign in to staff site', staff_bad: 'Wrong email or password.',
+      staff_note: 'For venue staff. Guests sign in on the Guest tab.', not_staff: 'This account isn’t a staff account. Guests sign in on the Guest tab.',
+      staff_signed: 'Signed in to the staff site as {email}.', staff_open: 'Open staff site',
+      staff_sent: 'If {email} has a staff account, we’ve emailed a link to set a new password. Check your inbox and spam folder.'
     },
     th: {
       kicker: '24 BLVD', title: 'การจองของฉัน', intro: 'การจองทั้งหมดของคุณที่ร้านในเครือ 24 BLVD',
@@ -47,6 +52,10 @@
       k_deposit_request: 'แจ้งชำระมัดจำ', k_message: 'ข้อความ', k_expired: 'หมดเวลาชำระ', k_declined: 'คำขอไม่ได้รับการยืนยัน',
       pay_now: 'ชำระเงิน', p_name: 'ชื่อ', p_phone: 'เบอร์โทร', p_nat: 'สัญชาติ', choose: 'เลือก',
       p_ff: 'Friends & Family: รับโปรโมชันและข่าวกิจกรรม', p_save: 'บันทึกโปรไฟล์', p_saved: 'บันทึกโปรไฟล์แล้ว',
+      as_guest: 'ลูกค้า', as_staff: 'พนักงาน', staff_email: 'อีเมลพนักงาน', staff_sign_in: 'เข้าสู่ระบบหน้าพนักงาน', staff_bad: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+      staff_note: 'สำหรับพนักงานของร้าน ลูกค้ากรุณาเข้าสู่ระบบที่แท็บ ลูกค้า', not_staff: 'บัญชีนี้ไม่ใช่บัญชีพนักงาน ลูกค้ากรุณาเข้าสู่ระบบที่แท็บ ลูกค้า',
+      staff_signed: 'เข้าสู่ระบบหน้าพนักงานด้วย {email} อยู่แล้ว', staff_open: 'เปิดหน้าพนักงาน',
+      staff_sent: 'หาก {email} มีบัญชีพนักงาน เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ทางอีเมลแล้ว กรุณาตรวจกล่องจดหมายและสแปม',
       e_profile: 'กรุณาตรวจสอบชื่อและเบอร์โทร', p_pass_title: 'เปลี่ยนรหัสผ่าน', p_pass_save: 'เปลี่ยนรหัสผ่าน', pass_changed: 'เปลี่ยนรหัสผ่านแล้ว'
     }
   };
@@ -74,7 +83,7 @@
     auth: { storageKey: 'blvd-guest-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
-  var A = { tab: /^(inbox|profile)$/.test(q.get('tab') || '') ? q.get('tab') : 'bookings', inbox: null, profile: null, ready: false, session: null, recovery: false, busy: false, error: '', note: '', noteSent: false, list: null };
+  var A = { mode: q.get('as') === 'staff' ? 'staff' : 'guest', tab: /^(inbox|profile)$/.test(q.get('tab') || '') ? q.get('tab') : 'bookings', inbox: null, profile: null, ready: false, session: null, recovery: false, busy: false, error: '', note: '', noteSent: false, list: null };
 
   function shell(inner) {
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a>' +
@@ -90,9 +99,35 @@
   }
   function field(id, label, control) { return '<label class="field" for="' + id + '"><span>' + esc(label) + '</span>' + control + '</label>'; }
 
+  // Guest | Staff switch on the sign-in screen
+  function modeBar() {
+    return '<div class="acct-tabs login-as" role="tablist">' + ['guest', 'staff'].map(function (k) {
+      return '<button class="sq label" type="button" role="tab" data-mode="' + k + '" aria-selected="' + (A.mode === k) + '">' + esc(t('as_' + k)) + '</button>';
+    }).join('') + '</div>';
+  }
+  // the staff site keeps its own sign-in under this key; a second client here uses the same key, so signing in here signs in there
+  var STAFF_KEY = 'blvd-bookings-auth', staffSb = null;
+  function staffClient() {
+    return staffSb || (staffSb = window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: STAFF_KEY, persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } }));
+  }
+  function staffSignedAs() {
+    try { var x = JSON.parse(localStorage.getItem(STAFF_KEY) || 'null'); return (x && x.user && x.user.email) || ''; } catch (e) { return ''; }
+  }
+  function viewStaff() {
+    var email = (document.getElementById('s-email') || {}).value || A.staffEmail || '', who = staffSignedAs();
+    return '<section class="step">' + modeBar() +
+      (who ? '<div class="staff-on"><p class="note">' + esc(t('staff_signed', { email: who })) + '</p><a class="btn ghost" href="/book/staff/">' + esc(t('staff_open')) + '</a></div>' : '') +
+      '<form id="s-form" class="fields" novalidate>' +
+      field('s-email', t('staff_email'), '<input id="s-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="' + esc(email) + '">') +
+      field('s-pass', t('password'), '<input id="s-pass" type="password" autocomplete="current-password" maxlength="72">') +
+      msgs() + '<button class="btn" id="s-signin" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(A.busy ? t('signing_in') : t('staff_sign_in')) + '</button>' +
+      '<button class="linkbtn" id="s-forgot" type="button" data-act="s-forgot">' + esc(t('forgot')) + '</button>' +
+      '<p class="note">' + esc(t('staff_note')) + '</p></form></section>';
+  }
   function viewSignIn() {
+    if (A.mode === 'staff') return viewStaff();
     var email = (document.getElementById('a-email') || {}).value || A.email || '';
-    return '<section class="step"><form id="a-form" class="fields" novalidate>' +
+    return '<section class="step">' + modeBar() + '<form id="a-form" class="fields" novalidate>' +
       field('a-email', t('login'), '<input id="a-email" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="' + esc(email) + '">') +
       field('a-pass', t('password'), '<input id="a-pass" type="password" autocomplete="current-password" maxlength="72">') +
       msgs() + '<button class="btn" id="a-signin" type="submit"' + (A.busy ? ' disabled' : '') + '>' + esc(A.busy ? t('signing_in') : t('sign_in')) + '</button>' +
@@ -248,6 +283,37 @@
       A.note = t('sent', { email: email }); A.noteSent = true; render();
     }, function () { A.error = t('e_network'); render(); });
   }
+  // staff: sign in with the staff site's key, check the account is staff, then go to the staff site
+  function staffSignIn() {
+    var email = document.getElementById('s-email').value.trim(), pass = document.getElementById('s-pass').value;
+    A.staffEmail = email; A.error = ''; A.note = '';
+    if (!email || !pass) { A.error = t('staff_bad'); return render(); }
+    A.busy = true; render();
+    var c = staffClient(), fail = function () { A.busy = false; A.error = t('e_network'); render(); };
+    c.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+      if (r.error || !r.data.session) {
+        A.busy = false; A.error = r.error && /fetch|network/i.test(r.error.message || '') ? t('e_network') : t('staff_bad'); return render();
+      }
+      return c.rpc('booking_me').then(function (x) {
+        var v = x && !x.error && x.data && x.data.venues;
+        if (v && v.length) { location.href = '/book/staff/'; return; }
+        var net = x && x.error && /fetch|network/i.test(x.error.message || '');
+        // not staff: drop this sign-in again (this browser only), the guest sign-in is untouched
+        return c.auth.signOut({ scope: 'local' }).then(null, function () {}).then(function () {
+          A.busy = false; A.error = net ? t('e_network') : t('not_staff'); render();
+        });
+      });
+    }, fail);
+  }
+  function staffForgot() {
+    var el = document.getElementById('s-email'), email = el ? el.value.trim() : '';
+    A.staffEmail = email; A.error = ''; A.note = ''; A.noteSent = false;
+    if (!email || email.indexOf('@') < 0) { A.error = t('need_email'); return render(); }
+    staffClient().auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/book/staff/' }).then(function (r) {
+      if (r && r.error) { A.error = /rate|security purposes|seconds/i.test(r.error.message || '') ? t('too_many') : t('e_network'); return render(); }
+      A.note = t('staff_sent', { email: email }); A.noteSent = true; render();
+    }, function () { A.error = t('e_network'); render(); });
+  }
   function savePass() {
     var pass = document.getElementById('p-pass').value; A.error = ''; A.note = '';
     if (pass.length < 6) { A.error = t('e_pass'); return render(); }
@@ -263,6 +329,7 @@
     e.preventDefault();
     if (A.busy) return;
     if (e.target.id === 'a-form') signIn();
+    if (e.target.id === 's-form') staffSignIn();
     if (e.target.id === 'p-form') savePass();
     if (e.target.id === 'prof-form') saveProfile();
     if (e.target.id === 'pw-form') changePass();
@@ -272,6 +339,12 @@
     var act = b.getAttribute('data-act');
     if (act === 'lang') { lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {} return render(); }
     if (act === 'forgot') return forgot();
+    if (act === 's-forgot') return staffForgot();
+    if (b.hasAttribute('data-mode')) {
+      A.mode = b.getAttribute('data-mode') === 'staff' ? 'staff' : 'guest'; A.error = ''; A.note = '';
+      try { var m = new URL(location.href); if (A.mode === 'staff') m.searchParams.set('as', 'staff'); else m.searchParams.delete('as'); history.replaceState(null, '', m.pathname + m.search); } catch (x) {}
+      return render();
+    }
     if (b.hasAttribute('data-tab')) {
       try { var u = new URL(location.href); u.searchParams.set('tab', b.getAttribute('data-tab')); history.replaceState(null, '', u.pathname + u.search); } catch (x) {}
       return openTab(b.getAttribute('data-tab'));
