@@ -26,7 +26,7 @@
     // LINE bot, guest profiles
     blockDrawer: null, floors: [], floorId: null, planTime: null, planDate: null, planTable: null, bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
   };
-  var BOOK_TABS = ['today', 'requests', 'add', 'blocks'];
+  var BOOK_TABS = ['today', 'requests', 'add', 'blocks'], ETAX_URL = '/etax/staff/';
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
   (function () { try { ST.view = localStorage.getItem('blvd_bk_view') || ST.view; } catch (e) {} })();
 
@@ -95,7 +95,7 @@
   // ---------- auth ----------
   function renderAuth() {
     var signup = ST.authMode === 'signup';
-    app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Messages · Staff</span></div></header>' +
+    app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Messages · e-Tax</span></div></header>' +
       '<main><section class="authbox"><span class="label">24 BLVD</span><h1>' + (signup ? 'Create account' : 'Staff sign in') + '</h1>' +
       '<form id="auth-form" class="fields" novalidate>' +
       (signup ? '<label class="field" for="a-code"><span>Invite code (from your venue admin)</span><input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + esc(ST.authCode || '') + '"></label>' : '') +
@@ -215,9 +215,11 @@
   // ---------- load ----------
   function loadMe() {
     app.innerHTML = '<p class="loading" style="padding:24px">Loading…</p>';
-    return rpc('booking_me').then(function (me) {
-      ST.me = me;
-      loadAppSettings();
+    return Promise.all([rpc('booking_me'), rpc('etax_me').then(null, function () { return { venues: [] }; })]).then(function (r) {
+      var me = r[0]; ST.me = me; ST.etax = r[1].venues.length > 0;
+      // One sign-in for bookings and e-Tax: people with e-Tax access only, or who came from the e-Tax page, go straight there.
+      if (ST.etax && (!me.venues.length || (/[?&]next=etax\b/.test(location.search) && !ST.pw))) return location.replace(ETAX_URL + (ST.pw ? '?pw=1' : ''));
+      loadAppSettings(); countEtax();
       if (!me.venues.length) return renderInvite();
       var saved = null; try { saved = localStorage.getItem('blvd_bk_venue'); } catch (e) {}
       var ids = me.venues.map(function (v) { return v.id; });
@@ -226,6 +228,15 @@
       return loadVenue();
     }, function (e) { ST.authMsg = esc(errMsg(e)); renderAuth(); });
   }
+  // e-Tax requests have their own page (/etax/staff/), same sign-in. Here: the tab, with how many are new (the database only counts what this person may see).
+  function countEtax() {
+    if (!ST.me || !ST.etax) return;
+    sb.from('etax_requests').select('id', { count: 'exact', head: true }).eq('status', 'new').then(function (r) {
+      if (r.error) return; ST.etaxNew = r.count || 0;
+      var b = document.querySelector('.tabs [data-act="etax"]'); if (b) b.innerHTML = etaxLabel();
+    }, function () {});
+  }
+  function etaxLabel() { return 'e-Tax' + (ST.etaxNew ? '<span class="badge">' + ST.etaxNew + '</span>' : ''); }
   // Settings shared by every venue (the LINE guest form), readable by all staff.
   function loadAppSettings() {
     return q(sb.from('app_settings').select('key,value')).then(function (rows) {
@@ -396,7 +407,7 @@
       var badge = x[0] === 'requests' && ST.requests.length ? '<span class="badge">' + ST.requests.length + '</span>' :
         x[0] === 'messages' && unread ? '<span class="badge">' + unread + '</span>' : '';
       return '<button type="button" data-tab="' + x[0] + '"' + (ST.tab === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + badge + '</button>';
-    }).join('') + '</div></nav>';
+    }).join('') + (ST.etax ? '<button type="button" data-act="etax">' + etaxLabel() + '</button>' : '') + '</div></nav>';
   }
   function render() {
     if (!ST.me) return renderAuth();
@@ -2156,6 +2167,7 @@
     var act = el.getAttribute('data-act');
     if (act === 'forgot') return forgotPw();
     if (act === 'profile') return openPw(false);
+    if (act === 'etax') { location.href = ETAX_URL; return; }
     if (act === 'pw-close') { ST.pw = null; return render(); }
     if (act === 'authmode') { ST.authMode = ST.authMode === 'signup' ? 'signin' : 'signup'; ST.authMsg = ''; return renderAuth(); }
     if (act === 'signout') {
@@ -2274,6 +2286,7 @@
   });
   // keep the day fresh on a host-stand tablet left open all night
   setInterval(function () { if (ST.me && ST.tab === 'today' && !ST.drawer && !ST.pw && document.visibilityState === 'visible') loadTab(); }, 120000);
+  setInterval(function () { if (document.visibilityState === 'visible') countEtax(); }, 60000);
   // and the chat list, in case a live update was missed while the screen slept
   setInterval(function () {
     if (ST.me && ST.tab === 'messages' && !ST.sending && document.visibilityState === 'visible') loadInbox().then(function () { if (ST.tab === 'messages') render(); });
@@ -2281,7 +2294,7 @@
 
   // ---------- start ----------
   sb.auth.onAuthStateChange(function (evt) {
-    if (evt === 'SIGNED_OUT' && ST.me) { ST.me = null; ST.pw = null; renderAuth(); }
+    if (evt === 'SIGNED_OUT' && ST.me) { ST.me = null; ST.pw = null; ST.etax = false; ST.etaxNew = 0; renderAuth(); }
     if (evt === 'PASSWORD_RECOVERY') { ST.pw = { recovery: true }; if (ST.me) render(); }
   });
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) loadMe(); else renderAuth(); }, renderAuth);

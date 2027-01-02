@@ -1,16 +1,16 @@
 /* 24 BLVD — e-Tax requests, staff page. Staff check each request, issue the e-Tax in their own e-Tax system, then set the status here.
-   Same accounts as the booking staff page. Who sees what is decided by the database: owner, the venue's Admin, and people given e-Tax access.
+   Sign-in is on the booking staff page (/book/staff/): one account, one sign-in for both. Who sees what is decided by the database: owner, the venue's Admin, and people given e-Tax access.
    Everything a customer typed goes through esc() before it is shown. */
 (function () {
   'use strict';
   var CFG = window.BOOKING_CONFIG || {}, X = window.ETAX, esc = X.esc, TZ = 'Asia/Bangkok';
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'blvd-bookings-auth' } });
-  var app = document.getElementById('app'), PAGE = 50;
+  var app = document.getElementById('app'), PAGE = 50, SIGNIN = '/book/staff/';
 
   var W = {
     en: {
-      title: 'e-Tax requests', signin: 'Staff sign in', email: 'Email', password: 'Password', go: 'Sign in', same_acc: 'Use the same account as the booking staff page. Forgot your password? Ask the owner to set a new one.',
-      e_signin: 'Wrong email or password.', e_both: 'Enter your email and password.', no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner or your venue admin to add you under Settings → Who can see requests.',
+      title: 'e-Tax requests', retry: 'Try again', load_fail: 'The page didn’t load', bookings: 'Bookings',
+      no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner or your venue admin to add you under Settings → Who can see requests.',
       signout: 'Sign out', profile: 'Profile', close: 'Close', requests: 'Requests', settings: 'Settings', venue: 'Venue',
       new: 'New', need_info: 'Need info', issued: 'Issued', rejected: 'Rejected', all: 'All', search: 'Bill no., name, tax ID, e-Tax no.', search_l: 'Search',
       none_new: 'No new requests. They appear here as soon as a customer sends the form.', none: 'Nothing here.', none_search: 'No request matches “{q}”.', more: 'Show more',
@@ -31,8 +31,8 @@
       change_pass: 'Change password', new_pass: 'New password (8+ characters)', again_pass: 'Type it again', save_pass: 'Save new password', pass_short: 'Use at least 8 characters.', pass_diff: 'The two passwords don’t match.', pass_saved: 'New password saved.'
     },
     th: {
-      title: 'คำขอใบกำกับภาษี', signin: 'เข้าสู่ระบบพนักงาน', email: 'อีเมล', password: 'รหัสผ่าน', go: 'เข้าสู่ระบบ', same_acc: 'ใช้บัญชีเดียวกับหน้าพนักงานระบบจอง ลืมรหัสผ่าน? แจ้งเจ้าของระบบให้ตั้งรหัสใหม่',
-      e_signin: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', e_both: 'กรอกอีเมลและรหัสผ่าน', no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบหรือแอดมินของร้านให้เพิ่มคุณที่ ตั้งค่า → ผู้ที่เห็นคำขอ',
+      title: 'คำขอใบกำกับภาษี', retry: 'ลองอีกครั้ง', load_fail: 'เปิดหน้านี้ไม่ได้', bookings: 'การจอง',
+      no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบหรือแอดมินของร้านให้เพิ่มคุณที่ ตั้งค่า → ผู้ที่เห็นคำขอ',
       signout: 'ออกจากระบบ', profile: 'โปรไฟล์', close: 'ปิด', requests: 'คำขอ', settings: 'ตั้งค่า', venue: 'ร้าน',
       new: 'ใหม่', need_info: 'ขอข้อมูลเพิ่ม', issued: 'ออกแล้ว', rejected: 'ปฏิเสธ', all: 'ทั้งหมด', search: 'เลขที่บิล ชื่อ เลขผู้เสียภาษี เลข e-Tax', search_l: 'ค้นหา',
       none_new: 'ไม่มีคำขอใหม่ เมื่อลูกค้าส่งแบบฟอร์ม คำขอจะขึ้นที่นี่ทันที', none: 'ไม่มีรายการ', none_search: 'ไม่พบคำขอที่ตรงกับ “{q}”', more: 'แสดงเพิ่ม',
@@ -97,25 +97,23 @@
       (vs.length > 1 ? '<select id="venue" aria-label="' + esc(t('venue')) + '">' + vs.map(function (v) { return '<option value="' + esc(v.id) + '"' + (v.id === ST.venue ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select>'
         : '<span class="label">' + esc((venue() ? venue().name + ' · ' : '') + 'e-Tax') + '</span>') + '</div>' +
       '<div class="tools"><button class="pill" type="button" data-act="lang">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button>' +
-      (inside === 'auth' ? '' : '<button class="pill" type="button" data-act="' + (inside === 'none' ? 'signout">' + esc(t('signout')) : 'profile">' + esc(t('profile'))) + '</button>') + '</div></div></header>';
+      '<button class="pill" type="button" data-act="' + (inside === 'none' ? 'signout">' + esc(t('signout')) : 'profile">' + esc(t('profile'))) + '</button>' + '</div></div></header>';
   }
   function frame(html) { document.documentElement.lang = lang; app.innerHTML = html; title(); }
   function title() { document.title = (ST.counts.new ? '(' + ST.counts.new + ') ' : '') + t('title') + ' · 24 BLVD'; }
 
-  function renderAuth(msg) {
-    ST.view = 'auth'; var em = $('a-email') ? $('a-email').value : '';
-    frame(bar('auth') + '<main><section class="authbox"><span class="label">24 BLVD · e-Tax</span><h1>' + esc(t('signin')) + '</h1><form id="auth-form" class="fields" novalidate>' +
-      '<label class="field" for="a-email"><span>' + esc(t('email')) + '</span><input id="a-email" type="email" autocomplete="username" autocapitalize="off" value="' + esc(em) + '"></label>' +
-      '<label class="field" for="a-pass"><span>' + esc(t('password')) + '</span><input id="a-pass" type="password" autocomplete="current-password"></label>' +
-      (msg ? '<div class="alert" role="alert">' + esc(msg) + '</div>' : '') + '<button class="btn" type="submit">' + esc(t('go')) + '</button></form><p class="note">' + esc(t('same_acc')) + '</p></section></main>');
+  function renderFail() {
+    ST.view = 'fail';
+    frame(bar('none') + '<main><section class="authbox"><h1>' + esc(t('load_fail')) + '</h1><p>' + esc(t('e_net')) + '</p><button class="btn" type="button" data-act="retry">' + esc(t('retry')) + '</button></section></main>');
   }
   function renderNone() {
     ST.view = 'none';
-    frame(bar('none') + '<main><section class="authbox"><h1>' + esc(t('no_access')) + '</h1><p>' + esc(t('no_access_text', { email: ST.me.email })) + '</p></section></main>');
+    frame(bar('none') + '<main><section class="authbox"><h1>' + esc(t('no_access')) + '</h1><p>' + esc(t('no_access_text', { email: ST.me.email })) + '</p><button class="btn ghost" type="button" data-act="bookings">' + esc(t('bookings')) + '</button></section></main>');
   }
   function render() {
     ST.view = 'main'; var v = venue();
-    frame(bar() + (v.manage ? '<nav class="tabs" aria-label="' + esc(t('title')) + '"><div class="in">' + [['requests', t('requests')], ['settings', t('settings')]].map(function (x) {
+    var tabs = [['requests', t('requests')]].concat(v.manage ? [['settings', t('settings')]] : []);
+    frame(bar() + (v.manage || ST.booker ? '<nav class="tabs" aria-label="' + esc(t('title')) + '"><div class="in">' + (ST.booker ? '<button type="button" data-act="bookings">← ' + esc(t('bookings')) + '</button>' : '') + tabs.map(function (x) {
       return '<button type="button" data-tab="' + x[0] + '"' + (ST.tab === x[0] ? ' aria-current="page"' : '') + '>' + esc(x[1]) + (x[0] === 'requests' ? '<span id="tab-n">' + tabBadge() + '</span>' : '') + '</button>';
     }).join('') + '</div></nav>' : '') + '<main>' + (ST.tab === 'settings' ? settingsHtml() : listShell()) + '</main><div id="side"></div>');
     if (ST.tab === 'requests') drawList(); drawSide();
@@ -306,11 +304,6 @@
   // ---------- events ----------
   app.addEventListener('submit', function (e) {
     e.preventDefault(); var id = e.target.id;
-    if (id === 'auth-form') {
-      var em = $('a-email').value.trim(), pw = $('a-pass').value; if (!em || !pw) return renderAuth(t('e_both'));
-      var b = e.target.querySelector('.btn'); b.disabled = true;
-      sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) { if (r.error) return renderAuth(r.error.code === 'invalid_credentials' ? t('e_signin') : r.error.status ? r.error.message : t('e_net')); start(); }, function () { renderAuth(t('e_net')); });
-    }
     if (id === 'act-form') saveStatus();
     if (id === 'set-form') saveSettings();
     if (id === 'pw-form') savePass();
@@ -345,13 +338,15 @@
     if (act === 'clear') clearTest();
     if (act === 'profile') { ST.panel = 'profile'; drawSide(); $('x-close').focus(); }
     if (act === 'signout') sb.auth.signOut().then(signedOut, signedOut);
+    if (act === 'bookings') location.href = SIGNIN;
+    if (act === 'retry') start();
     if (act === 'lang') {
       lang = lang === 'th' ? 'en' : 'th'; try { localStorage.setItem('blvd_lang', lang); } catch (x) {}
-      if (ST.view === 'main') { keep(); render(); } else if (ST.view === 'none') renderNone(); else renderAuth();
+      if (ST.view === 'main') { keep(); render(); } else if (ST.view === 'none') renderNone(); else if (ST.view === 'fail') renderFail();
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (ST.open || ST.panel)) closeSide(); });
-  function signedOut() { ST.me = null; ST.open = ST.panel = null; ST.rows = []; ST.counts = {}; ST.search = ''; ST.access = []; renderAuth(); }
+  function signedOut() { if (ST.out) return; ST.out = true; ST.me = null; app.innerHTML = ''; location.replace(SIGNIN); }      // nothing of a customer's stays on screen
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT' && ST.me) signedOut(); });
   // new requests show up by themselves while the page is open
   function tick() { if (ST.me && ST.view === 'main' && ST.tab === 'requests' && document.visibilityState === 'visible') load(true); }
@@ -359,11 +354,14 @@
 
   // ---------- start ----------
   function start() {
-    q(sb.rpc('etax_me')).then(function (r) {
-      ST.me = r.data; var ids = ST.me.venues.map(function (v) { return v.id; }), saved = null; try { saved = localStorage.getItem('blvd_etax_venue'); } catch (e) {}
+    // booking_me only decides whether to show the way back to Bookings
+    Promise.all([q(sb.rpc('etax_me')), sb.rpc('booking_me').then(function (r) { return !r.error && r.data.venues.length > 0; }, function () { return false; })]).then(function (r) {
+      ST.me = r[0].data; ST.booker = r[1]; var ids = ST.me.venues.map(function (v) { return v.id; }), saved = null; try { saved = localStorage.getItem('blvd_etax_venue'); } catch (e) {}
       if (!ids.length) return renderNone();
+      if (/[?&]pw=1\b/.test(location.search)) { ST.panel = 'profile'; history.replaceState(null, '', location.pathname); }   // from a "forgot password" email: straight to the new password
       ST.venue = ids.indexOf(saved) >= 0 ? saved : ids[0]; ST.tab = 'requests'; ST.filter = 'new'; render(); load();
-    }).catch(function (e) { renderAuth(/not_signed_in|JWT/i.test(e.message || '') ? '' : t('e_net')); });
+    }).catch(renderFail);
   }
-  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) start(); else renderAuth(); }, function () { renderAuth(); });
+  function toSignIn() { location.replace(SIGNIN + '?next=etax'); }
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) start(); else toSignIn(); }, toSignIn);
 })();
