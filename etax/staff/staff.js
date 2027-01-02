@@ -12,16 +12,17 @@
       title: 'e-Tax requests', retry: 'Try again', load_fail: 'The page didn’t load', bookings: 'Bookings',
       no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner or your venue admin to add you under Settings → Who can see requests.',
       signout: 'Sign out', profile: 'Profile', close: 'Close', requests: 'Requests', settings: 'Settings', venue: 'Venue',
-      new: 'New', need_info: 'Need info', issued: 'Issued', rejected: 'Rejected', all: 'All', search: 'Bill no., name, tax ID, e-Tax no.', search_l: 'Search',
+      new: 'New', need_info: 'Incorrect info', issued: 'Issued', rejected: 'Rejected', to_need_info: 'Reject: incorrect info', to_rejected: 'Reject: final', all: 'All', search: 'Bill no., name, tax ID, e-Tax no.', search_l: 'Search',
       none_new: 'No new requests. They appear here as soon as a customer sends the form.', none: 'Nothing here.', none_search: 'No request matches “{q}”.', more: 'Show more',
       h_sent: 'Sent', h_buyer: 'Buyer', h_bill: 'Bill', h_total: 'Total (THB)', h_status: 'Status', dup: 'Duplicate?', test: 'Test', mode_test: 'The form is in test mode. Requests are marked Test and no real customer should use it yet.', mode_off: 'The form is closed. Customers can’t send requests.',
       photo: 'Open the bill photo', photo_gone: 'The bill photo was deleted after 90 days.', photo_fail: 'The photo didn’t load. Close this and open it again.', copy: 'Copy', copied: 'Copied.', copy_all: 'Copy all details', copy_fail: 'Couldn’t copy. Select the text and copy it yourself.',
       d_name: 'Name', d_tax: 'Tax ID', d_id: 'Thai ID', d_branch: 'Branch', head: 'Head office', d_address: 'Address', d_post: 'Postcode', d_email: 'Email', d_phone: 'Phone', d_bill: 'Bill no.', d_date: 'Bill date', d_total: 'Total', d_type: 'Buyer', company: 'Company', person: 'Person',
-      dup_warn: 'Same bill number and date as:', dup_issued: 'already issued as {no}', status_h: 'Set status', etax_no: 'e-Tax invoice number', etax_hint: 'From your e-Tax system, after it is issued.', note: 'Note', note_opt: 'Note (optional)', note_need: 'What’s missing or wrong?', note_rej: 'Why is it rejected?',
+      dup_warn: 'Same bill number and date as:', dup_issued: 'already issued as {no}', status_h: 'Set status', etax_no: 'e-Tax invoice number', etax_hint: 'From your e-Tax system, after it is issued.', note: 'Note', note_opt: 'Note (optional)', note_need: 'What’s incorrect? The customer sees this', note_rej: 'Why is it rejected? For staff only', will_email: 'The customer gets an email in {lang} with a link to correct their details within {n} days.', in_th: 'Thai', in_en: 'English', no_email: 'The customer is not told and can’t correct it. Use this for duplicates or bills that aren’t ours.',
       r1: 'Bill photo not clear', r2: 'Tax ID doesn’t match the name', r3: 'Total doesn’t match the bill', r4: 'Address not complete', r5: 'Duplicate request', r6: 'Not our bill', r7: 'Bill too old',
-      save: 'Save status', saving: 'Saving…', saved: '{ref} is now: {status}.', history: 'History', ev_sent: 'Customer sent the request', ev_edit: 'Edited', ev_fixes: 'corrects {ref}', customer_msg: 'Copy message for the customer',
-      msg_th: 'เรียนคุณลูกค้า เรื่องคำขอใบกำกับภาษีเลขที่ {ref} (บิล {bill})\nข้อมูลที่ต้องแก้ไข: {note}\nกรุณาแก้ไขและส่งใหม่ภายในวันที่ {by} ที่ลิงก์นี้ {link}\nหากไม่แก้ไขภายในกำหนด จะไม่สามารถออกใบกำกับภาษีได้', msg_en: 'Hello, about your tax invoice request {ref} (bill {bill}).\nWe need: {note}\nPlease correct it and send the form again by {by}: {link}\nAfter that date we can’t issue the tax invoice.',
-      e_changed: 'Someone else just changed this request. Here is the latest version.', e_already: 'This bill already has an e-Tax invoice under another request. Check the duplicate first.', e_used: 'That e-Tax number is already used on another request.', e_no: 'Enter the e-Tax invoice number.', e_note: 'Write a short note so the team knows why.', e_any: 'Something went wrong. Please try again.', e_net: 'Connection problem. Please try again.',
+      save: 'Save status', saving: 'Saving…', saved: '{ref} is now: {status}.', history: 'History', ev_sent: 'Customer sent the request', ev_edit: 'Edited', customer_msg: 'Copy message for the customer', email_again: 'Send the email again', mailed: '{ref} rejected. Email sent to {to}.', mail_failed: '{ref} rejected, but the email didn’t go out. Copy the message and send it yourself.', mail_ok: 'Email sent to {to}.', mail_no: 'The email didn’t go out. Copy the message and send it yourself.', too_many_emails: 'This customer already got 5 emails today. Call them or copy the message instead.',
+      waiting: 'Waiting for the customer until {until}.', waiting_mail: 'Email sent {at}.', waiting_none: 'No email sent yet.', late: 'Time passed', late_text: 'The customer didn’t correct this by {until}. No tax invoice will be issued.', corrected: 'Corrected', ev_corrected: 'Customer corrected', ev_nothing: 'nothing changed', ev_emailed: 'Email sent to {to}', ev_email_failed: 'Email to {to} failed', d_photo: 'Bill photo',
+      msg_th: 'เรียนคุณลูกค้า เรื่องคำขอใบกำกับภาษีเลขที่ {ref} (บิล {bill})\nข้อมูลที่ต้องแก้ไข: {note}\nกรุณาแก้ไขภายในวันที่ {by} ที่ลิงก์นี้ (มีข้อมูลเดิมอยู่แล้ว) {link}\nหากไม่แก้ไขภายในกำหนด จะไม่สามารถออกใบกำกับภาษีได้', msg_en: 'Hello, about your tax invoice request {ref} (bill {bill}).\nWhat to correct: {note}\nPlease correct it by {by} here (your details are already filled in): {link}\nAfter that date we can’t issue the tax invoice.',
+      e_changed: 'Someone else just changed this request. Here is the latest version.', e_already: 'This bill already has an e-Tax invoice under another request. Check the duplicate first.', e_used: 'That e-Tax number is already used on another request.', e_no: 'Enter the e-Tax invoice number.', e_note: 'Write a short note so the team knows why.', e_note_cust: 'Write what’s incorrect, so the customer knows what to correct.', e_any: 'Something went wrong. Please try again.', e_net: 'Connection problem. Please try again.',
       link_h: 'Customer link', link_text: 'Staff send this link in LINE or WhatsApp. The same link works as a printed QR.', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
       form_h: 'Form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
       clear_h: 'Test requests', clear_text: 'Delete every request marked Test, with its photos. Real requests stay.', clear: 'Delete test requests', clear_sure: 'Tap again to delete', cleared: '{n} test requests deleted.',
@@ -34,15 +35,16 @@
       title: 'คำขอใบกำกับภาษี', retry: 'ลองอีกครั้ง', load_fail: 'เปิดหน้านี้ไม่ได้', bookings: 'การจอง',
       no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบหรือแอดมินของร้านให้เพิ่มคุณที่ ตั้งค่า → ผู้ที่เห็นคำขอ',
       signout: 'ออกจากระบบ', profile: 'โปรไฟล์', close: 'ปิด', requests: 'คำขอ', settings: 'ตั้งค่า', venue: 'ร้าน',
-      new: 'ใหม่', need_info: 'ขอข้อมูลเพิ่ม', issued: 'ออกแล้ว', rejected: 'ปฏิเสธ', all: 'ทั้งหมด', search: 'เลขที่บิล ชื่อ เลขผู้เสียภาษี เลข e-Tax', search_l: 'ค้นหา',
+      new: 'ใหม่', need_info: 'ข้อมูลไม่ถูกต้อง', issued: 'ออกแล้ว', rejected: 'ปฏิเสธ', to_need_info: 'ปฏิเสธ: ข้อมูลไม่ถูกต้อง', to_rejected: 'ปฏิเสธ: ไม่ออกให้', all: 'ทั้งหมด', search: 'เลขที่บิล ชื่อ เลขผู้เสียภาษี เลข e-Tax', search_l: 'ค้นหา',
       none_new: 'ไม่มีคำขอใหม่ เมื่อลูกค้าส่งแบบฟอร์ม คำขอจะขึ้นที่นี่ทันที', none: 'ไม่มีรายการ', none_search: 'ไม่พบคำขอที่ตรงกับ “{q}”', more: 'แสดงเพิ่ม',
       h_sent: 'ส่งเมื่อ', h_buyer: 'ผู้ซื้อ', h_bill: 'บิล', h_total: 'ยอดรวม (บาท)', h_status: 'สถานะ', dup: 'บิลซ้ำ?', test: 'ทดสอบ', mode_test: 'แบบฟอร์มอยู่ในโหมดทดสอบ คำขอจะมีป้าย ทดสอบ และยังไม่ควรส่งให้ลูกค้าจริง', mode_off: 'แบบฟอร์มปิดอยู่ ลูกค้าส่งคำขอไม่ได้',
       photo: 'เปิดรูปบิล', photo_gone: 'รูปบิลถูกลบแล้วหลังครบ 90 วัน', photo_fail: 'โหลดรูปไม่ได้ ปิดแล้วเปิดใหม่อีกครั้ง', copy: 'คัดลอก', copied: 'คัดลอกแล้ว', copy_all: 'คัดลอกข้อมูลทั้งหมด', copy_fail: 'คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง',
       d_name: 'ชื่อ', d_tax: 'เลขผู้เสียภาษี', d_id: 'เลขบัตรประชาชน', d_branch: 'สาขา', head: 'สำนักงานใหญ่', d_address: 'ที่อยู่', d_post: 'รหัสไปรษณีย์', d_email: 'อีเมล', d_phone: 'โทร', d_bill: 'เลขที่บิล', d_date: 'วันที่ในบิล', d_total: 'ยอดรวม', d_type: 'ผู้ซื้อ', company: 'บริษัท', person: 'บุคคลธรรมดา',
-      dup_warn: 'เลขที่บิลและวันที่ตรงกับ:', dup_issued: 'ออกแล้ว เลขที่ {no}', status_h: 'เปลี่ยนสถานะ', etax_no: 'เลขที่ใบกำกับภาษี e-Tax', etax_hint: 'เลขจากระบบ e-Tax หลังออกใบกำกับภาษีแล้ว', note: 'หมายเหตุ', note_opt: 'หมายเหตุ (ไม่บังคับ)', note_need: 'ข้อมูลใดขาดหรือไม่ถูกต้อง', note_rej: 'เหตุผลที่ปฏิเสธ',
+      dup_warn: 'เลขที่บิลและวันที่ตรงกับ:', dup_issued: 'ออกแล้ว เลขที่ {no}', status_h: 'เปลี่ยนสถานะ', etax_no: 'เลขที่ใบกำกับภาษี e-Tax', etax_hint: 'เลขจากระบบ e-Tax หลังออกใบกำกับภาษีแล้ว', note: 'หมายเหตุ', note_opt: 'หมายเหตุ (ไม่บังคับ)', note_need: 'ข้อมูลใดไม่ถูกต้อง (ลูกค้าจะเห็นข้อความนี้)', note_rej: 'เหตุผลที่ปฏิเสธ (เห็นเฉพาะพนักงาน)', will_email: 'ลูกค้าจะได้รับอีเมล{lang}พร้อมลิงก์ให้แก้ไขข้อมูลภายใน {n} วัน', in_th: 'ภาษาไทย', in_en: 'ภาษาอังกฤษ', no_email: 'ลูกค้าจะไม่ได้รับแจ้งและแก้ไขไม่ได้ ใช้กับคำขอซ้ำหรือบิลที่ไม่ใช่ของร้าน',
       r1: 'รูปบิลไม่ชัด', r2: 'เลขผู้เสียภาษีไม่ตรงกับชื่อ', r3: 'ยอดรวมไม่ตรงกับบิล', r4: 'ที่อยู่ไม่ครบ', r5: 'คำขอซ้ำ', r6: 'ไม่ใช่บิลของร้าน', r7: 'บิลเกินกำหนด',
-      save: 'บันทึกสถานะ', saving: 'กำลังบันทึก…', saved: '{ref} เปลี่ยนเป็น: {status}', history: 'ประวัติ', ev_sent: 'ลูกค้าส่งคำขอ', ev_edit: 'แก้ไข', ev_fixes: 'แก้ไขจาก {ref}', customer_msg: 'คัดลอกข้อความส่งลูกค้า',
-      e_changed: 'มีคนเพิ่งเปลี่ยนคำขอนี้ นี่คือข้อมูลล่าสุด', e_already: 'บิลนี้ออก e-Tax ไปแล้วในคำขออื่น กรุณาตรวจสอบรายการซ้ำก่อน', e_used: 'เลข e-Tax นี้ใช้กับคำขออื่นแล้ว', e_no: 'กรอกเลขที่ใบกำกับภาษี e-Tax', e_note: 'เขียนหมายเหตุสั้น ๆ ให้ทีมทราบเหตุผล', e_any: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง', e_net: 'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง',
+      save: 'บันทึกสถานะ', saving: 'กำลังบันทึก…', saved: '{ref} เปลี่ยนเป็น: {status}', history: 'ประวัติ', ev_sent: 'ลูกค้าส่งคำขอ', ev_edit: 'แก้ไข', customer_msg: 'คัดลอกข้อความส่งลูกค้า', email_again: 'ส่งอีเมลอีกครั้ง', mailed: 'ปฏิเสธ {ref} แล้ว ส่งอีเมลไปที่ {to}', mail_failed: 'ปฏิเสธ {ref} แล้ว แต่ส่งอีเมลไม่สำเร็จ กรุณาคัดลอกข้อความส่งลูกค้าเอง', mail_ok: 'ส่งอีเมลไปที่ {to} แล้ว', mail_no: 'ส่งอีเมลไม่สำเร็จ กรุณาคัดลอกข้อความส่งลูกค้าเอง', too_many_emails: 'วันนี้ส่งอีเมลถึงลูกค้ารายนี้ครบ 5 ครั้งแล้ว กรุณาโทรหรือคัดลอกข้อความแทน',
+      waiting: 'รอลูกค้าแก้ไขถึงวันที่ {until}', waiting_mail: 'ส่งอีเมลเมื่อ {at}', waiting_none: 'ยังไม่ได้ส่งอีเมล', late: 'เกินกำหนด', late_text: 'ลูกค้าไม่ได้แก้ไขภายในวันที่ {until} จะไม่ออกใบกำกับภาษี', corrected: 'แก้ไขแล้ว', ev_corrected: 'ลูกค้าแก้ไข', ev_nothing: 'ไม่มีการเปลี่ยนแปลง', ev_emailed: 'ส่งอีเมลไปที่ {to}', ev_email_failed: 'ส่งอีเมลไปที่ {to} ไม่สำเร็จ', d_photo: 'รูปบิล',
+      e_changed: 'มีคนเพิ่งเปลี่ยนคำขอนี้ นี่คือข้อมูลล่าสุด', e_already: 'บิลนี้ออก e-Tax ไปแล้วในคำขออื่น กรุณาตรวจสอบรายการซ้ำก่อน', e_used: 'เลข e-Tax นี้ใช้กับคำขออื่นแล้ว', e_no: 'กรอกเลขที่ใบกำกับภาษี e-Tax', e_note: 'เขียนหมายเหตุสั้น ๆ ให้ทีมทราบเหตุผล', e_note_cust: 'เขียนว่าข้อมูลใดไม่ถูกต้อง เพื่อให้ลูกค้าทราบว่าต้องแก้ไขอะไร', e_any: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง', e_net: 'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง',
       link_h: 'ลิงก์สำหรับลูกค้า', link_text: 'พนักงานส่งลิงก์นี้ทาง LINE หรือ WhatsApp ลิงก์เดียวกันใช้พิมพ์เป็น QR ได้', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
       form_h: 'แบบฟอร์ม', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
       clear_h: 'คำขอทดสอบ', clear_text: 'ลบคำขอที่มีป้าย ทดสอบ ทั้งหมดพร้อมรูป คำขอจริงไม่ถูกลบ', clear: 'ลบคำขอทดสอบ', clear_sure: 'กดอีกครั้งเพื่อลบ', cleared: 'ลบคำขอทดสอบแล้ว {n} รายการ',
@@ -142,8 +144,10 @@
       }).join('') + '</div>' + (ST.more ? '<button class="btn ghost" type="button" data-act="more">' + esc(t('more')) + '</button>' : '');
   }
   function billKey(r) { return r.receipt_key + '|' + r.receipt_date + '|' + r.is_test; }
+  function late(r) { return !!r.fix_until && new Date(r.fix_until) < new Date(); }
   function chips(r) {
     return '<span class="chipstatus s-' + esc(r.status) + '">' + esc(t(r.status)) + '</span>' + (r.status !== 'rejected' && ST.dups[billKey(r)] > 1 ? '<span class="chipstatus dup">' + esc(t('dup')) + '</span>' : '') +
+      (r.status === 'need_info' && late(r) ? '<span class="chipstatus dup">' + esc(t('late')) + '</span>' : '') + (r.status === 'new' && r.corrected_at ? '<span class="chipstatus s-issued">' + esc(t('corrected')) + '</span>' : '') +
       (r.is_test ? '<span class="chipstatus test">' + esc(t('test')) + '</span>' : '');
   }
   var loadNo = 0;
@@ -196,18 +200,19 @@
       ['d_bill', r.receipt_no], ['d_date', X.day(r.receipt_date)], ['d_total', Number(r.total).toFixed(2), X.money(r.total)]].filter(function (f) { return f[1]; });
   }
   function actionHtml(o) {
-    var r = o.r, to = o.to, opts = [['issued', t('issued')], ['need_info', t('need_info')], ['rejected', t('rejected')], ['new', t('new')]];
+    var r = o.r, to = o.to, opts = [['issued', t('issued')], ['need_info', t('to_need_info')], ['rejected', t('to_rejected')], ['new', t('new')]];
     var reasons = to === 'need_info' ? ['r1', 'r2', 'r3', 'r4'] : to === 'rejected' ? ['r5', 'r6', 'r7'] : [];
     return '<form id="act-form" class="et-act" novalidate><fieldset class="choice"><legend>' + esc(t('status_h')) + '</legend>' + opts.map(function (x) {
       return '<label><input type="radio" name="to" value="' + x[0] + '"' + (to === x[0] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</fieldset>' +
       (to === 'issued' ? '<label class="field" for="x-no"><span>' + esc(t('etax_no')) + '</span><input id="x-no" maxlength="60" autocomplete="off" spellcheck="false" value="' + esc(o.no != null ? o.no : r.etax_no || '') + '"><small>' + esc(t('etax_hint')) + '</small></label>' : '') +
       (reasons.length ? '<div class="reasons">' + reasons.map(function (k) { return '<button class="mini" type="button" data-reason="' + k + '">' + esc(t(k)) + '</button>'; }).join('') + '</div>' : '') +
-      '<label class="field" for="x-note"><span>' + esc(t(to === 'need_info' ? 'note_need' : to === 'rejected' ? 'note_rej' : 'note_opt')) + '</span><input id="x-note" maxlength="500" autocomplete="off" value="' + esc(o.note != null ? o.note : (to === r.status && r.staff_note) || '') + '"></label>' +
+      '<label class="field" for="x-note"><span>' + esc(t(to === 'need_info' ? 'note_need' : to === 'rejected' ? 'note_rej' : 'note_opt')) + '</span><input id="x-note" maxlength="500" autocomplete="off" value="' + esc(o.note != null ? o.note : (to === r.status && r.staff_note) || '') + '">' + (to === 'need_info' || to === 'rejected' ? '<small>' + esc(t(to === 'need_info' ? 'will_email' : 'no_email', { n: venue().fix_days, lang: t(r.lang === 'en' ? 'in_en' : 'in_th') })) + '</small>' : '') + '</label>' +
       (o.msg ? '<div class="alert" role="alert" style="margin:0">' + esc(o.msg) + '</div>' : '') + '<button class="btn" type="submit"' + (ST.busy ? ' disabled' : '') + '>' + esc(t(ST.busy ? 'saving' : 'save')) + '</button></form>';
   }
+  var BOX = { buyer_type: 'd_type', buyer_name: 'd_name', tax_id: 'd_tax', branch: 'd_branch', address: 'd_address', postcode: 'd_post', email: 'd_email', phone: 'd_phone', receipt_no: 'd_bill', receipt_date: 'd_date', total: 'd_total', photo: 'd_photo' };
   function historyHtml(o) {
     return '<div class="section"><span class="label">' + esc(t('history')) + '</span><div class="history">' + o.events.map(function (e) {
-      var d = e.detail || {}; return '<span>' + esc(when(e.at)) + ' · ' + (e.action === 'sent' ? esc(t('ev_sent') + (d.fixes ? ' (' + t('ev_fixes', { ref: d.fixes }) + ')' : '')) : esc((e.action === 'edited' ? t('ev_edit') + ': ' : '') + t(d.to)) + (d.to === 'issued' && d.etax_no ? ' ' + esc(d.etax_no) : '') + (d.note ? ' · “' + esc(d.note) + '”' : '') + ' · ' + esc(e.actor_email || '')) + '</span>';
+      var d = e.detail || {}; return '<span>' + esc(when(e.at)) + ' · ' + (e.action === 'sent' ? esc(t('ev_sent')) : e.action === 'corrected' ? esc(t('ev_corrected') + ': ' + ((d.changed || []).map(function (k) { return t(BOX[k] || k); }).join(', ') || t('ev_nothing'))) : /^email/.test(e.action) ? esc(t('ev_' + e.action, { to: d.to })) : esc((e.action === 'edited' ? t('ev_edit') + ': ' : '') + t(d.to)) + (d.to === 'issued' && d.etax_no ? ' ' + esc(d.etax_no) : '') + (d.note ? ' · “' + esc(d.note) + '”' : '') + ' · ' + esc(e.actor_email || '')) + '</span>';
     }).join('') + '</div></div>';
   }
   function drawSide() {
@@ -221,7 +226,8 @@
       '<div id="bill">' + photoHtml(o) + '</div><dl class="copy-facts">' + facts(r).map(function (f) {
         return '<div><dt>' + esc(t(f[0])) + '</dt><dd>' + esc(f[2] || f[1]) + '</dd><button class="mini" type="button" data-copy="' + esc(f[1]) + '" aria-label="' + esc(t('copy') + ': ' + t(f[0])) + '">' + esc(t('copy')) + '</button></div>'; }).join('') + '</dl>' +
       '<button class="btn ghost" type="button" data-act="copyall" style="margin:0">' + esc(t('copy_all')) + '</button>' +
-      (r.status === 'need_info' ? '<button class="btn ghost" type="button" data-act="custmsg" style="margin-top:10px">' + esc(t('customer_msg')) + '</button>' : '') + actionHtml(o) + historyHtml(o) + '</aside>';
+      (r.status === 'need_info' && r.fix_token ? '<div class="et-act"><p>' + esc(t(late(r) ? 'late_text' : 'waiting', { until: untilDay(r) })) + (late(r) ? '' : ' ' + esc(r.emailed_at ? t('waiting_mail', { at: when(r.emailed_at) }) : t('waiting_none'))) + '</p>' +
+        (late(r) ? '' : '<button class="btn ghost" type="button" data-act="mailagain"' + (ST.busy ? ' disabled' : '') + '>' + esc(t('email_again')) + '</button><button class="btn ghost" type="button" data-act="custmsg">' + esc(t('customer_msg')) + '</button>') + '</div>' : '') + actionHtml(o) + historyHtml(o) + '</aside>';
     s.querySelector('.drawer').scrollTop = top; if (!old) $('x-close').focus();
   }
   function keep() { var o = ST.open; if (!o) return; if ($('x-no')) o.no = $('x-no').value; if ($('x-note')) o.note = $('x-note').value; }
@@ -229,11 +235,13 @@
   function saveStatus() {
     var o = ST.open; if (!o || ST.busy) return; keep(); o.msg = '';
     if (o.to === 'issued' && !(o.no || '').trim()) o.msg = t('e_no');
-    if ((o.to === 'need_info' || o.to === 'rejected') && !(o.note || '').trim()) o.msg = t('e_note');
+    if ((o.to === 'need_info' || o.to === 'rejected') && !(o.note || '').trim()) o.msg = t(o.to === 'need_info' ? 'e_note_cust' : 'e_note');
     if (o.msg) { drawSide(); $(o.to === 'issued' ? 'x-no' : 'x-note').focus(); return; }
     ST.busy = true; drawSide();
-    q(sb.rpc('etax_set_status', { p_id: o.id, p_status: o.to, p_etax_no: o.to === 'issued' ? o.no : null, p_note: o.note || null, p_seen: o.r.updated_at })).then(function (x) {
-      ST.busy = false; toast(t('saved', { ref: x.data.ref, status: t(x.data.status) })); load(true);
+    (o.to === 'need_info' ? staffFn({ action: 'ask_fix', id: o.id, note: o.note, seen: o.r.updated_at }).then(function (j) { return { data: j.row, email: j.email }; })
+      : q(sb.rpc('etax_set_status', { p_id: o.id, p_status: o.to, p_etax_no: o.to === 'issued' ? o.no : null, p_note: o.note || null, p_seen: o.r.updated_at }))).then(function (x) {
+      ST.busy = false; load(true);
+      if (x.email) toast(t(x.email === 'sent' ? 'mailed' : 'mail_failed', { ref: x.data.ref, to: x.data.email }), x.email !== 'sent'); else toast(t('saved', { ref: x.data.ref, status: t(x.data.status) }));
       if (ST.open !== o) return;
       o.r = x.data; o.no = o.note = null; o.to = o.r.status;
       if (o.r.status === 'need_info') return reloadOpen();          // stay, so the message for the customer can be copied
@@ -246,9 +254,14 @@
       drawSide();
     });
   }
+  function mailAgain() {
+    var o = ST.open; if (!o || ST.busy) return; keep(); ST.busy = true; drawSide();
+    staffFn({ action: 'email_again', id: o.id }).then(function (j) { ST.busy = false; toast(t(j.email === 'sent' ? 'mail_ok' : 'mail_no', { to: o.r.email }), j.email !== 'sent'); if (ST.open === o) reloadOpen(); },
+      function (e) { ST.busy = false; if (ST.open === o) drawSide(); if (e.message === 'too_many_emails') toast(t('too_many_emails'), true); else if (e.message === 'changed') { toast(t('e_changed'), true); reloadOpen(); } else oops(e); });
+  }
   function copyAll(r) { copy(facts(r).map(function (f) { return t(f[0]) + ': ' + (f[0] === 'd_branch' ? branchText(r) : f[1]); }).join('\n')); }
-  function customerMsg(r) { copy(t(r.lang === 'en' ? 'msg_en' : 'msg_th', { ref: r.ref, bill: r.receipt_no, note: r.staff_note, link: formLink() + '&fix=' + r.id,
-    by: when(new Date(new Date(r.handled_at).getTime() + venue().fix_days * 864e5).toISOString()).slice(0, 10) })); }
+  function untilDay(r) { return when(r.fix_until).slice(0, 10); }
+  function customerMsg(r) { copy(t(r.lang === 'en' ? 'msg_en' : 'msg_th', { ref: r.ref, bill: r.receipt_no, note: r.staff_note, by: untilDay(r), link: formLink() + '&fix=' + r.fix_token + '&lang=' + r.lang })); }
 
   // ---------- settings ----------
   function qr() { var c = window.qrcode(0, 'M'); c.addData(formLink()); c.make(); return c; }
@@ -328,13 +341,15 @@
     if (b.hasAttribute('data-copy')) return copy(g('data-copy'), b);
     if (g('data-filter')) { ST.filter = g('data-filter'); ST.limit = PAGE; load(); var f = app.querySelector('[data-filter="' + ST.filter + '"]'); if (f) f.focus(); return; }
     if (g('data-tab')) { ST.tab = g('data-tab'); ST.pwFor = null; ST.armed = false; render(); if (ST.tab === 'settings') loadAccess(); else load(true); return; }
-    if (g('data-reason')) { var n = $('x-note'), s = t(g('data-reason')); n.value = n.value.trim() ? n.value.trim() + ', ' + s : s; n.focus(); return; }
+    if (g('data-reason')) { var n = $('x-note'), s = ST.open.to === 'need_info' ? (W[ST.open.r.lang] || W.th)[g('data-reason')] : t(g('data-reason')), al = app.querySelector('#act-form .alert'); if (al) al.remove(); // the customer reads this one: their language
+      n.value = n.value.trim() ? n.value.trim() + ', ' + s : s; n.focus(); return; }
     if (g('data-acc')) return staffFn({ action: 'access_set', id: g('data-acc'), active: g('data-on') === 'true' }).then(loadAccess).catch(staffErr);
     if (b.hasAttribute('data-pwfor')) { ST.pwFor = g('data-pwfor') || null; render(); if ($('p-for')) $('p-for').focus(); return; }
     if (act === 'close') closeSide();
     if (act === 'more') { ST.limit += PAGE; load(true); }
     if (act === 'copyall') copyAll(ST.open.r);
     if (act === 'custmsg') customerMsg(ST.open.r);
+    if (act === 'mailagain') mailAgain();
     if (act === 'qr') downloadQr();
     if (act === 'clear') clearTest();
     if (act === 'profile') { ST.panel = 'profile'; drawSide(); $('x-close').focus(); }
