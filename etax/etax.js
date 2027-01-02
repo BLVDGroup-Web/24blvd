@@ -25,14 +25,14 @@
       fix_photo: 'เรามีรูปบิลของคุณแล้ว แนบรูปใหม่เฉพาะเมื่อรูปเดิมไม่ชัดหรือไม่ถูกต้อง', fix_send: 'ส่งข้อมูลที่แก้ไข', fix_done: 'ส่งการแก้ไขแล้ว',
       fix_gone: 'ลิงก์นี้ใช้ไม่ได้แล้ว', fix_gone_text: 'อาจส่งการแก้ไขไปแล้ว หรือเกิน {fix} ชั่วโมงที่กำหนด หากมีคำถามกรุณาติดต่อพนักงาน', fix_expired: 'ลิงก์นี้ใช้ไปแล้วหรือเกินกำหนดแล้ว กรุณาติดต่อพนักงาน',
       agree: 'ข้อมูลข้างต้นถูกต้อง ยอมรับเงื่อนไข และยินยอมให้ {seller} ใช้ข้อมูลและรูปบิลนี้เพื่อออกใบกำกับภาษี',
-      send: 'ส่งคำขอ', sending: 'กำลังส่ง…', done: 'ส่งคำขอแล้ว', ref: 'เลขอ้างอิง', done_text: 'พนักงานจะตรวจสอบบิล แล้วส่งใบกำกับภาษีไปที่ {email} หากข้อมูลไม่ชัดเจน เราจะติดต่อกลับ',
+      privacy: 'ความเป็นส่วนตัว', send: 'ส่งคำขอ', sending: 'กำลังส่ง…', done: 'ส่งคำขอแล้ว', ref: 'เลขอ้างอิง', done_text: 'พนักงานจะตรวจสอบบิล แล้วส่งใบกำกับภาษีไปที่ {email} หากข้อมูลไม่ชัดเจน เราจะติดต่อกลับ',
       keep: 'หากยังมีบิลกระดาษอยู่ กรุณาเก็บไว้จนกว่าจะได้รับใบกำกับภาษี', again: 'ส่งบิลอีกใบ', f_bill: 'บิล', f_total: 'ยอดรวม', f_name: 'ออกในนาม', baht: 'บาท',
       closed: 'ยังไม่เปิดรับคำขอ', closed_text: 'แบบฟอร์มนี้ยังไม่เปิดใช้งาน กรุณาสอบถามพนักงาน', load_fail: 'เปิดแบบฟอร์มไม่ได้', load_text: 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง', retry: 'ลองอีกครั้ง',
       e_fix: 'กรุณาแก้ไขช่องที่แจ้งไว้ แล้วส่งอีกครั้ง',
       invalid_photo: 'กรุณาแนบรูปบิล', photo_bad: 'เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่ หรือเลือกไฟล์ JPG หรือ PNG', invalid_receipt_no: 'กรอกเลขที่บิลตามที่พิมพ์ในบิล', invalid_receipt_date: 'เลือกวันที่ในบิล',
       bill_in_future: 'วันที่ในบิลเป็นวันในอนาคต กรุณาตรวจสอบ', bill_too_old: 'บิลนี้เกิน {n} วันแล้ว กรุณาติดต่อพนักงาน', invalid_total: 'กรอกยอดรวมเป็นตัวเลข เช่น 1,250.00',
       invalid_name: 'กรอกชื่อที่จะแสดงในใบกำกับภาษี', invalid_tax_id: 'เลข 13 หลักไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', invalid_person_id: 'เลขบัตรประชาชนไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', invalid_branch: 'กรอกเลขที่สาขา เช่น 00001',
-      invalid_address: 'กรอกที่อยู่ให้ครบ', invalid_postcode: 'รหัสไปรษณีย์ไม่ถูกต้อง', invalid_email: 'อีเมลไม่ถูกต้อง', invalid_phone: 'กรอกเบอร์โทรที่ติดต่อได้', invalid_agree: 'กรุณายืนยันข้อมูลและยอมรับเงื่อนไข',
+      invalid_address: 'กรอกที่อยู่ให้ครบ', invalid_postcode: 'รหัสไปรษณีย์ไม่ถูกต้อง', invalid_email: 'อีเมลไม่ถูกต้อง', invalid_phone: 'กรอกเบอร์โทรที่ติดต่อได้', invalid_cond: 'กรุณาติ๊กเพื่อยอมรับเงื่อนไขนี้', invalid_agree: 'กรุณายืนยันข้อมูลและยอมรับเงื่อนไข',
       form_closed: 'แบบฟอร์มปิดแล้ว กรุณาสอบถามพนักงาน', too_many: 'มีการส่งหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่ หรือแจ้งพนักงาน', photo_failed: 'ส่งรูปไม่สำเร็จ กรุณากดส่งอีกครั้ง',
       offline: 'เชื่อมต่อไม่ได้ ข้อมูลที่กรอกยังอยู่ กรุณากดส่งอีกครั้ง', server_error: 'ระบบขัดข้อง กรุณากดส่งอีกครั้ง หรือแจ้งพนักงาน'
     },
@@ -51,14 +51,14 @@
       fix_photo: 'We already have your bill photo. Add a new one only if the first wasn’t clear or correct.', fix_send: 'Send correction', fix_done: 'Correction sent',
       fix_gone: 'This link no longer works', fix_gone_text: 'Your correction may already be in, or the {fix} hours have passed. If you have a question, please ask our staff.', fix_expired: 'This link has been used or its time has passed. Please contact our staff.',
       agree: 'These details are correct, I accept the conditions, and {seller} may use them and the bill photo to issue my tax invoice.',
-      send: 'Send request', sending: 'Sending…', done: 'Request sent', ref: 'Reference', done_text: 'Our staff will check your bill, then send the tax invoice to {email}. If anything isn’t clear, we’ll contact you.',
+      privacy: 'Privacy', send: 'Send request', sending: 'Sending…', done: 'Request sent', ref: 'Reference', done_text: 'Our staff will check your bill, then send the tax invoice to {email}. If anything isn’t clear, we’ll contact you.',
       keep: 'If you still have the paper bill, please keep it until your tax invoice arrives.', again: 'Send another bill', f_bill: 'Bill', f_total: 'Total', f_name: 'Issued to', baht: 'THB',
       closed: 'Not open yet', closed_text: 'This form isn’t open right now. Please ask our staff.', load_fail: 'The form didn’t load', load_text: 'Check your connection and try again.', retry: 'Try again',
       e_fix: 'Please fix the marked boxes, then send again.',
       invalid_photo: 'Add a photo of your bill.', photo_bad: 'We can’t open that photo. Take a new one, or choose a JPG or PNG.', invalid_receipt_no: 'Enter the number printed on the bill.', invalid_receipt_date: 'Choose the date on the bill.',
       bill_in_future: 'That date is in the future. Please check it.', bill_too_old: 'This bill is more than {n} days old. Please contact our staff.', invalid_total: 'Enter the total as a number, like 1,250.00.',
       invalid_name: 'Enter the name to show on the invoice.', invalid_tax_id: 'That 13-digit number isn’t valid. Please check it.', invalid_person_id: 'That ID number isn’t valid. Please check it.', invalid_branch: 'Enter the branch number, like 00001.',
-      invalid_address: 'Enter the full address.', invalid_postcode: 'That postcode doesn’t look right.', invalid_email: 'That email doesn’t look right.', invalid_phone: 'Enter a phone number we can reach you on.', invalid_agree: 'Please confirm your details and accept the conditions.',
+      invalid_address: 'Enter the full address.', invalid_postcode: 'That postcode doesn’t look right.', invalid_email: 'That email doesn’t look right.', invalid_phone: 'Enter a phone number we can reach you on.', invalid_cond: 'Please tick to accept this condition.', invalid_agree: 'Please confirm your details and accept the conditions.',
       form_closed: 'The form has just closed. Please ask our staff.', too_many: 'Too many requests from this connection. Wait a while and try again, or tell our staff.', photo_failed: 'The photo didn’t go through. Please press send again.',
       offline: 'No connection. Your details are still here: press send again.', server_error: 'Something went wrong. Press send again, or tell our staff.'
     }
@@ -72,7 +72,7 @@
   function t(k, v) { var s = W[lang][k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
 
   var S = { form: null, list: [], today: '', view: 'load', photo: null, busy: false, errs: {}, alert: '', sent: null, lastSend: null,
-    f: { venue: '', receipt_no: '', receipt_date: '', total: '', buyer_type: 'company', name: '', tax_id: '', office: 'head', branch: '', address: '', postcode: '', email: '', phone: '', agree: false, website: '' } };
+    f: { venue: '', receipt_no: '', receipt_date: '', total: '', buyer_type: 'company', name: '', tax_id: '', office: 'head', branch: '', address: '', postcode: '', email: '', phone: '', cond: false, agree: false, website: '' } };
   function setVenue(id) {
     S.f.venue = id;
     S.form = S.list.filter(function (v) { return v.venue === id; })[0] ||       // nothing chosen yet: the widest limit, so no date is refused too early
@@ -103,6 +103,10 @@
       '<' + tag + ' id="' + id + '" data-f="' + name + '" aria-required="true" ' + attrs + ' aria-describedby="e-' + name + (opt.hint ? ' h-' + name : '') + '"' + (err ? ' aria-invalid="true"' : '') +
       (opt.area ? '>' + esc(v) + '</textarea>' : ' value="' + esc(v) + '">') +
       (opt.hint ? '<small id="h-' + name + '">' + esc(opt.hint) + '</small>' : '') + '<p class="f-err" id="e-' + name + '">' + esc(err || '') + '</p></div>';
+  }
+  // one condition with its own tick box; every one must be ticked
+  function tick(name, text) {
+    return '<label class="check"><input type="checkbox" id="f-' + name + '" data-f="' + name + '" aria-required="true" aria-describedby="e-' + name + '"' + (S.f[name] ? ' checked' : '') + '><span>' + esc(text) + STAR + '</span></label><p class="f-err" id="e-' + name + '">' + esc(S.errs[name] || '') + '</p>';
   }
   function choice(name, legend, opts, cls, attrs) {
     return '<fieldset class="choice' + (cls ? ' ' + cls : '') + '"' + (attrs || '') + '><legend>' + esc(legend) + STAR + '</legend>' + opts.map(function (o) {
@@ -153,10 +157,10 @@
       box('total', t('total'), 'inputmode="decimal" maxlength="15" autocomplete="off" placeholder="0.00"') + '</div></section>' +
       '<section class="step"><h2><span class="num">02</span>' + esc(t('s2')) + '</h2>' + choice('buyer_type', t('buyer_type'), [['company', t('company')], ['person', t('person')]]) + '<div id="buyer">' + buyerBox() + '</div></section>' +
       '<section class="step"><h2><span class="num">03</span>' + esc(t('s3')) + '</h2>' +
-      '<div class="conditions"><h3>' + esc(t('cond')) + '</h3><p>' + esc(t(S.form.max_days ? 'c1' : 'c1_today', w)) + '</p></div>' +
-      '<label class="check"><input type="checkbox" id="f-agree" data-f="agree" aria-describedby="e-agree"' + (S.f.agree ? ' checked' : '') + '><span>' + esc(t('agree', w)) + STAR + '</span></label><p class="f-err" id="e-agree" style="margin-top:8px">' + esc(S.errs.agree || '') + '</p>' +
+      '<div class="conditions"><h3>' + esc(t('cond')) + '</h3>' + tick('cond', t(S.form.max_days ? 'c1' : 'c1_today', w)) + tick('agree', t('agree', w)) + '</div>' +
       '<div class="hp" aria-hidden="true"><label>Website<input data-f="website" tabindex="-1" autocomplete="off"></label></div>' +
-      '<div id="alert" role="alert">' + alertHtml() + '</div><button class="btn" id="send" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(t(S.busy ? 'sending' : FIX ? 'fix_send' : 'send')) + '</button></section></form>');
+      '<div id="alert" role="alert">' + alertHtml() + '</div><button class="btn" id="send" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(t(S.busy ? 'sending' : FIX ? 'fix_send' : 'send')) + '</button>' +
+      '<p class="privacy-link"><a href="/etax/privacy/?lang=' + lang + '" target="_blank" rel="noopener">' + esc(t('privacy')) + '</a></p></section></form>');
   }
   function alertHtml() { return S.alert ? '<div class="alert">' + esc(S.alert) + '</div>' : ''; }
   function drawAlert() { var a = document.getElementById('alert'); if (a) a.innerHTML = alertHtml(); }
@@ -204,11 +208,12 @@
       case 'postcode': return /^\d{5}$/.test(v) ? '' : t('invalid_postcode');
       case 'email': return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : t('invalid_email');
       case 'phone': return /^[0-9+() -]{6,25}$/.test(v) ? '' : t('invalid_phone');
+      case 'cond': return f.cond ? '' : t('invalid_cond');
       case 'agree': return f.agree ? '' : t('invalid_agree');
     }
     return '';
   }
-  var ORDER = ['venue', 'photo', 'receipt_no', 'receipt_date', 'total', 'name', 'tax_id', 'branch', 'address', 'postcode', 'phone', 'email', 'agree'];
+  var ORDER = ['venue', 'photo', 'receipt_no', 'receipt_date', 'total', 'name', 'tax_id', 'branch', 'address', 'postcode', 'phone', 'email', 'cond', 'agree'];
   function focusOn(name) {
     var el = document.getElementById('f-' + name); if (!el) return;
     el.focus({ preventScroll: true }); (el.closest('.field, .photo, .check, .venue-box') || el).scrollIntoView({ block: 'center' });
@@ -276,7 +281,7 @@
     }
     if (act === 'reload') load();
     if (act === 'again') {                                          // next bill for the same buyer: keep who, clear the bill
-      S.photo = null; S.errs = {}; S.alert = ''; S.lastSend = null; S.f.receipt_no = S.f.receipt_date = S.f.total = ''; S.f.agree = false;
+      S.photo = null; S.errs = {}; S.alert = ''; S.lastSend = null; S.f.receipt_no = S.f.receipt_date = S.f.total = ''; S.f.cond = S.f.agree = false;
       S.view = 'form'; render(); toTop();
     }
   });

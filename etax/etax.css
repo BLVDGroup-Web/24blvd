@@ -57,7 +57,20 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .fix-box h3 { color: var(--gold); }
 .fix-box .what { font-size: 19px; font-weight: 600; margin: 8px 0 10px; overflow-wrap: anywhere; }
 html[lang="th"] #app .conditions h3 { font-size: 18px; }
-.conditions h3 + p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
+.conditions .check { margin-top: 14px; line-height: 1.5; }
+.conditions .f-err:not(:empty) { margin: 6px 0 0 36px; }
+.privacy-link { margin: 14px 0 0; text-align: center; font-size: 14px; }
+.privacy-link a { display: inline-block; padding: 8px 12px; color: var(--dim); text-underline-offset: 4px; }
+
+/* the privacy page */
+.et-doc { max-width: 680px; padding-bottom: 56px; }
+.et-doc h2 { margin: 36px 0 10px; font-size: 30px; }
+html[lang="th"] .et-doc h2 { font-size: 22px; line-height: 1.4; }
+.et-doc p, .et-doc li { line-height: 1.6; }
+.et-doc p { margin: 0 0 12px; }
+.et-doc ul { margin: 0 0 12px; padding-left: 1.2em; display: grid; gap: 6px; }
+.et-doc .facts dd { max-width: 68%; }
+.et-doc .facts dt { font: inherit; letter-spacing: 0; text-transform: none; color: inherit; padding: 0; }
 
 .sent-facts dd { overflow-wrap: anywhere; }
 
