@@ -9,13 +9,13 @@
 
   var W = {
     th: {
-      title: 'ขอใบกำกับภาษี', label: 'ใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax)', intro: 'กรอกข้อมูลและแนบรูปบิล พนักงานจะตรวจสอบและส่งใบกำกับภาษีให้ทางอีเมล',
+      title: 'ขอใบกำกับภาษี', title_a: 'ขอ', title_b: 'ใบกำกับภาษี', label: 'ใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax)', intro: 'กรอกข้อมูลและแนบรูปบิล พนักงานจะตรวจสอบและส่งใบกำกับภาษีให้ทางอีเมล',
       seller: 'สำหรับบิลของ {venue} ออกโดย {seller}', test: 'โหมดทดสอบ: คำขอที่ส่งตอนนี้ใช้ทดสอบเท่านั้น จะไม่มีการออกใบกำกับภาษี',
-      s1: 'บิลของคุณ', s2: 'ข้อมูลผู้ซื้อ', s3: 'ส่งคำขอ',
+      s1: 'บิลของคุณ', s2: 'ข้อมูลลูกค้า', s3: 'ส่งคำขอ',
       take: 'ถ่ายรูปบิล', pick: 'เลือกรูปจากเครื่อง', retake: 'ถ่ายใหม่', photo_hint: 'ถ่ายให้เห็นทั้งใบ อ่านเลขที่บิล วันที่ และยอดรวมได้ชัด', photo_alt: 'รูปบิลที่แนบ', reading: 'กำลังเปิดรูป…',
       receipt_no: 'เลขที่บิล / ใบเสร็จ', receipt_date: 'วันที่ในบิล', date_hint: 'ย้อนหลังได้ไม่เกิน {n} วัน', date_today: 'เฉพาะบิลของวันนี้', total: 'ยอดรวมในบิล (บาท)',
-      buyer_type: 'ออกใบกำกับภาษีในนาม', company: 'บริษัท / นิติบุคคลไทย', person: 'บุคคลธรรมดา / ผู้ซื้อต่างประเทศ',
-      c_name: 'ชื่อบริษัท (ตามที่จดทะเบียน)', p_name: 'ชื่อ-นามสกุล หรือชื่อผู้ซื้อ', c_tax: 'เลขประจำตัวผู้เสียภาษี (13 หลัก)', p_tax: 'เลขบัตรประชาชนหรือพาสปอร์ต (ไม่บังคับ)', p_tax_hint: 'กรอกหากต้องการให้แสดงในใบกำกับภาษี',
+      buyer_type: 'ออกใบกำกับภาษีในนาม', company: 'บริษัท / นิติบุคคลไทย', person: 'บุคคลธรรมดา',
+      c_name: 'ชื่อบริษัท (ตามที่จดทะเบียน)', p_name: 'ชื่อ-นามสกุล', c_tax: 'เลขประจำตัวผู้เสียภาษี (13 หลัก)', p_tax: 'เลขบัตรประชาชน 13 หลัก (ไม่บังคับ)', p_tax_hint: 'กรอกหากต้องการให้แสดงในใบกำกับภาษี',
       branch: 'สำนักงาน', head: 'สำนักงานใหญ่', branch_opt: 'สาขา', branch_no: 'เลขที่สาขา (ตัวเลขไม่เกิน 5 หลัก)',
       address: 'ที่อยู่ (ตามที่ต้องการให้แสดงในใบกำกับภาษี)', postcode: 'รหัสไปรษณีย์', email: 'อีเมลสำหรับรับใบกำกับภาษี', phone: 'เบอร์โทร (ไม่บังคับ)',
       agree: 'ข้อมูลข้างต้นถูกต้อง และยินยอมให้ {seller} ใช้ข้อมูลและรูปบิลนี้เพื่อออกใบกำกับภาษี',
@@ -32,13 +32,13 @@
       offline: 'เชื่อมต่อไม่ได้ ข้อมูลที่กรอกยังอยู่ กรุณากดส่งอีกครั้ง', server_error: 'ระบบขัดข้อง กรุณากดส่งอีกครั้ง หรือแจ้งพนักงาน'
     },
     en: {
-      title: 'Tax invoice', label: 'e-Tax invoice request', intro: 'Add your details and a photo of your bill. Our staff check it and email your tax invoice.',
+      title: 'Tax invoice', title_a: 'Tax', title_b: 'invoice.', label: 'e-Tax invoice request', intro: 'Add your details and a photo of your bill. Our staff check it and email your tax invoice.',
       seller: 'For {venue} bills, issued by {seller}', test: 'Test mode: requests sent now are only for testing. No tax invoice will be issued.',
-      s1: 'Your bill', s2: 'Buyer', s3: 'Send',
+      s1: 'Your bill', s2: 'Guest Information', s3: 'Send',
       take: 'Take a photo of the bill', pick: 'Choose a photo', retake: 'Take it again', photo_hint: 'Show the whole bill. The bill number, date and total must be easy to read.', photo_alt: 'Your bill photo', reading: 'Opening the photo…',
       receipt_no: 'Bill / receipt number', receipt_date: 'Date on the bill', date_hint: 'Up to {n} days ago', date_today: 'Today’s bills only', total: 'Total on the bill (THB)',
-      buyer_type: 'Issue the tax invoice to', company: 'Thai company', person: 'Person or overseas buyer',
-      c_name: 'Registered company name', p_name: 'Name', c_tax: 'Tax ID (13 digits)', p_tax: 'Thai ID or passport number (optional)', p_tax_hint: 'Add it if you want it shown on the tax invoice.',
+      buyer_type: 'Issue the tax invoice to', company: 'Thai company', person: 'Person',
+      c_name: 'Registered company name', p_name: 'Full name', c_tax: 'Tax ID (13 digits)', p_tax: 'Thai ID number (13 digits, optional)', p_tax_hint: 'Add it if you want it shown on the tax invoice.',
       branch: 'Office', head: 'Head office', branch_opt: 'Branch', branch_no: 'Branch number (up to 5 digits)',
       address: 'Address (as it should appear on the invoice)', postcode: 'Postcode', email: 'Email for the tax invoice', phone: 'Phone (optional)',
       agree: 'These details are correct, and {seller} may use them and the bill photo to issue my tax invoice.',
@@ -79,7 +79,8 @@
       '<button class="pill" type="button" data-act="lang" lang="' + (lang === 'th' ? 'en' : 'th') + '">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button></div></header><main>' + inner + '</main>';
   }
   function toTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
-  function hero(h, p) { return '<section class="et-hero"><span class="label">' + esc(t('label')) + '</span><h1>' + esc(h) + '</h1><p class="tag">' + p + '</p></section>'; }
+  function hero(h, p) {                                            // h and p are HTML: escape what goes in
+    return '<section class="et-hero"><span class="label">' + esc(t('label')) + '</span><h1>' + h + '</h1><p class="tag">' + p + '</p></section>'; }
   // one box: label, input, hint, error
   function box(name, label, attrs, opt) {
     opt = opt || {};
@@ -104,18 +105,18 @@
     var co = S.f.buyer_type === 'company';
     return '<div class="fields two">' +
       box('name', t(co ? 'c_name' : 'p_name'), 'autocomplete="' + (co ? 'organization' : 'name') + '" maxlength="200"', { wide: true }) +
-      box('tax_id', t(co ? 'c_tax' : 'p_tax'), (co ? 'inputmode="numeric" maxlength="20"' : 'maxlength="30"') + ' autocomplete="off" spellcheck="false"', { wide: true, hint: co ? '' : t('p_tax_hint') }) + '</div>' +
+      box('tax_id', t(co ? 'c_tax' : 'p_tax'), 'inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false"', { wide: true, hint: co ? '' : t('p_tax_hint') }) + '</div>' +
       (co ? '<div style="margin-top:14px">' + choice('office', t('branch'), [['head', t('head')], ['branch', t('branch_opt')]]) + '</div>' +
         (S.f.office === 'branch' ? '<div class="fields" style="margin-bottom:14px">' + box('branch', t('branch_no'), 'inputmode="numeric" maxlength="5" autocomplete="off" placeholder="00001"') + '</div>' : '') : '<div style="height:14px"></div>') +
       '<div class="fields two">' + box('address', t('address'), 'rows="3" maxlength="500" autocomplete="street-address"', { area: true, wide: true }) +
-      box('postcode', t('postcode'), (co ? 'inputmode="numeric" ' : '') + 'maxlength="10" autocomplete="postal-code"') +
+      box('postcode', t('postcode'), 'inputmode="numeric" maxlength="10" autocomplete="postal-code"') +
       box('phone', t('phone'), 'type="tel" maxlength="25" autocomplete="tel"') +
       box('email', t('email'), 'type="email" maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false"', { wide: true }) + '</div>';
   }
   function render() {
     if (S.view === 'load') return shell('<p class="loading">…</p>');
-    if (S.view === 'fail') return shell(hero(t('load_fail'), esc(t('load_text'))) + '<button class="btn" type="button" data-act="reload">' + esc(t('retry')) + '</button>');
-    if (S.view === 'closed') return shell(hero(t('closed'), esc(t('closed_text'))));
+    if (S.view === 'fail') return shell(hero(esc(t('load_fail')), esc(t('load_text'))) + '<button class="btn" type="button" data-act="reload">' + esc(t('retry')) + '</button>');
+    if (S.view === 'closed') return shell(hero(esc(t('closed')), esc(t('closed_text'))));
     var w = words(), test = S.form.mode === 'test' ? '<p class="test-note" role="note">' + esc(t('test')) + '</p>' : '';
     if (S.view === 'sent') {
       var r = S.sent, row = function (a, b) { return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; };
@@ -125,7 +126,7 @@
         '<button class="btn ghost" type="button" data-act="again">' + esc(t('again')) + '</button></section>');
       return;
     }
-    shell(hero(t('title'), esc(t('intro')) + '<br><span class="dim">' + esc(t('seller', w)) + '</span>') + test +
+    shell(hero(esc(t('title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t('title_b')) + '</em>', esc(t('intro')) + '<span class="seller">' + esc(t('seller', w)) + '</span>') + test +
       '<form id="form" novalidate style="margin-top:20px"><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2><div class="photo" id="photo">' + photoBox() + '</div>' +
       '<div class="fields two">' + box('receipt_no', t('receipt_no'), 'maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"', { wide: true }) +
       box('receipt_date', t('receipt_date'), 'type="date" min="' + daysBefore(today(), S.form.max_days) + '" max="' + today() + '"', { hint: S.form.max_days ? t('date_hint', w) : t('date_today') }) +
@@ -167,7 +168,7 @@
 
   // ---------- checks ----------
   function check(name) {
-    var f = S.f, co = f.buyer_type === 'company', v = X.arabic(f[name]).trim(), id;
+    var f = S.f, co = f.buyer_type === 'company', v = X.arabic(f[name]).trim();
     switch (name) {
       case 'photo': return S.photo ? '' : t('invalid_photo');
       case 'receipt_no': return /[0-9A-Za-z\u0E00-\u0E7F]/.test(v) ? '' : t('invalid_receipt_no');
@@ -175,12 +176,10 @@
       case 'total': return X.amount(v) ? '' : t('invalid_total');
       case 'name': return v.length >= 2 ? '' : t('invalid_name');
       case 'tax_id':
-        if (co) return X.taxIdOk(v) ? '' : t('invalid_tax_id');
-        id = v.replace(/[\s-]/g, '');
-        return !id || (/^\d{13}$/.test(id) ? X.taxIdOk(id) : /^[0-9A-Za-z./]{5,30}$/.test(id)) ? '' : t('invalid_person_id');
+        return X.taxIdOk(v) || (!co && !v) ? '' : t(co ? 'invalid_tax_id' : 'invalid_person_id');
       case 'branch': return !co || f.office === 'head' || /^\d{1,5}$/.test(v) ? '' : t('invalid_branch');
       case 'address': return v.length >= 8 ? '' : t('invalid_address');
-      case 'postcode': return (co ? /^\d{5}$/ : /^[0-9A-Za-z -]{3,10}$/).test(v) ? '' : t('invalid_postcode');
+      case 'postcode': return /^\d{5}$/.test(v) ? '' : t('invalid_postcode');
       case 'email': return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : t('invalid_email');
       case 'phone': return !v || /^[0-9+() -]{6,25}$/.test(v) ? '' : t('invalid_phone');
       case 'agree': return f.agree ? '' : t('invalid_agree');
