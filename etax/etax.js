@@ -202,7 +202,8 @@
       case 'total': return X.amount(v) ? '' : t('invalid_total');
       case 'name': return v.length >= 2 ? '' : t('invalid_name');
       case 'tax_id':
-        return X.taxIdOk(v) ? '' : t(co ? 'invalid_tax_id' : 'invalid_person_id');
+        // Test mode takes any 13 digits, for practice; a venue that is On needs a real number (the server checks the same)
+        return X.taxIdOk(v) || S.form.mode === 'test' && X.digits(v).length === 13 ? '' : t(co ? 'invalid_tax_id' : 'invalid_person_id');
       case 'branch': return !co || f.office === 'head' || /^\d{1,5}$/.test(v) ? '' : t('invalid_branch');
       case 'address': return v.length >= 8 ? '' : t('invalid_address');
       case 'postcode': return /^\d{5}$/.test(v) ? '' : t('invalid_postcode');
