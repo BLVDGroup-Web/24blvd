@@ -123,6 +123,13 @@ html[lang="th"] #app .et-drawer h2, .et-drawer h2 { font-family: var(--body); fo
 .et-set { display: grid; gap: 16px; }
 @media (min-width: 900px) { .et-set { grid-template-columns: 1fr 1fr; align-items: start; } .et-set .wide { grid-column: 1 / -1; } }
 .et-set .card { gap: 14px; }
+.et-share > div { display: grid; gap: 14px; align-content: start; justify-items: start; }
+@media (min-width: 700px) { .et-set .et-share { grid-template-columns: 1fr auto; gap: 32px; } }
+.et-col { display: grid; gap: 16px; }
+html:not([lang=th]) .et-share h3 { line-height: 1.05; }
+.et-each { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.et-each h2 { margin: 0; }
+.et-each select { width: auto; min-width: 220px; }
 .et-set h3 { margin: 0; }
 .et-set .seg { margin: 0; }
 .et-link { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }

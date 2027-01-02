@@ -25,10 +25,10 @@
       waiting: 'Waiting for the customer until {until}.', waiting_mail: 'Email sent {at}.', waiting_none: 'No email sent yet.', late: 'Time passed', late_text: 'The customer didn’t correct this by {until}. No tax invoice will be issued.', corrected: 'Corrected', ev_corrected: 'Customer corrected', ev_nothing: 'nothing changed', ev_emailed: 'Email sent to {to}', ev_email_failed: 'Email to {to} failed', d_photo: 'Bill photo',
       msg_th: 'เรียนคุณลูกค้า เรื่องคำขอใบกำกับภาษีเลขที่ {ref} (บิล {bill})\nข้อมูลที่ต้องแก้ไข: {note}\nกรุณาแก้ไขภายในวันที่ {by} ที่ลิงก์นี้ (มีข้อมูลเดิมอยู่แล้ว) {link}\nหากไม่แก้ไขภายในกำหนด จะไม่สามารถออกใบกำกับภาษีได้', msg_en: 'Hello, about your tax invoice request {ref} (bill {bill}).\nWhat to correct: {note}\nPlease correct it by {by} here (your details are already filled in): {link}\nAfter that date we can’t issue the tax invoice.',
       e_changed: 'Someone else just changed this request. Here is the latest version.', e_already: 'This bill already has an e-Tax invoice under another request. Check the duplicate first.', e_used: 'That e-Tax number is already used on another request.', e_no: 'Enter the e-Tax invoice number.', e_note: 'Write a short note so the team knows why.', e_note_cust: 'Write what’s incorrect, so the customer knows what to correct.', e_any: 'Something went wrong. Please try again.', e_net: 'Connection problem. Please try again.',
-      link_h: 'One link for all venues', link_text: 'Send it in LINE or WhatsApp, or print the QR. The customer chooses the venue on the bill. Once a venue is On, customers see only the venues that are On.', try_form: 'Try the {name} form', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
+      set_h: 'e-Tax settings', venue_h: 'Settings for each venue', link_h: 'One QR and link for all venues', link_text: 'Every venue uses this same QR and link. Print the QR, or send the link in LINE or WhatsApp. The customer chooses the venue on the bill. Once a venue is On, customers see only the venues that are On.', try_form: 'Try the {name} form', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
       form_h: '{name} form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
-      clear_h: 'Test requests', clear_text: 'Delete this venue’s requests marked Test, with their photos. Real requests stay.', clear: 'Delete test requests', clear_sure: 'Tap again to delete', cleared: '{n} test requests deleted.',
-      acc_h: 'Who can see requests', acc_text: 'The owner, this venue’s Admins and staff with e-Tax ticked. Set it for each person in Staff accounts.', acc_open: 'Open Staff accounts',
+      clear_h: 'Test requests', clear_text: 'Delete the {name} requests marked Test, with their photos. Real requests stay.', clear: 'Delete test requests', clear_sure: 'Tap again to delete', cleared: '{n} test requests deleted.',
+      acc_h: 'Who can see requests', acc_text: 'The owner, each venue’s Admins and staff with e-Tax ticked. Set it for each person in Staff accounts.', acc_open: 'Open Staff accounts',
       a_weak_password: 'Use a stronger password of at least 8 characters.',
       change_pass: 'Change password', new_pass: 'New password (8+ characters)', again_pass: 'Type it again', save_pass: 'Save new password', pass_short: 'Use at least 8 characters.', pass_diff: 'The two passwords don’t match.', pass_saved: 'New password saved.'
     },
@@ -46,10 +46,10 @@
       save: 'บันทึกสถานะ', saving: 'กำลังบันทึก…', saved: '{ref} เปลี่ยนเป็น: {status}', history: 'ประวัติ', ev_sent: 'ลูกค้าส่งคำขอ', ev_edit: 'แก้ไข', customer_msg: 'คัดลอกข้อความส่งลูกค้า', email_again: 'ส่งอีเมลอีกครั้ง', mailed: 'ปฏิเสธ {ref} แล้ว ส่งอีเมลไปที่ {to}', mail_failed: 'ปฏิเสธ {ref} แล้ว แต่ส่งอีเมลไม่สำเร็จ กรุณาคัดลอกข้อความส่งลูกค้าเอง', mail_ok: 'ส่งอีเมลไปที่ {to} แล้ว', mail_no: 'ส่งอีเมลไม่สำเร็จ กรุณาคัดลอกข้อความส่งลูกค้าเอง', too_many_emails: 'วันนี้ส่งอีเมลถึงลูกค้ารายนี้ครบ 5 ครั้งแล้ว กรุณาโทรหรือคัดลอกข้อความแทน',
       waiting: 'รอลูกค้าแก้ไขถึงวันที่ {until}', waiting_mail: 'ส่งอีเมลเมื่อ {at}', waiting_none: 'ยังไม่ได้ส่งอีเมล', late: 'เกินกำหนด', late_text: 'ลูกค้าไม่ได้แก้ไขภายในวันที่ {until} จะไม่ออกใบกำกับภาษี', corrected: 'แก้ไขแล้ว', ev_corrected: 'ลูกค้าแก้ไข', ev_nothing: 'ไม่มีการเปลี่ยนแปลง', ev_emailed: 'ส่งอีเมลไปที่ {to}', ev_email_failed: 'ส่งอีเมลไปที่ {to} ไม่สำเร็จ', d_photo: 'รูปบิล',
       e_changed: 'มีคนเพิ่งเปลี่ยนคำขอนี้ นี่คือข้อมูลล่าสุด', e_already: 'บิลนี้ออก e-Tax ไปแล้วในคำขออื่น กรุณาตรวจสอบรายการซ้ำก่อน', e_used: 'เลข e-Tax นี้ใช้กับคำขออื่นแล้ว', e_no: 'กรอกเลขที่ใบกำกับภาษี e-Tax', e_note: 'เขียนหมายเหตุสั้น ๆ ให้ทีมทราบเหตุผล', e_note_cust: 'เขียนว่าข้อมูลใดไม่ถูกต้อง เพื่อให้ลูกค้าทราบว่าต้องแก้ไขอะไร', e_any: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง', e_net: 'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง',
-      link_h: 'ลิงก์เดียวสำหรับทุกร้าน', link_text: 'ส่งทาง LINE หรือ WhatsApp หรือพิมพ์ QR ได้ ลูกค้าเลือกร้านที่ออกบิลเอง เมื่อมีร้านที่เปิดใช้งานแล้ว ลูกค้าจะเห็นเฉพาะร้านที่เปิด', try_form: 'ลองแบบฟอร์ม {name}', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
+      set_h: 'ตั้งค่า e-Tax', venue_h: 'ตั้งค่าของแต่ละร้าน', link_h: 'QR และลิงก์เดียวสำหรับทุกร้าน', link_text: 'ทุกร้านใช้ QR และลิงก์เดียวกัน พิมพ์ QR หรือส่งลิงก์ทาง LINE หรือ WhatsApp ได้ ลูกค้าเลือกร้านที่ออกบิลเอง เมื่อมีร้านที่เปิดใช้งานแล้ว ลูกค้าจะเห็นเฉพาะร้านที่เปิด', try_form: 'ลองแบบฟอร์ม {name}', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
       form_h: 'แบบฟอร์ม {name}', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
-      clear_h: 'คำขอทดสอบ', clear_text: 'ลบคำขอของร้านนี้ที่มีป้าย ทดสอบ พร้อมรูป คำขอจริงไม่ถูกลบ', clear: 'ลบคำขอทดสอบ', clear_sure: 'กดอีกครั้งเพื่อลบ', cleared: 'ลบคำขอทดสอบแล้ว {n} รายการ',
-      acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบ แอดมินของร้านนี้ และพนักงานที่เลือก e-Tax ไว้ ตั้งค่าของแต่ละคนได้ที่บัญชีพนักงาน', acc_open: 'เปิดบัญชีพนักงาน',
+      clear_h: 'คำขอทดสอบ', clear_text: 'ลบคำขอของ {name} ที่มีป้าย ทดสอบ พร้อมรูป คำขอจริงไม่ถูกลบ', clear: 'ลบคำขอทดสอบ', clear_sure: 'กดอีกครั้งเพื่อลบ', cleared: 'ลบคำขอทดสอบแล้ว {n} รายการ',
+      acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบ แอดมินของแต่ละร้าน และพนักงานที่เลือก e-Tax ไว้ ตั้งค่าของแต่ละคนได้ที่บัญชีพนักงาน', acc_open: 'เปิดบัญชีพนักงาน',
       a_weak_password: 'ใช้รหัสผ่านที่คาดเดายากกว่านี้ อย่างน้อย 8 ตัว',
       change_pass: 'เปลี่ยนรหัสผ่าน', new_pass: 'รหัสผ่านใหม่ (8 ตัวขึ้นไป)', again_pass: 'พิมพ์อีกครั้ง', save_pass: 'บันทึกรหัสผ่านใหม่', pass_short: 'ใช้อย่างน้อย 8 ตัว', pass_diff: 'รหัสผ่านสองช่องไม่ตรงกัน', pass_saved: 'บันทึกรหัสผ่านใหม่แล้ว'
     }
@@ -97,10 +97,11 @@
   }
 
   // ---------- page frame ----------
+  function picker(vs, cur) { return '<select id="venue" aria-label="' + esc(t('venue')) + '">' + vs.map(function (v) { return '<option value="' + esc(v.id) + '"' + (v.id === cur ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select>'; }
   function bar(inside) {
-    var set = ST.tab === 'settings', vs = !ST.me ? [] : set ? managed() : ST.me.venues, cur = set ? setV().id : ST.venue;
+    var set = ST.tab === 'settings', vs = !ST.me || set ? [] : ST.me.venues;     // Settings has its own picker, next to the venue settings
     return '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD"><span class="logo"></span></a><div class="grow' + (vs.length > 1 ? '' : ' solo') + '">' +
-      (vs.length > 1 ? '<select id="venue" aria-label="' + esc(t('venue')) + '">' + (set ? [] : [{ id: '', name: t('all_venues') }]).concat(vs).map(function (v) { return '<option value="' + esc(v.id) + '"' + (v.id === cur ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select>'
+      (vs.length > 1 ? picker([{ id: '', name: t('all_venues') }].concat(vs), ST.venue)
         : '<span class="label">' + esc((vs[0] ? vs[0].name + ' · ' : '') + 'e-Tax') + '</span>') + '</div>' +
       '<div class="tools"><button class="pill" type="button" data-act="lang">' + (lang === 'th' ? 'EN' : 'ไทย') + '</button>' +
       '<button class="pill" type="button" data-act="' + (inside === 'none' ? 'signout">' + esc(t('signout')) : 'profile">' + esc(t('profile'))) + '</button>' + '</div></div></header>';
@@ -281,19 +282,20 @@
   function qr() { var c = window.qrcode(0, 'M'); c.addData(formLink()); c.make(); return c; }
   function openLink(url, label) { return '<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>'; }
   function linkCard() {
-    return '<div class="card"><h3>' + esc(t('link_h')) + '</h3><p class="dim">' + esc(t('link_text')) + '</p><p class="et-link">' + esc(formLink()) + '</p><div class="row"><button class="mini primary" type="button" data-copy="' + esc(formLink()) + '">' + esc(t('copy_link')) + '</button>' +
-      openLink(formLink(), t('open_form')) + '</div><div class="et-qr">' + qr().createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div><button class="mini" type="button" data-act="qr" style="justify-self:start">' + esc(t('qr_dl')) + '</button></div>';
+    return '<div class="card wide et-share"><div><h3>' + esc(t('link_h')) + '</h3><p class="dim">' + esc(t('link_text')) + '</p><p class="et-link">' + esc(formLink()) + '</p><div class="row"><button class="mini primary" type="button" data-copy="' + esc(formLink()) + '">' + esc(t('copy_link')) + '</button>' +
+      openLink(formLink(), t('open_form')) + '</div></div><div><div class="et-qr">' + qr().createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div><button class="mini" type="button" data-act="qr">' + esc(t('qr_dl')) + '</button></div></div>';
   }
   function settingsHtml() {
     var v = setV(), seg = [['off', t('off')], ['test', t('testm')], ['on', t('on')]];
-    return '<section class="panel"><h2>' + esc(t('settings')) + ' · ' + esc(v.name) + '</h2><div class="et-set">' + linkCard() +
+    return '<section class="panel"><h2>' + esc(t('set_h')) + '</h2><div class="et-set">' + linkCard() +
+      '<div class="wide et-each"><h2>' + esc(t('venue_h')) + '</h2>' + (managed().length > 1 ? picker(managed(), v.id) : '') + '</div>' +
       '<form class="card" id="set-form" novalidate><h3>' + esc(t('form_h', { name: v.name })) + '</h3><fieldset class="choice" style="margin:0"><legend>' + esc(t('mode')) + '</legend>' + seg.map(function (x) {
-        return '<label style="flex:1 1 80px"><input type="radio" name="mode" value="' + x[0] + '"' + (v.mode === x[0] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</fieldset>' + (v.mode === 'test' ? openLink(formLink(v.id), t('try_form', { name: v.name })) : '') +   // once another venue is On, the shared link leaves out venues in Test
+        return '<label style="flex:1 1 80px"><input type="radio" name="mode" value="' + x[0] + '"' + (v.mode === x[0] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</fieldset>' + (v.mode === 'test' && ST.all.some(function (x) { return x.id !== v.id && (byId(x.id) || x).mode === 'on'; }) ? openLink(formLink(v.id), t('try_form', { name: v.name })) : '') +   // once another venue is On, the shared link leaves out venues in Test
       '<label class="field" for="s-days"><span>' + esc(t('days')) + '</span><input id="s-days" type="number" min="0" max="60" inputmode="numeric" value="' + esc(v.max_days) + '" style="width:120px"></label>' +
       '<label class="field" for="s-en"><span>' + esc(t('seller_en')) + '</span><input id="s-en" maxlength="200" value="' + esc(v.seller_name) + '"></label><label class="field" for="s-th"><span>' + esc(t('seller_th')) + '</span><input id="s-th" maxlength="200" value="' + esc(v.seller_name_th) + '"></label>' +
       '<button class="btn" type="submit" style="margin:0">' + esc(t('save_set')) + '</button></form>' +
-      '<div class="card"><h3>' + esc(t('acc_h')) + '</h3><p class="dim">' + esc(t('acc_text')) + '</p><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="/book/staff/?tab=staff">' + esc(t('acc_open')) + '</a></div>' +
-      '<div class="card"><h3>' + esc(t('clear_h')) + '</h3><p class="dim">' + esc(t('clear_text')) + '</p><button class="mini danger" type="button" data-act="clear" style="justify-self:start">' + esc(t(ST.armed ? 'clear_sure' : 'clear')) + '</button></div></div></section>';
+      '<div class="et-col"><div class="card"><h3>' + esc(t('acc_h')) + '</h3><p class="dim">' + esc(t('acc_text')) + '</p><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="/book/staff/?tab=staff">' + esc(t('acc_open')) + '</a></div>' +
+      '<div class="card"><h3>' + esc(t('clear_h')) + '</h3><p class="dim">' + esc(t('clear_text', { name: v.name })) + '</p><button class="mini danger" type="button" data-act="clear" style="justify-self:start">' + esc(t(ST.armed ? 'clear_sure' : 'clear')) + '</button></div></div></div></section>';
   }
   function saveSettings() {
     var v = setV(), d = $('s-days').value.trim(), m = app.querySelector('input[name="mode"]:checked').value;
@@ -332,7 +334,7 @@
     if (id === 'pw-form') savePass();
   });
   app.addEventListener('change', function (e) {
-    if (e.target.id === 'venue' && ST.tab === 'settings') { ST.setVenue = e.target.value; ST.armed = false; render(); }
+    if (e.target.id === 'venue' && ST.tab === 'settings') { var y = window.scrollY; ST.setVenue = e.target.value; ST.armed = false; render(); window.scrollTo(0, y); $('venue').focus({ preventScroll: true }); }
     else if (e.target.id === 'venue') { ST.venue = e.target.value; ST.limit = PAGE; try { localStorage.setItem('blvd_etax_venue', ST.venue); } catch (x) {} render(); load(); }
     if (e.target.id === 'x-venue') moveVenue(e.target.value);
     if (e.target.name === 'to') { keep(); ST.open.to = e.target.value; ST.open.note = null; ST.open.msg = ''; drawSide(); var c = app.querySelector('input[name="to"]:checked'); if (c) c.focus(); }
@@ -379,7 +381,7 @@
       var vs = r.error ? [] : r.data.venues, last = null; try { last = localStorage.getItem('blvd_bk_venue'); } catch (e) {}
       return vs.filter(function (v) { return v.id === last; })[0] || vs.filter(function (v) { return v.enabled; })[0] || vs[0] || null;
     }, function () { return null; }), q(sb.rpc('etax_forms'))]).then(function (r) {
-      ST.me = r[0].data; ST.booker = r[1]; ST.all = r[2].data.venues.map(function (v) { return { id: v.venue, name: v.name }; });
+      ST.me = r[0].data; ST.booker = r[1]; ST.all = r[2].data.venues.map(function (v) { return { id: v.venue, name: v.name, mode: v.mode }; });
       if (ST.booker && ST.booker.configured) sb.from('booking_settings').select('deposit_requests').eq('venue_id', ST.booker.id).maybeSingle().then(function (x) { if (x.data && x.data.deposit_requests) { ST.payments = true; if (ST.view === 'main' && ST.tab === 'requests' && !ST.open && !ST.panel) render(); } }, function () {});
       var ids = ST.me.venues.map(function (v) { return v.id; }), saved = null; try { saved = localStorage.getItem('blvd_etax_venue'); } catch (e) {}
       if (!ids.length) return renderNone();
