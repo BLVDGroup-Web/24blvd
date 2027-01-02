@@ -25,8 +25,8 @@
       waiting: 'Waiting for the customer until {until}.', waiting_mail: 'Email sent {at}.', waiting_none: 'No email sent yet.', late: 'Time passed', late_text: 'The customer didn’t correct this by {until}. No tax invoice will be issued.', corrected: 'Corrected', ev_corrected: 'Customer corrected', ev_nothing: 'nothing changed', ev_emailed: 'Email sent to {to}', ev_email_failed: 'Email to {to} failed', d_photo: 'Bill photo',
       msg_th: 'เรียนคุณลูกค้า เรื่องคำขอใบกำกับภาษีเลขที่ {ref} (บิล {bill})\nข้อมูลที่ต้องแก้ไข: {note}\nกรุณาแก้ไขภายในวันที่ {by} ที่ลิงก์นี้ (มีข้อมูลเดิมอยู่แล้ว) {link}\nหากไม่แก้ไขภายในกำหนด จะไม่สามารถออกใบกำกับภาษีได้', msg_en: 'Hello, about your tax invoice request {ref} (bill {bill}).\nWhat to correct: {note}\nPlease correct it by {by} here (your details are already filled in): {link}\nAfter that date we can’t issue the tax invoice.',
       e_changed: 'Someone else just changed this request. Here is the latest version.', e_already: 'This bill already has an e-Tax invoice under another request. Check the duplicate first.', e_used: 'That e-Tax number is already used on another request.', e_no: 'Enter the e-Tax invoice number.', e_note: 'Write a short note so the team knows why.', e_note_cust: 'Write what’s incorrect, so the customer knows what to correct.', e_any: 'Something went wrong. Please try again.', e_net: 'Connection problem. Please try again.',
-      link_h: 'Link for {name}', link_text: 'Opens the form with {name} already chosen. Send it in LINE or WhatsApp, or print the QR.', link_all_h: 'One link for all venues', link_all_text: 'The customer chooses the venue on the bill. Only venues that are On are shown to customers.', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
-      form_h: 'Form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
+      link_h: 'One link for all venues', link_text: 'Send it in LINE or WhatsApp, or print the QR. The customer chooses the venue on the bill. Once a venue is On, customers see only the venues that are On.', try_form: 'Try the {name} form', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
+      form_h: '{name} form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
       clear_h: 'Test requests', clear_text: 'Delete this venue’s requests marked Test, with their photos. Real requests stay.', clear: 'Delete test requests', clear_sure: 'Tap again to delete', cleared: '{n} test requests deleted.',
       acc_h: 'Who can see requests', acc_text: 'The owner, this venue’s Admins and staff with e-Tax ticked. Set it for each person in Staff accounts.', acc_open: 'Open Staff accounts',
       a_weak_password: 'Use a stronger password of at least 8 characters.',
@@ -46,8 +46,8 @@
       save: 'บันทึกสถานะ', saving: 'กำลังบันทึก…', saved: '{ref} เปลี่ยนเป็น: {status}', history: 'ประวัติ', ev_sent: 'ลูกค้าส่งคำขอ', ev_edit: 'แก้ไข', customer_msg: 'คัดลอกข้อความส่งลูกค้า', email_again: 'ส่งอีเมลอีกครั้ง', mailed: 'ปฏิเสธ {ref} แล้ว ส่งอีเมลไปที่ {to}', mail_failed: 'ปฏิเสธ {ref} แล้ว แต่ส่งอีเมลไม่สำเร็จ กรุณาคัดลอกข้อความส่งลูกค้าเอง', mail_ok: 'ส่งอีเมลไปที่ {to} แล้ว', mail_no: 'ส่งอีเมลไม่สำเร็จ กรุณาคัดลอกข้อความส่งลูกค้าเอง', too_many_emails: 'วันนี้ส่งอีเมลถึงลูกค้ารายนี้ครบ 5 ครั้งแล้ว กรุณาโทรหรือคัดลอกข้อความแทน',
       waiting: 'รอลูกค้าแก้ไขถึงวันที่ {until}', waiting_mail: 'ส่งอีเมลเมื่อ {at}', waiting_none: 'ยังไม่ได้ส่งอีเมล', late: 'เกินกำหนด', late_text: 'ลูกค้าไม่ได้แก้ไขภายในวันที่ {until} จะไม่ออกใบกำกับภาษี', corrected: 'แก้ไขแล้ว', ev_corrected: 'ลูกค้าแก้ไข', ev_nothing: 'ไม่มีการเปลี่ยนแปลง', ev_emailed: 'ส่งอีเมลไปที่ {to}', ev_email_failed: 'ส่งอีเมลไปที่ {to} ไม่สำเร็จ', d_photo: 'รูปบิล',
       e_changed: 'มีคนเพิ่งเปลี่ยนคำขอนี้ นี่คือข้อมูลล่าสุด', e_already: 'บิลนี้ออก e-Tax ไปแล้วในคำขออื่น กรุณาตรวจสอบรายการซ้ำก่อน', e_used: 'เลข e-Tax นี้ใช้กับคำขออื่นแล้ว', e_no: 'กรอกเลขที่ใบกำกับภาษี e-Tax', e_note: 'เขียนหมายเหตุสั้น ๆ ให้ทีมทราบเหตุผล', e_note_cust: 'เขียนว่าข้อมูลใดไม่ถูกต้อง เพื่อให้ลูกค้าทราบว่าต้องแก้ไขอะไร', e_any: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง', e_net: 'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง',
-      link_h: 'ลิงก์สำหรับ {name}', link_text: 'เปิดแบบฟอร์มโดยเลือก {name} ไว้ให้แล้ว ส่งทาง LINE หรือ WhatsApp หรือพิมพ์ QR ได้', link_all_h: 'ลิงก์เดียวสำหรับทุกร้าน', link_all_text: 'ลูกค้าเลือกร้านที่ออกบิลเอง ลูกค้าจะเห็นเฉพาะร้านที่เปิดใช้งานแล้ว', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
-      form_h: 'แบบฟอร์ม', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
+      link_h: 'ลิงก์เดียวสำหรับทุกร้าน', link_text: 'ส่งทาง LINE หรือ WhatsApp หรือพิมพ์ QR ได้ ลูกค้าเลือกร้านที่ออกบิลเอง เมื่อมีร้านที่เปิดใช้งานแล้ว ลูกค้าจะเห็นเฉพาะร้านที่เปิด', try_form: 'ลองแบบฟอร์ม {name}', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
+      form_h: 'แบบฟอร์ม {name}', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
       clear_h: 'คำขอทดสอบ', clear_text: 'ลบคำขอของร้านนี้ที่มีป้าย ทดสอบ พร้อมรูป คำขอจริงไม่ถูกลบ', clear: 'ลบคำขอทดสอบ', clear_sure: 'กดอีกครั้งเพื่อลบ', cleared: 'ลบคำขอทดสอบแล้ว {n} รายการ',
       acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบ แอดมินของร้านนี้ และพนักงานที่เลือก e-Tax ไว้ ตั้งค่าของแต่ละคนได้ที่บัญชีพนักงาน', acc_open: 'เปิดบัญชีพนักงาน',
       a_weak_password: 'ใช้รหัสผ่านที่คาดเดายากกว่านี้ อย่างน้อย 8 ตัว',
@@ -278,21 +278,22 @@
   function customerMsg(r) { copy(t(r.lang === 'en' ? 'msg_en' : 'msg_th', { ref: r.ref, bill: r.receipt_no, note: r.staff_note, by: untilDay(r), link: formLink(r.venue_id) + '&fix=' + r.fix_token + '&lang=' + r.lang })); }
 
   // ---------- settings ----------
-  function qr(id) { var c = window.qrcode(0, 'M'); c.addData(formLink(id)); c.make(); return c; }
-  function linkCard(id, head, text) {                              // id '' = the link for all venues
-    return '<div class="card"><h3>' + esc(head) + '</h3><p class="dim">' + esc(text) + '</p><p class="et-link">' + esc(formLink(id)) + '</p><div class="row"><button class="mini primary" type="button" data-copy="' + esc(formLink(id)) + '">' + esc(t('copy_link')) + '</button>' +
-      '<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none" href="' + esc(formLink(id)) + '" target="_blank" rel="noopener">' + esc(t('open_form')) + '</a></div><div class="et-qr">' + qr(id).createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div><button class="mini" type="button" data-qr="' + esc(id) + '" style="justify-self:start">' + esc(t('qr_dl')) + '</button></div>';
+  function qr() { var c = window.qrcode(0, 'M'); c.addData(formLink()); c.make(); return c; }
+  function openLink(url, label) { return '<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>'; }
+  function linkCard() {
+    return '<div class="card"><h3>' + esc(t('link_h')) + '</h3><p class="dim">' + esc(t('link_text')) + '</p><p class="et-link">' + esc(formLink()) + '</p><div class="row"><button class="mini primary" type="button" data-copy="' + esc(formLink()) + '">' + esc(t('copy_link')) + '</button>' +
+      openLink(formLink(), t('open_form')) + '</div><div class="et-qr">' + qr().createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div><button class="mini" type="button" data-act="qr" style="justify-self:start">' + esc(t('qr_dl')) + '</button></div>';
   }
   function settingsHtml() {
     var v = setV(), seg = [['off', t('off')], ['test', t('testm')], ['on', t('on')]];
-    return '<section class="panel"><h2>' + esc(t('settings')) + ' · ' + esc(v.name) + '</h2><div class="et-set">' + linkCard(v.id, t('link_h', { name: v.name }), t('link_text', { name: v.name })) +
-      '<form class="card" id="set-form" novalidate><h3>' + esc(t('form_h')) + '</h3><fieldset class="choice" style="margin:0"><legend>' + esc(t('mode')) + '</legend>' + seg.map(function (x) {
-        return '<label style="flex:1 1 80px"><input type="radio" name="mode" value="' + x[0] + '"' + (v.mode === x[0] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</fieldset>' +
+    return '<section class="panel"><h2>' + esc(t('settings')) + ' · ' + esc(v.name) + '</h2><div class="et-set">' + linkCard() +
+      '<form class="card" id="set-form" novalidate><h3>' + esc(t('form_h', { name: v.name })) + '</h3><fieldset class="choice" style="margin:0"><legend>' + esc(t('mode')) + '</legend>' + seg.map(function (x) {
+        return '<label style="flex:1 1 80px"><input type="radio" name="mode" value="' + x[0] + '"' + (v.mode === x[0] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</fieldset>' + (v.mode === 'test' ? openLink(formLink(v.id), t('try_form', { name: v.name })) : '') +   // once another venue is On, the shared link leaves out venues in Test
       '<label class="field" for="s-days"><span>' + esc(t('days')) + '</span><input id="s-days" type="number" min="0" max="60" inputmode="numeric" value="' + esc(v.max_days) + '" style="width:120px"></label>' +
       '<label class="field" for="s-en"><span>' + esc(t('seller_en')) + '</span><input id="s-en" maxlength="200" value="' + esc(v.seller_name) + '"></label><label class="field" for="s-th"><span>' + esc(t('seller_th')) + '</span><input id="s-th" maxlength="200" value="' + esc(v.seller_name_th) + '"></label>' +
       '<button class="btn" type="submit" style="margin:0">' + esc(t('save_set')) + '</button></form>' +
-      linkCard('', t('link_all_h'), t('link_all_text')) + '<div class="card"><h3>' + esc(t('acc_h')) + '</h3><p class="dim">' + esc(t('acc_text')) + '</p><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="/book/staff/?tab=staff">' + esc(t('acc_open')) + '</a></div>' +
-      '<div class="card wide"><h3>' + esc(t('clear_h')) + '</h3><p class="dim">' + esc(t('clear_text')) + '</p><button class="mini danger" type="button" data-act="clear" style="justify-self:start">' + esc(t(ST.armed ? 'clear_sure' : 'clear')) + '</button></div></div></section>';
+      '<div class="card"><h3>' + esc(t('acc_h')) + '</h3><p class="dim">' + esc(t('acc_text')) + '</p><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="/book/staff/?tab=staff">' + esc(t('acc_open')) + '</a></div>' +
+      '<div class="card"><h3>' + esc(t('clear_h')) + '</h3><p class="dim">' + esc(t('clear_text')) + '</p><button class="mini danger" type="button" data-act="clear" style="justify-self:start">' + esc(t(ST.armed ? 'clear_sure' : 'clear')) + '</button></div></div></section>';
   }
   function saveSettings() {
     var v = setV(), d = $('s-days').value.trim(), m = app.querySelector('input[name="mode"]:checked').value;
@@ -300,11 +301,11 @@
     q(sb.from('etax_settings').update({ mode: m, max_days: +d, seller_name: $('s-en').value.trim() || null, seller_name_th: $('s-th').value.trim() || null, updated_at: new Date().toISOString() }).eq('venue_id', v.id).select().single())
       .then(function (r) { Object.assign(v, { mode: r.data.mode, max_days: r.data.max_days, seller_name: r.data.seller_name, seller_name_th: r.data.seller_name_th }); toast(t('set_saved')); render(); }).catch(oops);
   }
-  function downloadQr(id) {
-    var c = qr(id), n = c.getModuleCount(), k = Math.ceil(1200 / (n + 8)), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = cv.height = (n + 8) * k;
+  function downloadQr() {
+    var c = qr(), n = c.getModuleCount(), k = Math.ceil(1200 / (n + 8)), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = cv.height = (n + 8) * k;
     g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000';
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (c.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k);
-    var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'etax-qr-' + (id || 'all-venues') + '.png'; document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'etax-qr.png'; document.body.appendChild(a); a.click(); a.remove();
   }
   function clearTest() {
     if (!ST.armed) { ST.armed = true; render(); setTimeout(function () { if (ST.armed) { ST.armed = false; if (ST.tab === 'settings' && ST.view === 'main') { var b = app.querySelector('[data-act="clear"]'); if (b) b.textContent = t('clear'); } } }, 5000); return; }
@@ -353,8 +354,8 @@
     if (act === 'copyall') copyAll(ST.open.r);
     if (act === 'custmsg') customerMsg(ST.open.r);
     if (act === 'mailagain') mailAgain();
-    if (b.hasAttribute('data-qr')) return downloadQr(g('data-qr'));
     if (act === 'clear') clearTest();
+    if (act === 'qr') downloadQr();
     if (act === 'profile') { ST.panel = 'profile'; drawSide(); $('x-close').focus(); }
     if (act === 'signout') sb.auth.signOut().then(signedOut, signedOut);
     if (act === 'bookings') location.href = SIGNIN;
