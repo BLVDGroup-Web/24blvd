@@ -5,7 +5,8 @@
   'use strict';
   var CFG = window.BOOKING_CONFIG || {}, X = window.ETAX, esc = X.esc;
   var app = document.getElementById('app'), q = new URLSearchParams(location.search);
-  var VENUE = q.get('venue') || '24-blvd', MAX_SIDE = 2000;
+  var VENUE = q.get('venue') || '24-blvd', MAX_SIDE = 2000,
+    FIX = q.get('fix') || '';                                       // id of the request being corrected: staff send this link, the server checks it is still in time
 
   var W = {
     th: {
@@ -18,7 +19,10 @@
       c_name: 'ชื่อบริษัท (ตามที่จดทะเบียน)', p_name: 'ชื่อ-นามสกุล', c_tax: 'เลขประจำตัวผู้เสียภาษี (13 หลัก)', p_tax: 'เลขบัตรประชาชน 13 หลัก (ไม่บังคับ)', p_tax_hint: 'กรอกหากต้องการให้แสดงในใบกำกับภาษี',
       branch: 'สำนักงาน', head: 'สำนักงานใหญ่', branch_opt: 'สาขา', branch_no: 'เลขที่สาขา (ตัวเลขไม่เกิน 5 หลัก)',
       address: 'ที่อยู่ (ตามที่ต้องการให้แสดงในใบกำกับภาษี)', postcode: 'รหัสไปรษณีย์', email: 'อีเมลสำหรับรับใบกำกับภาษี', phone: 'เบอร์โทร (ไม่บังคับ)',
-      agree: 'ข้อมูลข้างต้นถูกต้อง และยินยอมให้ {seller} ใช้ข้อมูลและรูปบิลนี้เพื่อออกใบกำกับภาษี',
+      cond: 'เงื่อนไข', c1: 'ข้อมูลที่ลูกค้ากรอกต้องถูกต้อง หากเกิน {n} วันนับจากวันที่ในบิล จะไม่สามารถออกใบกำกับภาษีได้', c1_today: 'ข้อมูลที่ลูกค้ากรอกต้องถูกต้อง และออกใบกำกับภาษีได้เฉพาะบิลของวันนี้เท่านั้น',
+      c2: 'หากคำขอถูกปฏิเสธเนื่องจากข้อมูลไม่ถูกต้อง และไม่ได้แก้ไขภายใน {fix} วัน จะไม่ดำเนินการออกใบกำกับภาษีให้',
+      fix_note: 'แก้ไขคำขอเดิม: กรุณากรอกข้อมูลที่ถูกต้องและแนบรูปบิลอีกครั้ง', fix_late: 'เกิน {fix} วันสำหรับการแก้ไขคำขอแล้ว จึงไม่สามารถออกใบกำกับภาษีได้ กรุณาติดต่อพนักงาน',
+      agree: 'ข้อมูลข้างต้นถูกต้อง ยอมรับเงื่อนไข และยินยอมให้ {seller} ใช้ข้อมูลและรูปบิลนี้เพื่อออกใบกำกับภาษี',
       privacy: 'เราใช้ข้อมูลของคุณอย่างไร', privacy_text: 'เฉพาะพนักงานที่ดูแลใบกำกับภาษีของ {venue} เท่านั้นที่เห็นข้อมูลนี้ รูปบิลจะถูกลบหลัง 90 วัน ส่วนรายละเอียดคำขอเก็บไว้เป็นหลักฐานทางภาษี หากต้องการสอบถามเรื่องข้อมูลของคุณ ติดต่อ info@24blvd.com',
       send: 'ส่งคำขอ', sending: 'กำลังส่ง…', done: 'ส่งคำขอแล้ว', ref: 'เลขอ้างอิง', done_text: 'พนักงานจะตรวจสอบบิล แล้วส่งใบกำกับภาษีไปที่ {email} หากข้อมูลไม่ชัดเจน เราจะติดต่อกลับ',
       keep: 'หากยังมีบิลกระดาษอยู่ กรุณาเก็บไว้จนกว่าจะได้รับใบกำกับภาษี', again: 'ส่งบิลอีกใบ', f_bill: 'บิล', f_total: 'ยอดรวม', f_name: 'ออกในนาม', baht: 'บาท',
@@ -27,7 +31,7 @@
       invalid_photo: 'กรุณาแนบรูปบิล', photo_bad: 'เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่ หรือเลือกไฟล์ JPG หรือ PNG', invalid_receipt_no: 'กรอกเลขที่บิลตามที่พิมพ์ในบิล', invalid_receipt_date: 'เลือกวันที่ในบิล',
       bill_in_future: 'วันที่ในบิลเป็นวันในอนาคต กรุณาตรวจสอบ', bill_too_old: 'บิลนี้เกิน {n} วันแล้ว กรุณาติดต่อพนักงาน', invalid_total: 'กรอกยอดรวมเป็นตัวเลข เช่น 1,250.00',
       invalid_name: 'กรอกชื่อที่จะแสดงในใบกำกับภาษี', invalid_tax_id: 'เลข 13 หลักไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', invalid_person_id: 'เลขไม่ถูกต้อง กรุณาตรวจสอบ หรือเว้นว่างไว้', invalid_branch: 'กรอกเลขที่สาขา เช่น 00001',
-      invalid_address: 'กรอกที่อยู่ให้ครบ', invalid_postcode: 'รหัสไปรษณีย์ไม่ถูกต้อง', invalid_email: 'อีเมลไม่ถูกต้อง', invalid_phone: 'เบอร์โทรไม่ถูกต้อง หรือเว้นว่างไว้', invalid_agree: 'กรุณายืนยันว่าข้อมูลถูกต้อง',
+      invalid_address: 'กรอกที่อยู่ให้ครบ', invalid_postcode: 'รหัสไปรษณีย์ไม่ถูกต้อง', invalid_email: 'อีเมลไม่ถูกต้อง', invalid_phone: 'เบอร์โทรไม่ถูกต้อง หรือเว้นว่างไว้', invalid_agree: 'กรุณายืนยันข้อมูลและยอมรับเงื่อนไข',
       form_closed: 'แบบฟอร์มปิดแล้ว กรุณาสอบถามพนักงาน', too_many: 'มีการส่งหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่ หรือแจ้งพนักงาน', photo_failed: 'ส่งรูปไม่สำเร็จ กรุณากดส่งอีกครั้ง',
       offline: 'เชื่อมต่อไม่ได้ ข้อมูลที่กรอกยังอยู่ กรุณากดส่งอีกครั้ง', server_error: 'ระบบขัดข้อง กรุณากดส่งอีกครั้ง หรือแจ้งพนักงาน'
     },
@@ -41,7 +45,10 @@
       c_name: 'Registered company name', p_name: 'Full name', c_tax: 'Tax ID (13 digits)', p_tax: 'Thai ID number (13 digits, optional)', p_tax_hint: 'Add it if you want it shown on the tax invoice.',
       branch: 'Office', head: 'Head office', branch_opt: 'Branch', branch_no: 'Branch number (up to 5 digits)',
       address: 'Address (as it should appear on the invoice)', postcode: 'Postcode', email: 'Email for the tax invoice', phone: 'Phone (optional)',
-      agree: 'These details are correct, and {seller} may use them and the bill photo to issue my tax invoice.',
+      cond: 'Conditions', c1: 'All the information you enter must be correct. We can’t issue a tax invoice more than {n} days after the date on the bill.', c1_today: 'All the information you enter must be correct. We can only issue a tax invoice on the date of the bill.',
+      c2: 'If your request is rejected because of incorrect information and you don’t correct it within {fix} days, we won’t process the tax invoice.',
+      fix_note: 'Correcting an earlier request: enter the correct details and add the bill photo again.', fix_late: 'The {fix} days for correcting this request have passed, so we can’t issue the tax invoice. Please contact our staff.',
+      agree: 'These details are correct, I accept the conditions, and {seller} may use them and the bill photo to issue my tax invoice.',
       privacy: 'How we use your details', privacy_text: 'Only the staff who handle tax invoices for {venue} can see your details. The bill photo is deleted after 90 days. We keep the request details for our tax records. Questions about your data: info@24blvd.com',
       send: 'Send request', sending: 'Sending…', done: 'Request sent', ref: 'Reference', done_text: 'Our staff will check your bill, then send the tax invoice to {email}. If anything isn’t clear, we’ll contact you.',
       keep: 'If you still have the paper bill, please keep it until your tax invoice arrives.', again: 'Send another bill', f_bill: 'Bill', f_total: 'Total', f_name: 'Issued to', baht: 'THB',
@@ -50,7 +57,7 @@
       invalid_photo: 'Add a photo of your bill.', photo_bad: 'We can’t open that photo. Take a new one, or choose a JPG or PNG.', invalid_receipt_no: 'Enter the number printed on the bill.', invalid_receipt_date: 'Choose the date on the bill.',
       bill_in_future: 'That date is in the future. Please check it.', bill_too_old: 'This bill is more than {n} days old. Please contact our staff.', invalid_total: 'Enter the total as a number, like 1,250.00.',
       invalid_name: 'Enter the name to show on the invoice.', invalid_tax_id: 'That 13-digit number isn’t valid. Please check it.', invalid_person_id: 'That number doesn’t look right. Check it, or leave it empty.', invalid_branch: 'Enter the branch number, like 00001.',
-      invalid_address: 'Enter the full address.', invalid_postcode: 'That postcode doesn’t look right.', invalid_email: 'That email doesn’t look right.', invalid_phone: 'That phone number doesn’t look right. Check it, or leave it empty.', invalid_agree: 'Please confirm your details are correct.',
+      invalid_address: 'Enter the full address.', invalid_postcode: 'That postcode doesn’t look right.', invalid_email: 'That email doesn’t look right.', invalid_phone: 'That phone number doesn’t look right. Check it, or leave it empty.', invalid_agree: 'Please confirm your details and accept the conditions.',
       form_closed: 'The form has just closed. Please ask our staff.', too_many: 'Too many requests from this connection. Wait a while and try again, or tell our staff.', photo_failed: 'The photo didn’t go through. Please press send again.',
       offline: 'No connection. Your details are still here: press send again.', server_error: 'Something went wrong. Press send again, or tell our staff.'
     }
@@ -66,7 +73,7 @@
   var S = { form: null, view: 'load', photo: null, busy: false, errs: {}, alert: '', sent: null, lastSend: null,
     f: { receipt_no: '', receipt_date: '', total: '', buyer_type: 'company', name: '', tax_id: '', office: 'head', branch: '', address: '', postcode: '', email: '', phone: '', agree: false, website: '' } };
   function seller() { return (lang === 'th' && S.form.seller_name_th) || S.form.seller_name || S.form.name; }
-  function words() { return { venue: S.form.name, seller: seller(), n: S.form.max_days }; }
+  function words() { return { venue: S.form.name, seller: seller(), n: S.form.max_days, fix: S.form.fix_days }; }
   // Bangkok date; the page may have been opened before midnight, so the phone's clock can move it forward (the server has the last word)
   function today() { var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return d > S.form.today ? d : S.form.today; }
   function daysBefore(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
@@ -126,13 +133,14 @@
         '<button class="btn ghost" type="button" data-act="again">' + esc(t('again')) + '</button></section>');
       return;
     }
-    shell(hero(esc(t('title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t('title_b')) + '</em>', esc(t('intro')) + '<span class="seller">' + esc(t('seller', w)) + '</span>') + test +
+    shell(hero(esc(t('title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t('title_b')) + '</em>', esc(t('intro')) + '<span class="seller">' + esc(t('seller', w)) + '</span>') + test + (FIX ? '<p class="test-note" role="note">' + esc(t('fix_note')) + '</p>' : '') +
       '<form id="form" novalidate style="margin-top:20px"><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2><div class="photo" id="photo">' + photoBox() + '</div>' +
       '<div class="fields two">' + box('receipt_no', t('receipt_no'), 'maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"', { wide: true }) +
-      box('receipt_date', t('receipt_date'), 'type="date" min="' + daysBefore(today(), S.form.max_days) + '" max="' + today() + '"', { hint: S.form.max_days ? t('date_hint', w) : t('date_today') }) +
+      box('receipt_date', t('receipt_date'), 'type="date" ' + (FIX ? '' : 'min="' + daysBefore(today(), S.form.max_days) + '" ') + 'max="' + today() + '"', { hint: FIX ? '' : S.form.max_days ? t('date_hint', w) : t('date_today') }) +
       box('total', t('total'), 'inputmode="decimal" maxlength="15" autocomplete="off" placeholder="0.00"') + '</div></section>' +
       '<section class="step"><h2><span class="num">02</span>' + esc(t('s2')) + '</h2>' + choice('buyer_type', t('buyer_type'), [['company', t('company')], ['person', t('person')]]) + '<div id="buyer">' + buyerBox() + '</div></section>' +
       '<section class="step"><h2><span class="num">03</span>' + esc(t('s3')) + '</h2>' +
+      '<div class="conditions"><h3>' + esc(t('cond')) + '</h3><ol><li>' + esc(t(S.form.max_days ? 'c1' : 'c1_today', w)) + '</li><li>' + esc(t('c2', w)) + '</li></ol></div>' +
       '<label class="check"><input type="checkbox" id="f-agree" data-f="agree" aria-describedby="e-agree"' + (S.f.agree ? ' checked' : '') + '><span>' + esc(t('agree', w)) + '</span></label><p class="f-err" id="e-agree" style="margin-top:8px">' + esc(S.errs.agree || '') + '</p>' +
       '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text', w)) + '</p></details>' +
       '<div class="hp" aria-hidden="true"><label>Website<input data-f="website" tabindex="-1" autocomplete="off"></label></div>' +
@@ -172,7 +180,7 @@
     switch (name) {
       case 'photo': return S.photo ? '' : t('invalid_photo');
       case 'receipt_no': return /[0-9A-Za-z\u0E00-\u0E7F]/.test(v) ? '' : t('invalid_receipt_no');
-      case 'receipt_date': return !/^\d{4}-\d\d-\d\d$/.test(v) ? t('invalid_receipt_date') : v > today() ? t('bill_in_future') : v < daysBefore(today(), S.form.max_days) ? t('bill_too_old', words()) : '';
+      case 'receipt_date': return !/^\d{4}-\d\d-\d\d$/.test(v) ? t('invalid_receipt_date') : v > today() ? t('bill_in_future') : !FIX && v < daysBefore(today(), S.form.max_days) ? t('bill_too_old', words()) : '';
       case 'total': return X.amount(v) ? '' : t('invalid_total');
       case 'name': return v.length >= 2 ? '' : t('invalid_name');
       case 'tax_id':
@@ -199,7 +207,7 @@
     if (first) { S.alert = t('e_fix'); drawAlert(); return focusOn(first); }
     var f = S.f, co = f.buyer_type === 'company';
     var data = { venue: VENUE, lang: lang, buyer_type: f.buyer_type, name: f.name, tax_id: f.tax_id, branch: co ? (f.office === 'head' ? '00000' : f.branch) : '', address: f.address, postcode: f.postcode,
-      email: f.email, phone: X.arabic(f.phone), receipt_no: f.receipt_no, receipt_date: f.receipt_date, total: String(X.amount(f.total)), agree: true, website: f.website, photo: S.photo.slice(S.photo.indexOf(',') + 1) };
+      email: f.email, phone: X.arabic(f.phone), receipt_no: f.receipt_no, receipt_date: f.receipt_date, total: String(X.amount(f.total)), agree: true, fix: FIX || undefined, website: f.website, photo: S.photo.slice(S.photo.indexOf(',') + 1) };
     // Same details sent again (lost connection) keep the same id, so the server answers with the same reference instead of a second request.
     var same = JSON.stringify(data);
     if (!S.lastSend || S.lastSend.same !== same) S.lastSend = { same: same, id: X.uuid() };
@@ -217,7 +225,7 @@
         var code = j.error || 'server_error', field = { bill_too_old: 'receipt_date', bill_in_future: 'receipt_date' }[code] || (/^invalid_(.+)$/.exec(code) || [])[1];
         drawBusy();
         if (ORDER.indexOf(field) >= 0) {
-          S.errs[field] = t(code === 'invalid_tax_id' && !co ? 'invalid_person_id' : code, words()); drawErr(field); S.alert = t('e_fix'); drawAlert(); return focusOn(field);
+          S.errs[field] = t(code === 'invalid_tax_id' && !co ? 'invalid_person_id' : code === 'bill_too_old' && FIX ? 'fix_late' : code, words()); drawErr(field); S.alert = t('e_fix'); drawAlert(); return focusOn(field);
         }
         S.alert = t(W[lang][code] ? code : 'server_error'); drawAlert();
       }, function () { clearTimeout(timer); S.busy = false; S.alert = t('offline'); drawBusy(); drawAlert(); });

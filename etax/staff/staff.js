@@ -19,8 +19,8 @@
       d_name: 'Name', d_tax: 'Tax ID', d_id: 'Thai ID', d_branch: 'Branch', head: 'Head office', d_address: 'Address', d_post: 'Postcode', d_email: 'Email', d_phone: 'Phone', d_bill: 'Bill no.', d_date: 'Bill date', d_total: 'Total', d_type: 'Buyer', company: 'Company', person: 'Person',
       dup_warn: 'Same bill number and date as:', dup_issued: 'already issued as {no}', status_h: 'Set status', etax_no: 'e-Tax invoice number', etax_hint: 'From your e-Tax system, after it is issued.', note: 'Note', note_opt: 'Note (optional)', note_need: 'What’s missing or wrong?', note_rej: 'Why is it rejected?',
       r1: 'Bill photo not clear', r2: 'Tax ID doesn’t match the name', r3: 'Total doesn’t match the bill', r4: 'Address not complete', r5: 'Duplicate request', r6: 'Not our bill', r7: 'Bill too old',
-      save: 'Save status', saving: 'Saving…', saved: '{ref} is now: {status}.', history: 'History', ev_sent: 'Customer sent the request', ev_edit: 'Edited', customer_msg: 'Copy message for the customer',
-      msg_th: 'เรียนคุณลูกค้า เรื่องคำขอใบกำกับภาษีเลขที่ {ref} (บิล {bill})\nข้อมูลที่ต้องแก้ไข: {note}\nกรุณาส่งข้อมูลใหม่อีกครั้งที่ {link}', msg_en: 'Hello, about your tax invoice request {ref} (bill {bill}).\nWe need: {note}\nPlease send your details again here: {link}',
+      save: 'Save status', saving: 'Saving…', saved: '{ref} is now: {status}.', history: 'History', ev_sent: 'Customer sent the request', ev_edit: 'Edited', ev_fixes: 'corrects {ref}', customer_msg: 'Copy message for the customer',
+      msg_th: 'เรียนคุณลูกค้า เรื่องคำขอใบกำกับภาษีเลขที่ {ref} (บิล {bill})\nข้อมูลที่ต้องแก้ไข: {note}\nกรุณาแก้ไขและส่งใหม่ภายในวันที่ {by} ที่ลิงก์นี้ {link}\nหากไม่แก้ไขภายในกำหนด จะไม่สามารถออกใบกำกับภาษีได้', msg_en: 'Hello, about your tax invoice request {ref} (bill {bill}).\nWe need: {note}\nPlease correct it and send the form again by {by}: {link}\nAfter that date we can’t issue the tax invoice.',
       e_changed: 'Someone else just changed this request. Here is the latest version.', e_already: 'This bill already has an e-Tax invoice under another request. Check the duplicate first.', e_used: 'That e-Tax number is already used on another request.', e_no: 'Enter the e-Tax invoice number.', e_note: 'Write a short note so the team knows why.', e_any: 'Something went wrong. Please try again.', e_net: 'Connection problem. Please try again.',
       link_h: 'Customer link', link_text: 'Staff send this link in LINE or WhatsApp. The same link works as a printed QR.', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
       form_h: 'Form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
@@ -41,7 +41,7 @@
       d_name: 'ชื่อ', d_tax: 'เลขผู้เสียภาษี', d_id: 'เลขบัตรประชาชน', d_branch: 'สาขา', head: 'สำนักงานใหญ่', d_address: 'ที่อยู่', d_post: 'รหัสไปรษณีย์', d_email: 'อีเมล', d_phone: 'โทร', d_bill: 'เลขที่บิล', d_date: 'วันที่ในบิล', d_total: 'ยอดรวม', d_type: 'ผู้ซื้อ', company: 'บริษัท', person: 'บุคคลธรรมดา',
       dup_warn: 'เลขที่บิลและวันที่ตรงกับ:', dup_issued: 'ออกแล้ว เลขที่ {no}', status_h: 'เปลี่ยนสถานะ', etax_no: 'เลขที่ใบกำกับภาษี e-Tax', etax_hint: 'เลขจากระบบ e-Tax หลังออกใบกำกับภาษีแล้ว', note: 'หมายเหตุ', note_opt: 'หมายเหตุ (ไม่บังคับ)', note_need: 'ข้อมูลใดขาดหรือไม่ถูกต้อง', note_rej: 'เหตุผลที่ปฏิเสธ',
       r1: 'รูปบิลไม่ชัด', r2: 'เลขผู้เสียภาษีไม่ตรงกับชื่อ', r3: 'ยอดรวมไม่ตรงกับบิล', r4: 'ที่อยู่ไม่ครบ', r5: 'คำขอซ้ำ', r6: 'ไม่ใช่บิลของร้าน', r7: 'บิลเกินกำหนด',
-      save: 'บันทึกสถานะ', saving: 'กำลังบันทึก…', saved: '{ref} เปลี่ยนเป็น: {status}', history: 'ประวัติ', ev_sent: 'ลูกค้าส่งคำขอ', ev_edit: 'แก้ไข', customer_msg: 'คัดลอกข้อความส่งลูกค้า',
+      save: 'บันทึกสถานะ', saving: 'กำลังบันทึก…', saved: '{ref} เปลี่ยนเป็น: {status}', history: 'ประวัติ', ev_sent: 'ลูกค้าส่งคำขอ', ev_edit: 'แก้ไข', ev_fixes: 'แก้ไขจาก {ref}', customer_msg: 'คัดลอกข้อความส่งลูกค้า',
       e_changed: 'มีคนเพิ่งเปลี่ยนคำขอนี้ นี่คือข้อมูลล่าสุด', e_already: 'บิลนี้ออก e-Tax ไปแล้วในคำขออื่น กรุณาตรวจสอบรายการซ้ำก่อน', e_used: 'เลข e-Tax นี้ใช้กับคำขออื่นแล้ว', e_no: 'กรอกเลขที่ใบกำกับภาษี e-Tax', e_note: 'เขียนหมายเหตุสั้น ๆ ให้ทีมทราบเหตุผล', e_any: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง', e_net: 'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง',
       link_h: 'ลิงก์สำหรับลูกค้า', link_text: 'พนักงานส่งลิงก์นี้ทาง LINE หรือ WhatsApp ลิงก์เดียวกันใช้พิมพ์เป็น QR ได้', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
       form_h: 'แบบฟอร์ม', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
@@ -207,7 +207,7 @@
   }
   function historyHtml(o) {
     return '<div class="section"><span class="label">' + esc(t('history')) + '</span><div class="history">' + o.events.map(function (e) {
-      var d = e.detail || {}; return '<span>' + esc(when(e.at)) + ' · ' + (e.action === 'sent' ? esc(t('ev_sent')) : esc((e.action === 'edited' ? t('ev_edit') + ': ' : '') + t(d.to)) + (d.to === 'issued' && d.etax_no ? ' ' + esc(d.etax_no) : '') + (d.note ? ' · “' + esc(d.note) + '”' : '') + ' · ' + esc(e.actor_email || '')) + '</span>';
+      var d = e.detail || {}; return '<span>' + esc(when(e.at)) + ' · ' + (e.action === 'sent' ? esc(t('ev_sent') + (d.fixes ? ' (' + t('ev_fixes', { ref: d.fixes }) + ')' : '')) : esc((e.action === 'edited' ? t('ev_edit') + ': ' : '') + t(d.to)) + (d.to === 'issued' && d.etax_no ? ' ' + esc(d.etax_no) : '') + (d.note ? ' · “' + esc(d.note) + '”' : '') + ' · ' + esc(e.actor_email || '')) + '</span>';
     }).join('') + '</div></div>';
   }
   function drawSide() {
@@ -247,7 +247,8 @@
     });
   }
   function copyAll(r) { copy(facts(r).map(function (f) { return t(f[0]) + ': ' + (f[0] === 'd_branch' ? branchText(r) : f[1]); }).join('\n')); }
-  function customerMsg(r) { copy(t(r.lang === 'en' ? 'msg_en' : 'msg_th', { ref: r.ref, bill: r.receipt_no, note: r.staff_note, link: formLink() })); }
+  function customerMsg(r) { copy(t(r.lang === 'en' ? 'msg_en' : 'msg_th', { ref: r.ref, bill: r.receipt_no, note: r.staff_note, link: formLink() + '&fix=' + r.id,
+    by: when(new Date(new Date(r.handled_at).getTime() + venue().fix_days * 864e5).toISOString()).slice(0, 10) })); }
 
   // ---------- settings ----------
   function qr() { var c = window.qrcode(0, 'M'); c.addData(formLink()); c.make(); return c; }
