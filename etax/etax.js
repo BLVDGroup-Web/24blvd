@@ -21,12 +21,10 @@
       branch: 'สำนักงาน', head: 'สำนักงานใหญ่', branch_opt: 'สาขา', branch_no: 'เลขที่สาขา (ตัวเลขไม่เกิน 5 หลัก)',
       address: 'ที่อยู่ (ตามที่ต้องการให้แสดงในใบกำกับภาษี)', postcode: 'รหัสไปรษณีย์', email: 'อีเมลสำหรับรับใบกำกับภาษี', phone: 'เบอร์โทร',
       cond: 'เงื่อนไข', c1: 'ข้อมูลที่ลูกค้ากรอกต้องถูกต้อง หากเกิน {n} วันนับจากวันที่ในบิล จะไม่สามารถออกใบกำกับภาษีได้', c1_today: 'ข้อมูลที่ลูกค้ากรอกต้องถูกต้อง และออกใบกำกับภาษีได้เฉพาะบิลของวันนี้เท่านั้น',
-      c2: 'หากคำขอถูกปฏิเสธเนื่องจากข้อมูลไม่ถูกต้อง และไม่ได้แก้ไขภายใน {fix} วัน จะไม่ดำเนินการออกใบกำกับภาษีให้',
       fix_a: 'แก้ไข', fix_b: 'ข้อมูล', fix_intro: 'นี่คือข้อมูลที่คุณส่งไว้ แก้ไขเฉพาะส่วนที่ไม่ถูกต้องแล้วกดส่ง', fix_what: 'ข้อมูลที่ต้องแก้ไข', fix_by: 'กรุณาส่งภายในวันที่ {until} · เลขอ้างอิง {ref}',
       fix_photo: 'เรามีรูปบิลของคุณแล้ว แนบรูปใหม่เฉพาะเมื่อรูปเดิมไม่ชัดหรือไม่ถูกต้อง', fix_send: 'ส่งข้อมูลที่แก้ไข', fix_done: 'ส่งการแก้ไขแล้ว',
-      fix_gone: 'ลิงก์นี้ใช้ไม่ได้แล้ว', fix_gone_text: 'อาจส่งการแก้ไขไปแล้ว หรือเกิน {fix} วันที่กำหนด หากมีคำถามกรุณาติดต่อพนักงาน', fix_expired: 'ลิงก์นี้ใช้ไปแล้วหรือเกินกำหนดแล้ว กรุณาติดต่อพนักงาน',
+      fix_gone: 'ลิงก์นี้ใช้ไม่ได้แล้ว', fix_gone_text: 'อาจส่งการแก้ไขไปแล้ว หรือเกิน {fix} ชั่วโมงที่กำหนด หากมีคำถามกรุณาติดต่อพนักงาน', fix_expired: 'ลิงก์นี้ใช้ไปแล้วหรือเกินกำหนดแล้ว กรุณาติดต่อพนักงาน',
       agree: 'ข้อมูลข้างต้นถูกต้อง ยอมรับเงื่อนไข และยินยอมให้ {seller} ใช้ข้อมูลและรูปบิลนี้เพื่อออกใบกำกับภาษี',
-      privacy: 'เราใช้ข้อมูลของคุณอย่างไร', privacy_text: 'เฉพาะพนักงานที่ดูแลใบกำกับภาษีของ {venue} เท่านั้นที่เห็นข้อมูลนี้ รูปบิลจะถูกลบหลัง 90 วัน ส่วนรายละเอียดคำขอเก็บไว้เป็นหลักฐานทางภาษี หากต้องการสอบถามเรื่องข้อมูลของคุณ ติดต่อ info@24blvd.com',
       send: 'ส่งคำขอ', sending: 'กำลังส่ง…', done: 'ส่งคำขอแล้ว', ref: 'เลขอ้างอิง', done_text: 'พนักงานจะตรวจสอบบิล แล้วส่งใบกำกับภาษีไปที่ {email} หากข้อมูลไม่ชัดเจน เราจะติดต่อกลับ',
       keep: 'หากยังมีบิลกระดาษอยู่ กรุณาเก็บไว้จนกว่าจะได้รับใบกำกับภาษี', again: 'ส่งบิลอีกใบ', f_bill: 'บิล', f_total: 'ยอดรวม', f_name: 'ออกในนาม', baht: 'บาท',
       closed: 'ยังไม่เปิดรับคำขอ', closed_text: 'แบบฟอร์มนี้ยังไม่เปิดใช้งาน กรุณาสอบถามพนักงาน', load_fail: 'เปิดแบบฟอร์มไม่ได้', load_text: 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง', retry: 'ลองอีกครั้ง',
@@ -49,12 +47,10 @@
       branch: 'Office', head: 'Head office', branch_opt: 'Branch', branch_no: 'Branch number (up to 5 digits)',
       address: 'Address (as it should appear on the invoice)', postcode: 'Postcode', email: 'Email for the tax invoice', phone: 'Phone',
       cond: 'Conditions', c1: 'All the information you enter must be correct. We can’t issue a tax invoice more than {n} days after the date on the bill.', c1_today: 'All the information you enter must be correct. We can only issue a tax invoice on the date of the bill.',
-      c2: 'If your request is rejected because of incorrect information and you don’t correct it within {fix} days, we won’t process the tax invoice.',
       fix_a: 'Correct', fix_b: 'your details.', fix_intro: 'These are the details you sent. Change only what’s wrong, then send it.', fix_what: 'What to correct', fix_by: 'Please send it by {until}. Reference {ref}.',
       fix_photo: 'We already have your bill photo. Add a new one only if the first wasn’t clear or correct.', fix_send: 'Send correction', fix_done: 'Correction sent',
-      fix_gone: 'This link no longer works', fix_gone_text: 'Your correction may already be in, or the {fix} days have passed. If you have a question, please ask our staff.', fix_expired: 'This link has been used or its time has passed. Please contact our staff.',
+      fix_gone: 'This link no longer works', fix_gone_text: 'Your correction may already be in, or the {fix} hours have passed. If you have a question, please ask our staff.', fix_expired: 'This link has been used or its time has passed. Please contact our staff.',
       agree: 'These details are correct, I accept the conditions, and {seller} may use them and the bill photo to issue my tax invoice.',
-      privacy: 'How we use your details', privacy_text: 'Only the staff who handle tax invoices for {venue} can see your details. The bill photo is deleted after 90 days. We keep the request details for our tax records. Questions about your data: info@24blvd.com',
       send: 'Send request', sending: 'Sending…', done: 'Request sent', ref: 'Reference', done_text: 'Our staff will check your bill, then send the tax invoice to {email}. If anything isn’t clear, we’ll contact you.',
       keep: 'If you still have the paper bill, please keep it until your tax invoice arrives.', again: 'Send another bill', f_bill: 'Bill', f_total: 'Total', f_name: 'Issued to', baht: 'THB',
       closed: 'Not open yet', closed_text: 'This form isn’t open right now. Please ask our staff.', load_fail: 'The form didn’t load', load_text: 'Check your connection and try again.', retry: 'Try again',
@@ -80,10 +76,10 @@
   function setVenue(id) {
     S.f.venue = id;
     S.form = S.list.filter(function (v) { return v.venue === id; })[0] ||       // nothing chosen yet: the widest limit, so no date is refused too early
-      { venue: '', name: '', mode: S.list.every(function (v) { return v.mode === 'test'; }) ? 'test' : 'on', max_days: Math.max.apply(null, S.list.map(function (v) { return v.max_days; })), fix_days: S.list[0].fix_days };
+      { venue: '', name: '', mode: S.list.every(function (v) { return v.mode === 'test'; }) ? 'test' : 'on', max_days: Math.max.apply(null, S.list.map(function (v) { return v.max_days; })), fix_hours: S.list[0].fix_hours };
   }
   function seller() { return S.form.venue ? (lang === 'th' && S.form.seller_name_th) || S.form.seller_name || S.form.name : t('any_seller'); }
-  function words() { return { venue: S.form.name || t('any_venue'), seller: seller(), n: S.form.max_days, fix: S.form.fix_days }; }
+  function words() { return { venue: S.form.name || t('any_venue'), seller: seller(), n: S.form.max_days, fix: S.form.fix_hours }; }
   // Bangkok date; the page may have been opened before midnight, so the phone's clock can move it forward (the server has the last word)
   function today() { var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return d > S.today ? d : S.today; }
   function daysBefore(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
@@ -139,7 +135,7 @@
   function render() {
     if (S.view === 'load') return shell('<p class="loading">…</p>');
     if (S.view === 'fail') return shell(hero(esc(t('load_fail')), esc(t('load_text'))) + '<button class="btn" type="button" data-act="reload">' + esc(t('retry')) + '</button>');
-    if (S.view === 'gone') return shell(hero(esc(t('fix_gone')), esc(t('fix_gone_text', { fix: S.form.fix_days }))));
+    if (S.view === 'gone') return shell(hero(esc(t('fix_gone')), esc(t('fix_gone_text', { fix: S.form.fix_hours }))));
     if (S.view === 'closed') return shell(hero(esc(t('closed')), esc(t('closed_text'))));
     var w = words(), test = S.form.mode === 'test' ? '<p class="test-note" role="note">' + esc(t('test')) + '</p>' : '';
     if (S.view === 'sent') {
@@ -150,16 +146,15 @@
         (FIX ? '' : '<button class="btn ghost" type="button" data-act="again">' + esc(t('again')) + '</button>') + '</section>');
       return;
     }
-    shell(hero(esc(t(FIX ? 'fix_a' : 'title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t(FIX ? 'fix_b' : 'title_b')) + '</em>', esc(t(FIX ? 'fix_intro' : 'intro')) + (S.form.venue ? '<span class="seller">' + esc(t('seller', w)) + '</span>' : '')) + test + (FIX ? '<div class="conditions fix-box"><h3>' + esc(t('fix_what')) + '</h3><p class="what">' + esc(S.fix.note) + '</p><p>' + esc(t('fix_by', { until: X.day(S.fix.until), ref: S.fix.ref })) + '</p></div>' : '') +
+    shell(hero(esc(t(FIX ? 'fix_a' : 'title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t(FIX ? 'fix_b' : 'title_b')) + '</em>', esc(t(FIX ? 'fix_intro' : 'intro')) + (S.form.venue ? '<span class="seller">' + esc(t('seller', w)) + '</span>' : '')) + test + (FIX ? '<div class="conditions fix-box"><h3>' + esc(t('fix_what')) + '</h3><p class="what">' + esc(S.fix.note) + '</p><p>' + esc(t('fix_by', { until: X.when(S.fix.until_at), ref: S.fix.ref })) + '</p></div>' : '') +
       '<form id="form" novalidate style="margin-top:20px"><p class="need-all">' + esc(t('need_all')) + '</p><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2>' + venueBox() + '<div class="photo" id="photo">' + photoBox() + '</div>' +
       '<div class="fields two">' + box('receipt_no', t('receipt_no'), 'maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"', { wide: true }) +
       box('receipt_date', t('receipt_date'), 'type="date" ' + (FIX ? '' : 'min="' + daysBefore(today(), S.form.max_days) + '" ') + 'max="' + today() + '"', { hint: FIX ? '' : S.form.max_days ? t('date_hint', w) : t('date_today') }) +
       box('total', t('total'), 'inputmode="decimal" maxlength="15" autocomplete="off" placeholder="0.00"') + '</div></section>' +
       '<section class="step"><h2><span class="num">02</span>' + esc(t('s2')) + '</h2>' + choice('buyer_type', t('buyer_type'), [['company', t('company')], ['person', t('person')]]) + '<div id="buyer">' + buyerBox() + '</div></section>' +
       '<section class="step"><h2><span class="num">03</span>' + esc(t('s3')) + '</h2>' +
-      '<div class="conditions"><h3>' + esc(t('cond')) + '</h3><ol><li>' + esc(t(S.form.max_days ? 'c1' : 'c1_today', w)) + '</li><li>' + esc(t('c2', w)) + '</li></ol></div>' +
+      '<div class="conditions"><h3>' + esc(t('cond')) + '</h3><p>' + esc(t(S.form.max_days ? 'c1' : 'c1_today', w)) + '</p></div>' +
       '<label class="check"><input type="checkbox" id="f-agree" data-f="agree" aria-describedby="e-agree"' + (S.f.agree ? ' checked' : '') + '><span>' + esc(t('agree', w)) + STAR + '</span></label><p class="f-err" id="e-agree" style="margin-top:8px">' + esc(S.errs.agree || '') + '</p>' +
-      '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text', w)) + '</p></details>' +
       '<div class="hp" aria-hidden="true"><label>Website<input data-f="website" tabindex="-1" autocomplete="off"></label></div>' +
       '<div id="alert" role="alert">' + alertHtml() + '</div><button class="btn" id="send" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(t(S.busy ? 'sending' : FIX ? 'fix_send' : 'send')) + '</button></section></form>');
   }
@@ -302,7 +297,7 @@
       else if (!on.length || link && link.mode === 'test') S.list = only(function (v) { return v.mode !== 'off'; });
       else S.list = on;
       S.view = FIX && !x ? 'gone' : S.list.length ? 'form' : 'closed';
-      if (S.view === 'gone') S.form = { fix_days: all.length ? all[0].fix_days : 7 };
+      if (S.view === 'gone') S.form = { fix_hours: all.length ? all[0].fix_hours : 48 };
       if (S.view === 'form') setVenue(link ? link.venue : S.list.length === 1 ? S.list[0].venue : '');
       if (S.view === 'form' && FIX) {
         ['buyer_type', 'name', 'address', 'postcode', 'email', 'phone', 'receipt_no', 'receipt_date'].forEach(function (k) { S.f[k] = x[k] || ''; });

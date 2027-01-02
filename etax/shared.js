@@ -18,6 +18,11 @@
   X.amount = function (s) { var v = X.arabic(s).replace(/[,\s฿]/g, ''); return /^\d{1,9}(\.\d{1,2})?$/.test(v) && +v > 0 ? +v : null; };
   X.money = function (n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   // 2027-01-02 → 02/01/2027, the same in Thai and English so it can't be misread
+  // a moment in Bangkok time, e.g. 05/01/2027 14:05
+  X.when = function (iso) {
+    var d = new Date(iso), f = function (o) { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Asia/Bangkok' }, o)).format(d); };
+    return f({ day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + f({ hour: '2-digit', minute: '2-digit', hour12: false });
+  };
   X.day = function (ymd) { var p = String(ymd || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
   X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   X.uuid = function () {

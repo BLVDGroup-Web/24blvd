@@ -57,8 +57,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .fix-box h3 { color: var(--gold); }
 .fix-box .what { font-size: 19px; font-weight: 600; margin: 8px 0 10px; overflow-wrap: anywhere; }
 html[lang="th"] #app .conditions h3 { font-size: 18px; }
-.conditions ol { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 15px; line-height: 1.5; }
-.conditions li::marker { color: var(--gold); font-weight: 600; }
+.conditions h3 + p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
 
 .sent-facts dd { overflow-wrap: anywhere; }
 
