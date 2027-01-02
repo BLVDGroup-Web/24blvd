@@ -119,8 +119,5 @@ html[lang="th"] #app .et-drawer h2, .et-drawer h2 { font-family: var(--body); fo
 .et-link { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
 .et-qr { background: #fff; padding: 12px; width: 200px; }
 .et-qr svg { display: block; width: 100%; height: auto; }
-.acc-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.acc-row .who { overflow-wrap: anywhere; }
-.acc-row.off .who { color: var(--dim); text-decoration: line-through; }
 @media (max-width: 640px) { .staff-page .bar .grow.solo { order: 0; flex-basis: auto; } }
 @media (max-width: 480px) { .copy-facts div { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; } .copy-facts dd { font-size: 16px; } }

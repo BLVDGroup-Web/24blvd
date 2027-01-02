@@ -12,9 +12,10 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function badge(n) { return '<span class="badge"' + (n ? '' : ' hidden') + '>' + (n || '') + '</span>'; }
 
-  /* o: { page: 'book' | 'etax', tab, lang, admin, venue: {configured, role} or null, payments, etax, etaxManage, n: {requests, messages, etax} } */
+  /* o: { page: 'book' | 'etax', tab, lang, admin, venue: {configured, role, sections} or null, payments, etax, etaxManage, n: {requests, messages, etax} } */
   function html(o) {
     var t = W[o.lang] || W.en, v = o.venue, cfg = !!(v && v.configured), manage = o.admin || (v && v.role === 'manager'), n = o.n || {};
+    function can(x) { return manage || !!v && (v.sections || []).indexOf(x) >= 0; }
     function item(page, tab, label, key, count, hint) {
       var on = o.page === page && o.tab === tab, a = ' data-k="' + key + '"' + (on ? ' aria-current="page"' : '');
       var inner = '<span>' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span>' + badge(count);
@@ -30,14 +31,14 @@
     var bk = [], set = [];
     if (cfg) bk.push(item('book', 'today', t.today, 'today'), item('book', 'bookings', t.all, 'all'), item('book', 'requests', t.requests, 'requests', n.requests), item('book', 'add', t.add, 'add'), item('book', 'blocks', t.blocks, 'blocks'));
     if (cfg && o.payments) bk.push(item('book', 'payments', t.payments, 'payments'));
-    if (v) bk.push(item('book', 'guests', t.guests, 'guests', 0, t.guests_hint));
-    if (o.admin) set.push(item('book', 'staff', t.staff, 'staff'), item('book', 'venues', t.venues, 'venues'));
-    else if (manage) set.push(item('book', 'team', t.staff, 'staff'));
+    if (v && can('bookings')) bk.push(item('book', 'guests', t.guests, 'guests', 0, t.guests_hint));
+    if (manage) set.push(item('book', 'staff', t.staff, 'staff'));
+    if (o.admin) set.push(item('book', 'venues', t.venues, 'venues'));
     if (manage && cfg) set.push(item('book', 'settings', t.set_bookings, 'set_bookings'));
     if (manage) set.push(item('book', 'bot', t.set_messages, 'set_messages'));
     if (o.etaxManage) set.push(item('etax', 'settings', t.set_etax, 'set_etax'));
     return '<nav class="tabs" aria-label="' + esc(t.nav) + '"><div class="in">' + group('bookings', bk, n.requests) +
-      (v ? item('book', 'messages', t.messages, 'messages', n.messages).html : '') + (o.etax ? item('etax', 'requests', t.etax, 'etax', n.etax).html : '') + group('settings', set) + '</div></nav>';
+      (v && can('messages') ? item('book', 'messages', t.messages, 'messages', n.messages).html : '') + (o.etax ? item('etax', 'requests', t.etax, 'etax', n.etax).html : '') + group('settings', set) + '</div></nav>';
   }
   function setBadge(key, n) {
     document.querySelectorAll('.tabs [data-k="' + key + '"] > .badge').forEach(function (b) { b.textContent = n || ''; b.hidden = !n; });

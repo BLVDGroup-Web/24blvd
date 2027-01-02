@@ -12,7 +12,7 @@
   var W = {
     en: {
       title: 'e-Tax requests', retry: 'Try again', load_fail: 'The page didn’t load', bookings: 'Bookings',
-      no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner to add you under Settings → Staff accounts.',
+      no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner or your venue’s Admin to tick e-Tax for you under Settings → Staff accounts.',
       signout: 'Sign out', profile: 'Profile', close: 'Close', requests: 'Requests', settings: 'Settings', venue: 'Venue',
       new: 'New', need_info: 'Incorrect info', issued: 'Issued', rejected: 'Rejected', to_need_info: 'Reject: incorrect info', to_rejected: 'Reject: final', all: 'All', search: 'Bill no., name, tax ID, e-Tax no.', search_l: 'Search',
       none_new: 'No new requests. They appear here as soon as a customer sends the form.', none: 'Nothing here.', none_search: 'No request matches “{q}”.', more: 'Show more',
@@ -28,14 +28,13 @@
       link_h: 'Customer link', link_text: 'Staff send this link in LINE or WhatsApp. The same link works as a printed QR.', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
       form_h: 'Form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
       clear_h: 'Test requests', clear_text: 'Delete every request marked Test, with its photos. Real requests stay.', clear: 'Delete test requests', clear_sure: 'Tap again to delete', cleared: '{n} test requests deleted.',
-      acc_h: 'Who can see requests', acc_text: 'The owner, this venue’s Admins and accounts staff can see and handle requests. Add each accounts staff member here. They see e-Tax requests only, not bookings or messages. Hosts can’t see requests.', acc_none: 'Nobody added yet.', acc_email: 'Email', acc_pass: 'Temporary password', acc_pass_ph: 'Only for a new account (8+ characters)', acc_add: 'Give access', acc_new: 'Account made. Send them the email, the temporary password and this page’s link.', acc_old: 'Access given. They sign in with the password they already have.',
-      remove: 'Remove', restore: 'Restore', removed: 'removed', newpass: 'New password', setpass: 'Set password', cancel: 'Cancel', pass_set: 'New password set. Send it to them.',
-      a_invalid_email: 'Check the email address.', a_password_needed: 'This email has no account yet. Add a temporary password (8+ characters).', a_weak_password: 'Use a stronger password of at least 8 characters.', a_guest_account: 'This email belongs to a guest account. Use a different email for staff.', a_other_account: 'This person also uses the booking page or BLVD Workspace. Change their password there.', a_forbidden: 'You don’t have access to do that.',
+      acc_h: 'Who can see requests', acc_text: 'The owner, this venue’s Admins and staff with e-Tax ticked. Set it for each person in Staff accounts.', acc_open: 'Open Staff accounts',
+      a_weak_password: 'Use a stronger password of at least 8 characters.',
       change_pass: 'Change password', new_pass: 'New password (8+ characters)', again_pass: 'Type it again', save_pass: 'Save new password', pass_short: 'Use at least 8 characters.', pass_diff: 'The two passwords don’t match.', pass_saved: 'New password saved.'
     },
     th: {
       title: 'คำขอใบกำกับภาษี', retry: 'ลองอีกครั้ง', load_fail: 'เปิดหน้านี้ไม่ได้', bookings: 'การจอง',
-      no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบให้เพิ่มคุณที่ ตั้งค่า → บัญชีพนักงาน',
+      no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบหรือแอดมินของร้านให้เลือก e-Tax ให้คุณที่ ตั้งค่า → บัญชีพนักงาน',
       signout: 'ออกจากระบบ', profile: 'โปรไฟล์', close: 'ปิด', requests: 'คำขอ', settings: 'ตั้งค่า', venue: 'ร้าน',
       new: 'ใหม่', need_info: 'ข้อมูลไม่ถูกต้อง', issued: 'ออกแล้ว', rejected: 'ปฏิเสธ', to_need_info: 'ปฏิเสธ: ข้อมูลไม่ถูกต้อง', to_rejected: 'ปฏิเสธ: ไม่ออกให้', all: 'ทั้งหมด', search: 'เลขที่บิล ชื่อ เลขผู้เสียภาษี เลข e-Tax', search_l: 'ค้นหา',
       none_new: 'ไม่มีคำขอใหม่ เมื่อลูกค้าส่งแบบฟอร์ม คำขอจะขึ้นที่นี่ทันที', none: 'ไม่มีรายการ', none_search: 'ไม่พบคำขอที่ตรงกับ “{q}”', more: 'แสดงเพิ่ม',
@@ -50,9 +49,8 @@
       link_h: 'ลิงก์สำหรับลูกค้า', link_text: 'พนักงานส่งลิงก์นี้ทาง LINE หรือ WhatsApp ลิงก์เดียวกันใช้พิมพ์เป็น QR ได้', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
       form_h: 'แบบฟอร์ม', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
       clear_h: 'คำขอทดสอบ', clear_text: 'ลบคำขอที่มีป้าย ทดสอบ ทั้งหมดพร้อมรูป คำขอจริงไม่ถูกลบ', clear: 'ลบคำขอทดสอบ', clear_sure: 'กดอีกครั้งเพื่อลบ', cleared: 'ลบคำขอทดสอบแล้ว {n} รายการ',
-      acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบ แอดมินของร้านนี้ และพนักงานบัญชีเห็นและจัดการคำขอได้ เพิ่มพนักงานบัญชีแต่ละคนได้ที่นี่ โดยจะเห็นเฉพาะคำขอใบกำกับภาษี ไม่เห็นการจองหรือข้อความ พนักงานต้อนรับ (Host) ไม่เห็นคำขอ', acc_none: 'ยังไม่ได้เพิ่มใคร', acc_email: 'อีเมล', acc_pass: 'รหัสผ่านชั่วคราว', acc_pass_ph: 'เฉพาะบัญชีใหม่ (8 ตัวขึ้นไป)', acc_add: 'ให้สิทธิ์', acc_new: 'สร้างบัญชีแล้ว ส่งอีเมล รหัสผ่านชั่วคราว และลิงก์หน้านี้ให้พนักงาน', acc_old: 'ให้สิทธิ์แล้ว เข้าสู่ระบบด้วยรหัสผ่านเดิมได้เลย',
-      remove: 'ยกเลิกสิทธิ์', restore: 'คืนสิทธิ์', removed: 'ยกเลิกแล้ว', newpass: 'รหัสผ่านใหม่', setpass: 'ตั้งรหัสผ่าน', cancel: 'ยกเลิก', pass_set: 'ตั้งรหัสผ่านใหม่แล้ว กรุณาส่งให้พนักงาน',
-      a_invalid_email: 'ตรวจสอบอีเมลอีกครั้ง', a_password_needed: 'อีเมลนี้ยังไม่มีบัญชี กรุณาใส่รหัสผ่านชั่วคราว (8 ตัวขึ้นไป)', a_weak_password: 'ใช้รหัสผ่านที่เดายากขึ้น อย่างน้อย 8 ตัว', a_guest_account: 'อีเมลนี้เป็นบัญชีลูกค้า กรุณาใช้อีเมลอื่นสำหรับพนักงาน', a_other_account: 'คนนี้ใช้หน้าระบบจองหรือ BLVD Workspace ด้วย กรุณาเปลี่ยนรหัสผ่านที่นั่น', a_forbidden: 'คุณไม่มีสิทธิ์ทำรายการนี้',
+      acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบ แอดมินของร้านนี้ และพนักงานที่เลือก e-Tax ไว้ ตั้งค่าของแต่ละคนได้ที่บัญชีพนักงาน', acc_open: 'เปิดบัญชีพนักงาน',
+      a_weak_password: 'ใช้รหัสผ่านที่คาดเดายากกว่านี้ อย่างน้อย 8 ตัว',
       change_pass: 'เปลี่ยนรหัสผ่าน', new_pass: 'รหัสผ่านใหม่ (8 ตัวขึ้นไป)', again_pass: 'พิมพ์อีกครั้ง', save_pass: 'บันทึกรหัสผ่านใหม่', pass_short: 'ใช้อย่างน้อย 8 ตัว', pass_diff: 'รหัสผ่านสองช่องไม่ตรงกัน', pass_saved: 'บันทึกรหัสผ่านใหม่แล้ว'
     }
   };
@@ -61,7 +59,7 @@
   function t(k, v) { var s = W[lang][k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n] == null ? '' : v[n]); }); return s; }
 
   var STATUSES = ['new', 'need_info', 'issued', 'rejected'];
-  var ST = { me: null, venue: null, tab: 'requests', filter: 'new', search: '', rows: [], more: false, limit: PAGE, counts: {}, dups: {}, open: null, busy: false, access: [], pwFor: null, panel: null, armed: false };
+  var ST = { me: null, venue: null, tab: 'requests', filter: 'new', search: '', rows: [], more: false, limit: PAGE, counts: {}, dups: {}, open: null, busy: false, panel: null, armed: false };
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -92,7 +90,6 @@
       return fetch(CFG.url + '/functions/v1/etax-staff', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + (s ? s.access_token : '') }, body: JSON.stringify(body) });
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'server_error'); return j; }); });
   }
-  function staffErr(e) { var k = 'a_' + (e && e.message); if (W.en[k]) toast(t(k), true); else oops(e); }
 
   // ---------- page frame ----------
   function bar(inside) {
@@ -275,17 +272,9 @@
       '<label class="field" for="s-days"><span>' + esc(t('days')) + '</span><input id="s-days" type="number" min="0" max="60" inputmode="numeric" value="' + esc(v.max_days) + '" style="width:120px"></label>' +
       '<label class="field" for="s-en"><span>' + esc(t('seller_en')) + '</span><input id="s-en" maxlength="200" value="' + esc(v.seller_name) + '"></label><label class="field" for="s-th"><span>' + esc(t('seller_th')) + '</span><input id="s-th" maxlength="200" value="' + esc(v.seller_name_th) + '"></label>' +
       '<button class="btn" type="submit" style="margin:0">' + esc(t('save_set')) + '</button></form>' +
-      '<div class="card wide"><h3>' + esc(t('acc_h')) + '</h3><p class="dim">' + esc(t('acc_text')) + '</p><div>' + (ST.access.length ? ST.access.map(accRow).join('') : '<p class="note">' + esc(t('acc_none')) + '</p>') + '</div>' +
-      '<form id="acc-form" novalidate><div class="fields two"><label class="field" for="c-email"><span>' + esc(t('acc_email')) + '</span><input id="c-email" type="email" autocomplete="off" autocapitalize="off" maxlength="200"></label>' +
-      '<label class="field" for="c-pass"><span>' + esc(t('acc_pass')) + '</span><input id="c-pass" type="text" autocomplete="off" maxlength="72" placeholder="' + esc(t('acc_pass_ph')) + '"></label></div><button class="btn ghost" type="submit">' + esc(t('acc_add')) + '</button></form></div>' +
+      '<div class="card wide"><h3>' + esc(t('acc_h')) + '</h3><p class="dim">' + esc(t('acc_text')) + '</p><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;justify-self:start" href="/book/staff/?tab=staff">' + esc(t('acc_open')) + '</a></div>' +
       '<div class="card wide"><h3>' + esc(t('clear_h')) + '</h3><p class="dim">' + esc(t('clear_text')) + '</p><button class="mini danger" type="button" data-act="clear" style="justify-self:start">' + esc(t(ST.armed ? 'clear_sure' : 'clear')) + '</button></div></div></section>';
   }
-  function accRow(a) {
-    return '<div class="acc-row' + (a.active ? '' : ' off') + '"><span class="who">' + esc(a.email) + '</span><span class="row"><button class="mini' + (a.active ? ' danger' : '') + '" type="button" data-acc="' + esc(a.id) + '" data-on="' + !a.active + '">' + esc(t(a.active ? 'remove' : 'restore')) + '</button>' +
-      (ST.me.admin && a.active ? '<button class="mini" type="button" data-pwfor="' + esc(a.id) + '">' + esc(t('newpass')) + '</button>' : '') + '</span>' +
-      (ST.pwFor === a.id ? '<form class="row" id="pw-for" style="flex-basis:100%"><input id="p-for" type="text" autocomplete="off" maxlength="72" aria-label="' + esc(t('acc_pass')) + '" placeholder="' + esc(t('new_pass')) + '" style="flex:1;width:auto;min-height:44px"><button class="mini primary" type="submit">' + esc(t('setpass')) + '</button><button class="mini" type="button" data-pwfor="">' + esc(t('cancel')) + '</button></form>' : '') + '</div>';
-  }
-  function loadAccess() { return q(sb.from('etax_access').select('*').eq('venue_id', ST.venue).order('email')).then(function (r) { ST.access = r.data || []; if (ST.tab === 'settings') render(); }).catch(oops); }
   function saveSettings() {
     var d = $('s-days').value.trim(), m = app.querySelector('input[name="mode"]:checked').value;
     if (!/^\d{1,2}$/.test(d) || +d > 60) return toast(t('e_days'), true);
@@ -300,7 +289,7 @@
   }
   function clearTest() {
     if (!ST.armed) { ST.armed = true; render(); setTimeout(function () { if (ST.armed) { ST.armed = false; if (ST.tab === 'settings' && ST.view === 'main') { var b = app.querySelector('[data-act="clear"]'); if (b) b.textContent = t('clear'); } } }, 5000); return; }
-    ST.armed = false; render(); staffFn({ action: 'clear_test', venue: ST.venue }).then(function (j) { toast(t('cleared', { n: j.deleted })); load(true); }).catch(staffErr);
+    ST.armed = false; render(); staffFn({ action: 'clear_test', venue: ST.venue }).then(function (j) { toast(t('cleared', { n: j.deleted })); load(true); }).catch(oops);
   }
 
   // ---------- profile ----------
@@ -321,14 +310,9 @@
     if (id === 'act-form') saveStatus();
     if (id === 'set-form') saveSettings();
     if (id === 'pw-form') savePass();
-    if (id === 'acc-form') {
-      var body = { action: 'access_add', venue: ST.venue, email: $('c-email').value.trim(), password: $('c-pass').value || undefined };
-      staffFn(body).then(function (j) { toast(t(j.created ? 'acc_new' : 'acc_old')); loadAccess(); }).catch(staffErr);
-    }
-    if (id === 'pw-for') staffFn({ action: 'access_password', id: ST.pwFor, password: $('p-for').value }).then(function () { ST.pwFor = null; toast(t('pass_set')); render(); }).catch(staffErr);
   });
   app.addEventListener('change', function (e) {
-    if (e.target.id === 'venue') { ST.venue = e.target.value; ST.limit = PAGE; if (!venue().manage) ST.tab = 'requests'; try { localStorage.setItem('blvd_etax_venue', ST.venue); } catch (x) {} render(); load(); if (ST.tab === 'settings') loadAccess(); }
+    if (e.target.id === 'venue') { ST.venue = e.target.value; ST.limit = PAGE; if (!venue().manage) ST.tab = 'requests'; try { localStorage.setItem('blvd_etax_venue', ST.venue); } catch (x) {} render(); load(); }
     if (e.target.name === 'to') { keep(); ST.open.to = e.target.value; ST.open.note = null; ST.open.msg = ''; drawSide(); var c = app.querySelector('input[name="to"]:checked'); if (c) c.focus(); }
   });
   app.addEventListener('input', function (e) {
@@ -340,11 +324,9 @@
     if (g('data-open')) return openRequest(g('data-open'));
     if (b.hasAttribute('data-copy')) return copy(g('data-copy'), b);
     if (g('data-filter')) { ST.filter = g('data-filter'); ST.limit = PAGE; load(); var f = app.querySelector('[data-filter="' + ST.filter + '"]'); if (f) f.focus(); return; }
-    if (g('data-tab')) { ST.tab = g('data-tab'); ST.pwFor = null; ST.armed = false; render(); if (ST.tab === 'settings') loadAccess(); else load(true); return; }
+    if (g('data-tab')) { ST.tab = g('data-tab'); ST.armed = false; render(); if (ST.tab === 'requests') load(true); return; }
     if (g('data-reason')) { var n = $('x-note'), s = ST.open.to === 'need_info' ? (W[ST.open.r.lang] || W.th)[g('data-reason')] : t(g('data-reason')), al = app.querySelector('#act-form .alert'); if (al) al.remove(); // the customer reads this one: their language
       n.value = n.value.trim() ? n.value.trim() + ', ' + s : s; n.focus(); return; }
-    if (g('data-acc')) return staffFn({ action: 'access_set', id: g('data-acc'), active: g('data-on') === 'true' }).then(loadAccess).catch(staffErr);
-    if (b.hasAttribute('data-pwfor')) { ST.pwFor = g('data-pwfor') || null; render(); if ($('p-for')) $('p-for').focus(); return; }
     if (act === 'close') closeSide();
     if (act === 'more') { ST.limit += PAGE; load(true); }
     if (act === 'copyall') copyAll(ST.open.r);
@@ -382,7 +364,7 @@
       if (/[?&]pw=1\b/.test(location.search)) { ST.panel = 'profile'; history.replaceState(null, '', location.pathname); }   // from a "forgot password" email: straight to the new password
       ST.venue = ids.indexOf(saved) >= 0 ? saved : ids[0]; ST.filter = 'new';
       ST.tab = /[?&]tab=settings\b/.test(location.search) && venue().manage ? 'settings' : 'requests'; if (location.search) history.replaceState(null, '', location.pathname);
-      render(); load(); if (ST.tab === 'settings') loadAccess();
+      render(); load();
     }).catch(renderFail);
   }
   function toSignIn() { location.replace(SIGNIN + '?next=etax'); }

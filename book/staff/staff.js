@@ -1,5 +1,5 @@
 /* 24 BLVD staff page — bookings and guest messages (LINE OA, Facebook Messenger, Instagram, WhatsApp) for every venue.
-   Each staff member is linked to one venue (Host or Admin); the owner sees all. Who sees what is decided by the database
+   Each staff member is linked to a venue as Staff (sees the sections ticked for them) or Admin (everything there); the owner sees all. Who sees what is decided by the database
    (booking_staff + row-level security); this page only follows it.
    All dates and times are venue time (Bangkok, UTC+7, no daylight saving). A "day" runs 06:00 to 06:00. */
 (function () {
@@ -21,14 +21,14 @@
     bkView: 'upcoming', bkRows: [], bkSearch: '', bkLimit: 100, reqView: 'waiting', reqRows: [], reqLimit: 100,
     drawer: null, events: [], toast: null, authMode: 'signin', authMsg: '', newCode: null, channel: null, sound: true, busy: false,
     // messages
-    etaxVenues: [], allEtax: [], accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
+    etaxVenues: [], accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
     media: {}, guestBookings: [], sending: false, stickBottom: false, nearBottom: true, prefill: null,
     // owner tools, alerts, sharing
     allVenues: [], allSettings: [], allAccounts: [], allStaff: [], alerts: [], lineGroups: [], share: null, pwFor: null,
     // LINE bot, guest profiles
     blockDrawer: null, floors: [], floorId: null, planTime: null, planDate: null, planTable: null, bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
   };
-  var BOOK_TABS = ['today', 'bookings', 'requests', 'add', 'blocks', 'payments'], SET_TABS = ['settings', 'team', 'bot'], TABS = BOOK_TABS.concat(SET_TABS, ['messages', 'guests', 'venues', 'staff']), ETAX_URL = '/etax/staff/';
+  var BOOK_TABS = ['today', 'bookings', 'requests', 'add', 'blocks', 'payments'], SET_TABS = ['settings', 'bot'], TABS = BOOK_TABS.concat(SET_TABS, ['messages', 'guests', 'venues', 'staff']), ETAX_URL = '/etax/staff/';
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
   (function () { try { ST.view = localStorage.getItem('blvd_bk_view') || ST.view; } catch (e) {} })();
 
@@ -49,6 +49,8 @@
   function venue() { return (ST.me && ST.me.venues || []).filter(function (v) { return v.id === ST.venueId; })[0] || null; }
   function role() { var v = venue(); return ST.me && ST.me.admin ? 'admin' : (v ? v.role : null); }
   function canManage() { var r = role(); return r === 'admin' || r === 'manager'; }
+  function can(section) { var v = venue(); return canManage() || !!v && (v.sections || []).indexOf(section) >= 0; }      // bookings | messages | etax
+  function managesAny() { return !!ST.me && (ST.me.admin || ST.me.venues.some(function (v) { return v.role === 'manager'; })); }
   function tableName(id) { var t = ST.tables.filter(function (x) { return x.id === id; })[0]; return t ? t.name : '—'; }
   // a booking's main table plus any tables joined to it (e.g. VV1 + VV2)
   function tablesOf(b) { return [b.table_id].concat(b.joined_table_ids || []).filter(Boolean); }
@@ -147,7 +149,7 @@
   function accessText() {
     if (!ST.me) return '';
     if (ST.me.admin) return 'All venues · ' + ROLE_NAME.admin;
-    return (ST.me.venues || []).map(function (v) { return esc(v.name) + ' · ' + esc(ROLE_NAME[v.role] || v.role); }).join('<br>') || 'No venue yet';
+    return (ST.me.venues || []).map(function (v) { return esc(v.name) + ' · ' + esc(v.role === 'host' ? 'Staff (' + sectionNames(v.sections) + ')' : ROLE_NAME[v.role]); }).join('<br>') || 'No venue yet';
   }
   function pwModal() {
     var p = ST.pw, title = p.recovery ? 'Set a new password' : 'Profile';
@@ -266,10 +268,11 @@
     ST.drawer = null; ST.blockDrawer = null;
     if (ST.inboxVenue !== v) { ST.inboxVenue = v; ST.convId = null; ST.msgs = []; ST.convs = []; ST.accounts = []; ST.guestBookings = []; ST.prefill = null; ST.convGuest = null; ST.guestRows = []; ST.guestDrawer = null; }
     var cfg = venue() && venue().configured;
-    if (SET_TABS.indexOf(ST.tab) >= 0 && !canManage()) ST.tab = cfg ? 'today' : 'messages';
-    if (ST.tab === 'settings' && !cfg) ST.tab = 'team';
-    if ((ST.tab === 'venues' || ST.tab === 'staff') && !(ST.me && ST.me.admin)) ST.tab = cfg ? 'today' : 'messages';
-    if (!cfg && BOOK_TABS.indexOf(ST.tab) >= 0) ST.tab = 'messages';
+    var home = cfg ? 'today' : can('messages') ? 'messages' : 'guests';
+    if (ST.tab === 'settings' && !cfg) ST.tab = 'bot';
+    if (SET_TABS.indexOf(ST.tab) >= 0 && !canManage() || ST.tab === 'messages' && !can('messages') || ST.tab === 'guests' && !can('bookings')) ST.tab = home;
+    if (ST.tab === 'venues' && !ST.me.admin || ST.tab === 'staff' && !managesAny()) ST.tab = home;
+    if (!cfg && BOOK_TABS.indexOf(ST.tab) >= 0) ST.tab = home;
     if (!cfg) {
       ST.tables = []; ST.hours = []; ST.settings = null; ST.requests = []; ST.floors = [];
       return loadInbox().then(function () { subscribe(); return loadTab(); });
@@ -329,10 +332,8 @@
     } else if (ST.tab === 'blocks') {
       p = q(sb.from('booking_blocks').select('*').eq('venue_id', v).gt('ends_at', new Date().toISOString()).order('starts_at')).then(function (r) { ST.blocks = r || []; });
     } else if (SET_TABS.indexOf(ST.tab) >= 0) {
-      var cfgd = !!(venue() && venue().configured), nowIso = new Date().toISOString();
+      var cfgd = !!(venue() && venue().configured);
       p = Promise.all([
-        q(sb.from('booking_staff').select('*').eq('venue_id', v).order('role').order('email')),
-        q(sb.from('booking_invites').select('*').eq('venue_id', v).is('used_at', null).gt('expires_at', nowIso).order('created_at', { ascending: false })),
         cfgd ? q(sb.from('booking_alert_targets').select('*').eq('venue_id', v).order('created_at')) : Promise.resolve([]),
         // LINE groups the venue's OA is in (only these can receive booking alerts)
         cfgd ? q(sb.from('inbox_conversations').select('id,account_id,external_user_id,display_name').eq('venue_id', v).eq('channel', 'line')
@@ -340,9 +341,9 @@
         q(sb.from('bot_settings').select('*').eq('venue_id', v).maybeSingle()),
         q(sb.from('bot_faqs').select('*').eq('venue_id', v).order('sort').order('created_at'))
       ]).then(function (r) {
-        ST.staff = r[0] || []; ST.invites = r[1] || []; ST.alerts = r[2] || [];
-        ST.lineGroups = (r[3] || []).filter(function (c) { return /^[CR]/.test(String(c.external_user_id || '')); });
-        ST.bot = r[4] || null; ST.faqs = r[5] || [];
+        ST.alerts = r[0] || [];
+        ST.lineGroups = (r[1] || []).filter(function (c) { return /^[CR]/.test(String(c.external_user_id || '')); });
+        ST.bot = r[2] || null; ST.faqs = r[3] || [];
       });
     } else if (ST.tab === 'guests') {
       p = loadGuests();
@@ -357,9 +358,8 @@
       p = Promise.all([
         q(sb.from('booking_staff').select('*').order('email')),
         q(sb.from('inbox_venues').select('id,name,active,sort_order').order('sort_order').order('name')),
-        q(sb.from('booking_invites').select('*').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false })),
-        q(sb.from('etax_access').select('*').order('email'))
-      ]).then(function (r) { ST.allStaff = r[0] || []; ST.allVenues = r[1] || []; ST.invites = r[2] || []; ST.allEtax = r[3] || []; });
+        q(sb.from('booking_invites').select('*').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }))
+      ]).then(function (r) { ST.allStaff = r[0] || []; ST.allVenues = r[1] || []; ST.invites = r[2] || []; });
     } else p = Promise.resolve();
     return p.then(render, function (e) { toast(esc(errMsg(e)), true); render(); });
   }
@@ -384,7 +384,7 @@
       beep();
     }
     clearTimeout(reloadTimer);
-    reloadTimer = setTimeout(function () { loadRequests(true).then(function () { if (ST.tab === 'today' || ST.tab === 'requests' || ST.tab === 'bookings') loadTab(); else render(); }); }, 400);
+    reloadTimer = setTimeout(function () { loadRequests(true).then(function () { if (ST.tab === 'today' || ST.tab === 'requests' || ST.tab === 'bookings') loadTab(); else { STAFFNAV.badge('requests', ST.requests.length); STAFFNAV.badge('bookings', ST.requests.length); } }); }, 400);
   }
 
   // ---------- layout ----------
@@ -409,7 +409,6 @@
     else if (ST.tab === 'guests') body = viewGuests();
     else if (ST.tab === 'venues') body = viewVenues();
     else if (ST.tab === 'staff') body = viewStaffAdmin();
-    else if (ST.tab === 'team') body = viewTeam();
     else if (ST.tab === 'bot') body = '<section class="panel"><h2>Messages · ' + esc(v.name) + '</h2>' + botSection() + '</section>';
     else if (!v.configured) {
       body = '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
@@ -1148,39 +1147,18 @@
       '<button class="btn" type="button" data-act="save-tables">Save tables</button></div>' +
       alertsSection() + '</section>';
   }
-  function roleSelect() {
-    return '<select id="inv-role" style="width:auto"><option value="host">Host (bookings + messages)</option>' +
-      (role() === 'admin' ? '<option value="manager">Admin (also settings + invite codes)</option>' : '') + '</select>';
-  }
-  // A venue admin's own staff (the owner has every venue in viewStaffAdmin).
-  function viewTeam() {
-    var v = venue();
-    return '<section class="panel"><h2>Staff accounts · ' + esc(v.name) + '</h2>' +
-      '<p class="note" style="padding-top:0">Staff added here only see ' + esc(v.name) + '. The owner sees every venue.</p>' +
-      '<div class="section"><h3>Staff</h3>' + staffList() +
-      '<div class="row" style="margin-top:14px">' + roleSelect() +
-      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div></section>';
-  }
   function tableRow(t) {
     return '<tr data-id="' + esc(t.id || '') + '"><td><input class="t-name" value="' + esc(t.name || '') + '" maxlength="40"></td><td><select class="t-area">' + AREAS.map(function (a) {
       return '<option value="' + a + '"' + (t.area === a ? ' selected' : '') + '>' + AREA_NAME[a] + '</option>'; }).join('') + '</select></td>' +
       '<td><input type="number" class="t-min" min="1" value="' + esc(t.min_seats || 1) + '"></td><td><input type="number" class="t-max" min="1" value="' + esc(t.max_seats || 2) + '"></td>' +
       '<td><input type="number" class="t-sort" value="' + esc(t.sort || 0) + '"></td><td><input type="checkbox" class="t-on"' + (t.active !== false ? ' checked' : '') + '></td></tr>';
   }
-  function staffList() {
-    if (!ST.staff.length) return '<p class="note">No one yet.</p>';
-    return '<div class="scroll-x"><table class="list"><thead><tr><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>' + ST.staff.map(function (s) {
-      var me = ST.me && s.user_id === ST.me.user_id;
-      return '<tr><td>' + esc(s.email || '—') + (me ? ' <small class="dim">(you)</small>' : '') + '</td><td>' + esc(ROLE_NAME[s.role] || s.role) + '</td><td>' + (s.active ? 'Active' : 'Removed') + '</td><td>' +
-        (me || (s.role !== 'host' && role() !== 'admin') ? '' : '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-staff="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>') + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
-  }
   function inviteBox() {
     var html = '';
     if (ST.newCode) html += '<div class="card" style="margin-top:14px"><span class="label">New invite code</span><div class="code">' + esc(ST.newCode) + '</div>' +
       '<p class="note" style="padding:0">Send this code to the person. They open ' + esc(location.origin) + '/book/staff/, create an account with their own email and password, then enter the code. It works once, for 7 days.</p></div>';
     if (ST.invites.length) html += '<p class="label" style="margin-top:16px">Unused codes</p><p class="dim">' + ST.invites.map(function (i) {
-      return esc(i.code) + ' (' + esc(ROLE_NAME[i.role] || i.role) + ', until ' + esc(shortDate(i.expires_at)) + ')'; }).join(' · ') + '</p>';
+      return esc(i.code) + ' (' + esc(placeName(i.venue_id)) + ' · ' + esc(i.role === 'host' ? sectionNames(i.sections) : ROLE_NAME[i.role]) + ', until ' + esc(shortDate(i.expires_at)) + ')'; }).join(' · ') + '</p>';
     return html;
   }
   function saveSettings() {
@@ -1224,12 +1202,11 @@
       toast(esc(e && e.code === '23505' ? 'Two tables have the same name.' : errMsg(e)), true);
     });
   }
-  function createInvite(venueId, roleName) {
-    rpc('booking_create_invite', { p_venue: venueId, p_role: roleName }).then(function (code) { ST.newCode = code; loadTab(); },
-      function (e) { toast(esc(errMsg(e)), true); });
+  function createInvite(a, sections) {
+    rpc('booking_create_invite', { p_venue: a.venue, p_role: a.role, p_sections: sections }).then(function (code) { ST.newCode = code; loadTab(); }, staffFail);
   }
 
-  // ---------- owner: venues and staff ----------
+  // ---------- settings: venues and staff accounts ----------
   // Owner: every venue, shown or hidden, with booking and chat status. Hours, tables and rules live in each venue's Settings.
   // online booking: Off / Test (staff signed in can book, guests can't) / On (guests can book)
   function bookingModeCell(id, s) {
@@ -1308,51 +1285,61 @@
       function (e) { toast(esc(errMsg(e)), true); });
   }
 
-  // Owner: everyone's access, across venues. One choice = venue + role; admins cover every venue.
-  // Names people see. The database keeps host / manager / admin: a venue's 'manager' is shown as Admin, the all-venues 'admin' as Owner.
-  var ROLE_NAME = { host: 'Host', manager: 'Admin', admin: 'Owner', accounts: 'Accounts' };
+  // Staff accounts. The owner sees everyone; a venue's Admin sees their venue and sets which sections its Staff can open.
+  // Names people see. The database keeps host / manager / admin: 'host' is shown as Staff, a venue's 'manager' as Admin, the all-venues 'admin' as Owner.
+  var ROLE_NAME = { host: 'Staff', manager: 'Admin', admin: 'Owner' };
+  var SECTIONS = [['bookings', 'Bookings'], ['messages', 'Messages'], ['etax', 'e-Tax']];
   var STAFF_ERR = {
     invalid_email: 'Check the email address.', password_needed: 'This email has no account yet. Add a temporary password (8+ characters).',
-    weak_password: 'Use a password of at least 8 characters.', not_yourself: 'You can’t change your own access here.',
+    weak_password: 'Use a password of at least 8 characters.', not_yourself: 'You can’t change your own access here.', no_sections: 'Tick at least one section they can see.',
     already_there: 'This person is already linked to that venue.', workspace_user: 'This person also uses BLVD Workspace, so their password is changed there.',
-    guest_account: 'This email belongs to a guest account. Use another email for staff.', other_account: 'This person also uses other parts of the system. They can use “Forgot password” on the sign-in page.',
+    guest_account: 'This email belongs to a guest account. Use another email for staff.',
     forbidden: 'Only the owner can do that.', not_signed_in: 'Please sign in again.', invalid_input: 'Please check the details.'
   };
-  // Accounts staff live in etax_access, not booking_staff: they see e-Tax requests and nothing else.
-  function accessOptions(sel, adding) {
-    var opts = '<option value="admin|"' + (sel === 'admin|' ? ' selected' : '') + '>All venues · Owner</option>';
-    ST.allVenues.forEach(function (v) {
-      ['manager', 'host'].forEach(function (r) {
-        var val = r + '|' + v.id;
-        opts += '<option value="' + esc(val) + '"' + (sel === val ? ' selected' : '') + '>' + esc(v.name) + ' · ' + ROLE_NAME[r] + (v.active ? '' : ' (hidden)') + '</option>';
-      });
-    });
-    if (adding) ST.etaxVenues.forEach(function (v) { opts += '<option value="accounts|' + esc(v.id) + '">' + esc(v.name) + ' · Accounts (e-Tax requests only)</option>'; });
-    return opts;
+  function staffFail(e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); }
+  function placeName(id) { if (!id) return 'All venues'; var v = ST.allVenues.filter(function (x) { return x.id === id; })[0]; return v ? v.name : id; }
+  function sectionNames(list) { return SECTIONS.filter(function (x) { return (list || []).indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; }).join(', '); }
+  // one choice = venue + role; an Admin only adds Staff, at the venues they look after
+  function accessOptions(sel) {
+    var opt = function (val, label) { return '<option value="' + esc(val) + '"' + (sel === val ? ' selected' : '') + '>' + esc(label) + '</option>'; }, all = ST.me.admin;
+    return (all ? opt('admin|', 'All venues · Owner') : '') + ST.allVenues.filter(function (v) { return all || ST.me.venues.some(function (x) { return x.id === v.id && x.role === 'manager'; }); }).map(function (v) {
+      var hidden = v.active ? '' : ' (hidden)';
+      return opt('host|' + v.id, v.name + ' · Staff' + hidden) + (all ? opt('manager|' + v.id, v.name + ' · Admin' + hidden) : '');
+    }).join('');
+  }
+  // the ticks for Staff; Owners and Admins always see everything. e-Tax only shows where the venue has e-Tax.
+  function sectionTicks(access, list) {
+    var a = splitAccess(access);
+    if (a.role !== 'host') return '<p class="dim">' + (a.role === 'admin' ? 'Everything, every venue' : 'Everything at this venue, and its settings') + '</p>';
+    return SECTIONS.filter(function (x) { return x[0] !== 'etax' || ST.etaxVenues.some(function (v) { return v.id === a.venue; }); }).map(function (x) {
+      return '<label class="check"><input type="checkbox" value="' + x[0] + '"' + ((list || []).indexOf(x[0]) >= 0 ? ' checked' : '') + '><span>' + x[1] + '</span></label>';
+    }).join('');
+  }
+  function ticked(box) { return [].map.call(box.querySelectorAll('.st-see input:checked'), function (i) { return i.value; }); }
+  function staffRow(s) {
+    var me = s.user_id === ST.me.user_id, fixed = me || !ST.me.admin && s.role !== 'host', val = s.role + '|' + (s.venue_id || '');
+    return '<article class="st-row' + (s.active ? '' : ' off') + '" data-strow="' + esc(s.id) + '"><div class="st-who"><b>' + esc(s.email || '—') + '</b><small>' + (me ? 'You' : s.active ? 'Active' : 'Removed: can’t sign in to this venue') + '</small></div>' +
+      '<div class="st-role">' + (fixed || !ST.me.admin ? esc(ROLE_NAME[s.role]) : '<select class="st-access" aria-label="Venue and role">' + accessOptions(val) + '</select>') + '</div>' +
+      '<div class="st-see" role="group" aria-label="Can see">' + sectionTicks(val, s.sections) + '</div>' +
+      '<div class="row st-acts">' + (fixed ? '' : '<button class="mini" type="button" data-stsave="' + esc(s.id) + '">Save</button>' +
+        '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-staff="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>' +
+        (ST.me.admin && s.role !== 'admin' ? '<button class="mini" type="button" data-stpw="' + esc(s.id) + '">New password</button>' : '')) + '</div>' +
+      (ST.pwFor === s.id ? '<div class="row st-pw"><input type="text" id="st-pw" autocomplete="off" aria-label="New temporary password" placeholder="New temporary password (8+ characters)">' +
+        '<button class="mini primary" type="button" data-stpwsave="' + esc(s.id) + '">Set password</button><button class="mini" type="button" data-stpw="">Cancel</button></div>' : '') + '</article>';
   }
   function viewStaffAdmin() {
-    var vname = function (id) { var v = ST.allVenues.filter(function (x) { return x.id === id; })[0]; return v ? v.name : id; };
-    var rows = ST.allStaff.concat(ST.allEtax.map(function (x) { return { id: x.id, user_id: x.user_id, email: x.email, venue_id: x.venue_id, role: 'accounts', active: x.active }; })).sort(function (a, b) {
-      return (a.venue_id ? vname(a.venue_id) : '').localeCompare(b.venue_id ? vname(b.venue_id) : '') || String(a.email).localeCompare(String(b.email));
-    });
-    var table = !rows.length ? '<p class="note">No staff yet.</p>' :
-      '<div class="scroll-x"><table class="list staff-table"><thead><tr><th>Email</th><th>Venue and role</th><th>Status</th><th></th></tr></thead><tbody>' +
-      rows.map(function (s) {
-        var me = ST.me && s.user_id === ST.me.user_id, val = s.role + '|' + (s.venue_id || '');
-        return '<tr data-strow="' + esc(s.id) + '"' + (s.active ? '' : ' class="cancelled"') + '><td>' + esc(s.email || '—') + (me ? ' <small class="dim">(you)</small>' : '') + '</td>' +
-          '<td>' + (me || s.role === 'accounts' ? esc((s.venue_id ? vname(s.venue_id) : 'All venues') + ' · ' + ROLE_NAME[s.role]) : '<select class="st-access" aria-label="Venue and role">' + accessOptions(val) + '</select>') + '</td>' +
-          '<td>' + (s.active ? 'Active' : 'Removed') + '</td><td><div class="row">' + (me ? '' :
-            (s.role === 'accounts' ? '' : '<button class="mini" type="button" data-stsave="' + esc(s.id) + '">Save</button>') +
-            '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-' + (s.role === 'accounts' ? 'accset' : 'staff') + '="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>' +
-            (s.role !== 'admin' ? '<button class="mini" type="button" data-stpw="' + esc(s.id) + '">New password</button>' : '')) + '</div></td></tr>' +
-          (ST.pwFor === s.id ? '<tr class="pw-row"><td colspan="4"><div class="row"><input type="text" id="st-pw" autocomplete="off" placeholder="New temporary password (8+ characters)" style="width:auto;flex:1;min-height:44px">' +
-            '<button class="mini primary" type="button" data-stpwsave="' + esc(s.id) + '">Set password</button><button class="mini" type="button" data-stpw="">Cancel</button></div></td></tr>' : '');
-      }).join('') + '</tbody></table></div>';
-    return '<section class="panel"><h2>Staff accounts</h2><p class="note" style="padding-top:0">Link each person to their venue. Hosts handle bookings and messages. Admins also see e-Tax requests, change their venue’s settings and send invite codes for hosts. Accounts staff see and handle e-Tax requests only. Owners see every venue.</p>' +
-      table + '<div class="section"><h3>Add staff</h3><form id="staff-form" novalidate><div class="grid3">' +
+    var groups = {}, first = 'host|' + ((ST.me.admin || role() === 'manager') && ST.venueId || (ST.me.venues.filter(function (v) { return v.role === 'manager'; })[0] || {}).id || '');
+    ST.allStaff.forEach(function (s) { (groups[s.venue_id || ''] = groups[s.venue_id || ''] || []).push(s); });
+    var keys = Object.keys(groups).sort(function (a, b) { return !a ? -1 : !b ? 1 : placeName(a).localeCompare(placeName(b)); });
+    return '<section class="panel"><h2>Staff accounts</h2><p class="note" style="padding-top:0">Tick the sections each person can see, then press Save. ' +
+      (ST.me.admin ? 'Staff see only what is ticked for their venue. Admins see everything at their venue, including settings, and can set its staff. Owners see every venue.' : 'You can add and change the staff of your own venue. The owner sets Admins and passwords.') +
+      (ST.etaxVenues.length ? ' e-Tax can be ticked where it is set up: ' + esc(ST.etaxVenues.map(function (v) { return v.name; }).join(', ')) + '.' : '') + '</p>' +
+      keys.map(function (k) { return '<h3 class="st-venue">' + esc(placeName(k || null)) + '</h3><div class="st-list">' + groups[k].map(staffRow).join('') + '</div>'; }).join('') +
+      '<div class="section"><h3>Add staff</h3><form id="staff-form" class="st-form" novalidate><div class="grid3">' +
       '<label class="field"><span>Email</span><input id="ns-email" type="email" autocomplete="off" required maxlength="200"></label>' +
-      '<label class="field"><span>Venue and role</span><select id="ns-access">' + accessOptions('host|' + (ST.venueId || ''), true) + '</select></label>' +
+      '<label class="field"><span>Venue and role</span><select id="ns-access" class="st-access">' + accessOptions(first) + '</select></label>' +
       '<label class="field"><span>Temporary password</span><input id="ns-pass" type="text" autocomplete="off" maxlength="72" placeholder="Only for a new account"></label></div>' +
+      '<div class="field"><span>Can see</span><div class="st-see" role="group" aria-label="Can see">' + sectionTicks(first, []) + '</div></div>' +
       '<p class="note">New account: they sign in at ' + esc(location.origin) + '/book/staff/ with this email and the temporary password. Already has an account: leave the password empty.</p>' +
       '<div class="row"><button class="btn" type="submit" style="width:auto;flex:1">Add staff</button>' +
       '<button class="btn ghost" type="button" data-act="st-invite" style="width:auto;flex:1">Create invite code instead</button></div></form>' + inviteBox() + '</div></section>';
@@ -1372,26 +1359,24 @@
   }
   function splitAccess(val) { var p = String(val || '').split('|'); return { role: p[0], venue: p[1] || null }; }
   function addStaff() {
-    var email = document.getElementById('ns-email').value.trim(), a = splitAccess(document.getElementById('ns-access').value);
-    var pass = document.getElementById('ns-pass').value;
+    var form = document.getElementById('staff-form'), email = document.getElementById('ns-email').value.trim(), a = splitAccess(document.getElementById('ns-access').value), see = ticked(form);
     if (!email) return toast('Add their email.', true);
-    (a.role === 'accounts' ? callFn('etax-staff', { action: 'access_add', email: email, venue: a.venue, password: pass || undefined })
-      : callFn('staff-admin', { action: 'add', email: email, role: a.role, venue_id: a.venue, password: pass || undefined })).then(function (j) {
+    if (a.role === 'host' && !see.length) return toast(STAFF_ERR.no_sections, true);
+    callFn('staff-admin', { action: 'add', email: email, role: a.role, venue_id: a.venue, sections: see, password: document.getElementById('ns-pass').value || undefined }).then(function (j) {
       toast(j.created ? 'Account created. Send them the email and temporary password.' : 'Added. They sign in with their existing password.');
       loadTab();
-    }, function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
+    }, staffFail);
   }
   function saveStaffRow(id) {
-    var row = app.querySelector('tr[data-strow="' + id + '"]'), a = splitAccess(row.querySelector('.st-access').value);
-    callFn('staff-admin', { action: 'update', id: id, role: a.role, venue_id: a.venue }).then(function () { toast('Saved.'); loadTab(); },
-      function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
+    var row = app.querySelector('[data-strow="' + id + '"]'), sel = row.querySelector('.st-access'), s = ST.allStaff.filter(function (x) { return x.id === id; })[0];
+    var a = splitAccess(sel ? sel.value : s.role + '|' + s.venue_id), see = ticked(row);
+    if (a.role === 'host' && !see.length) return toast('Tick at least one section, or press Remove.', true);
+    rpc('booking_set_staff_access', { p_id: id, p_venue: a.venue, p_role: a.role, p_sections: see }).then(function () { toast('Saved.'); loadTab(); }, staffFail);
   }
   function setStaffPassword(id) {
     var pw = document.getElementById('st-pw').value;
     if (pw.length < 8) return toast(STAFF_ERR.weak_password, true);
-    var acc = ST.allEtax.some(function (x) { return x.id === id; });
-    callFn(acc ? 'etax-staff' : 'staff-admin', { action: acc ? 'access_password' : 'password', id: id, password: pw }).then(function () { ST.pwFor = null; toast('Password set. Send it to them.'); render(); },
-      function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
+    callFn('staff-admin', { action: 'password', id: id, password: pw }).then(function () { ST.pwFor = null; toast('Password set. Send it to them.'); render(); }, staffFail);
   }
 
   // ---------- LINE alerts (Settings): the venue's LINE OA posts bookings into a staff LINE group ----------
@@ -2042,7 +2027,7 @@
     var chat = ST.convs.filter(function (c) { return c.guest_id === d.id && !isGroup(c); })[0];
     var fld = function (id, label, val, type, extra) { return '<label class="field"><span>' + label + '</span><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>'; };
     return '<div class="scrim" data-act="g-close"></div><aside class="drawer guest-drawer" role="dialog" aria-label="Guest ' + esc(guestLabel(g)) + '">' +
-      '<div class="head"><span class="label">Guest · LINE</span><span class="row">' + (chat && ST.tab !== 'messages' ? '<button class="mini" type="button" data-gchat="' + esc(chat.id) + '">Open chat</button>' : '') +
+      '<div class="head"><span class="label">Guest · LINE</span><span class="row">' + (chat && ST.tab !== 'messages' && can('messages') ? '<button class="mini" type="button" data-gchat="' + esc(chat.id) + '">Open chat</button>' : '') +
       '<button class="mini" type="button" data-act="g-close">Close</button></span></div>' +
       (d.loading ? '<p class="loading">Loading…</p>' :
       '<div class="g-top">' + avatar({ display_name: guestLabel(g), avatar_url: g.line_picture }) + '<div><h2>' + esc(guestLabel(g)) + '</h2>' +
@@ -2141,6 +2126,12 @@
     else if (id === 'guest-form') saveGuest();
   });
   app.addEventListener('change', function (e) {
+    var stRow = e.target.closest && e.target.closest('.st-row, .st-form');
+    if (stRow) {
+      stRow.classList.add('changed');
+      if (e.target.classList.contains('st-access')) stRow.querySelector('.st-see').innerHTML = sectionTicks(e.target.value, ticked(stRow));
+      return;
+    }
     if (e.target.id === 'plan-time') { ST.planTime = e.target.value; return render(); }
     if ((e.target.id === 'pay-from' || e.target.id === 'pay-to') && e.target.value) {
       if (e.target.id === 'pay-from') ST.payFrom = e.target.value; else ST.payTo = e.target.value;
@@ -2226,8 +2217,7 @@
     if (el.hasAttribute('data-stsave')) return saveStaffRow(el.getAttribute('data-stsave'));
     if (el.hasAttribute('data-stpw')) { ST.pwFor = el.getAttribute('data-stpw') || null; render(); var pw = document.getElementById('st-pw'); if (pw) pw.focus(); return; }
     if (el.hasAttribute('data-stpwsave')) return setStaffPassword(el.getAttribute('data-stpwsave'));
-    if (el.hasAttribute('data-accset')) return callFn('etax-staff', { action: 'access_set', id: el.getAttribute('data-accset'), active: el.getAttribute('data-active') === 'true' }).then(function () { toast('Updated.'); loadTab(); }, function (x) { toast(esc(STAFF_ERR[x.message] || errMsg(x)), true); });
-    if (act === 'st-invite') { var acc = splitAccess(document.getElementById('ns-access').value); if (acc.role === 'accounts') return toast('Accounts staff don’t use invite codes. Add their email and a temporary password.', true); return createInvite(acc.venue, acc.role); }
+    if (act === 'st-invite') { var acc = splitAccess(document.getElementById('ns-access').value), see = ticked(document.getElementById('staff-form')); return acc.role === 'host' && !see.length ? toast(STAFF_ERR.no_sections, true) : createInvite(acc, see); }
     // LINE alerts
     if (act === 'al-add') return addAlert();
     if (el.hasAttribute('data-alsave')) return alertAction(el.closest('[data-alert]'), 'save');
@@ -2263,8 +2253,6 @@
     if (act === 'save-hours') return saveHours();
     if (act === 'add-table') { var tb = document.querySelector('#tables-edit tbody'); tb.insertAdjacentHTML('beforeend', tableRow({ area: 'table', min_seats: 2, max_seats: 4, sort: 99, active: true })); tb.lastElementChild.querySelector('.t-name').focus(); return; }
     if (act === 'save-tables') return saveTables();
-    if (act === 'invite') return createInvite(ST.venueId, document.getElementById('inv-role').value);
-    if (act === 'invite-admin') return createInvite(null, 'admin');
     if (el.hasAttribute('data-staff')) return rpc('booking_set_staff_active', { p_id: el.getAttribute('data-staff'), p_active: el.getAttribute('data-active') === 'true' }).then(function () { toast('Updated.'); loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
     if (el.hasAttribute('data-enable')) return rpc('booking_enable_venue', { p_venue: el.getAttribute('data-enable'), p_enabled: el.getAttribute('data-on') === 'true' }).then(function () { toast('Updated.'); return reloadMe(); }).then(function () { loadTab(); }, function (x) { toast(esc(errMsg(x)), true); });
     if (el.hasAttribute('data-bmode')) {

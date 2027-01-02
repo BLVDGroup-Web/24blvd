@@ -111,6 +111,28 @@ html.et .m.out.bot .m-bubble { background: var(--paper); border-color: var(--gol
 html.et .m.out.bot .m-bubble a { color: inherit; }
 html.et .ch-line { color: #17552F; } html.et .ch-whatsapp { color: #0E6558; } html.et .ch-messenger { color: #1F4FA8; } html.et .ch-instagram { color: #9C2C62; }
 
+/* staff accounts: one row per person, with ticks for what they can see */
+.st-venue { font-size: 26px; margin: 26px 0 4px; }
+.st-row { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(150px, .8fr) minmax(300px, 1.4fr) 270px; gap: 10px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.st-list { border-bottom: 1px solid var(--line); }
+.st-row > * { min-width: 0; }
+.st-who b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.st-who small { color: var(--dim); font-size: 13px; }
+.st-row.off .st-who b { color: var(--dim); text-decoration: line-through; }
+.st-role select { min-height: 44px; padding: 8px 10px; font-size: 15px; }
+.st-see { display: flex; flex-wrap: wrap; gap: 10px 20px; min-height: 30px; align-items: center; }
+.st-see .check { grid-template-columns: 22px auto; gap: 8px; align-items: center; font-size: 16px; }
+.st-see .check input { margin: 0; }
+.st-see p { font-size: 15px; }
+.st-acts { justify-content: flex-end; flex-wrap: nowrap; }
+html.et .st-row.changed [data-stsave] { background: var(--gold); border-color: var(--gold); color: var(--ember); }      /* ticked but not saved yet */
+.st-pw { grid-column: 1 / -1; }
+.st-pw input { flex: 1 1 240px; width: auto; min-height: 44px; font-size: 15px; }
+.st-form .st-see { padding: 6px 0; }
+.st-form > .field { margin-top: 14px; }
+@media (max-width: 1100px) { .st-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .st-acts { justify-content: flex-start; } }
+@media (max-width: 640px) { .st-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; } .st-see .check { min-height: 32px; } .st-acts { flex-wrap: wrap; } }
+
 /* floor plan: the drawings are white lines, so they sit on the home page's black */
 html.et .plan-map { background: #09090B !important; }
 html.et :is(.lg, .pc-now).free { --c: var(--ink); } html.et .spot.free > * { --c: #FFF7E8; }
