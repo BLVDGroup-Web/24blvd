@@ -1303,7 +1303,7 @@
   function accessOptions(sel) {
     var opt = function (val, label) { return '<option value="' + esc(val) + '"' + (sel === val ? ' selected' : '') + '>' + esc(label) + '</option>'; }, all = ST.me.admin;
     return (all ? opt('admin|', 'All venues · Owner') : '') + ST.allVenues.filter(function (v) { return all || ST.me.venues.some(function (x) { return x.id === v.id && x.role === 'manager'; }); }).map(function (v) {
-      var hidden = v.active ? '' : ' (hidden)';
+      var hidden = v.active ? '' : ST.etaxVenues.some(function (x) { return x.id === v.id; }) ? ' (e-Tax only for now)' : ' (hidden)';
       return opt('host|' + v.id, v.name + ' · Staff' + hidden) + (all ? opt('manager|' + v.id, v.name + ' · Admin' + hidden) : '');
     }).join('');
   }

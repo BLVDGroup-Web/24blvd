@@ -17,6 +17,13 @@ html[lang="th"] #app .step h2 { font-size: clamp(24px, 5vw, 32px); }
 .choice span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 8px 14px; border: 1.5px solid var(--line); font-size: 16px; }
 .choice label:hover span { border-color: var(--ink); }
 .choice input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--ember); font-weight: 500; }
+.choice.venues { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 0; outline: none; }
+@media (min-width: 560px) { .choice.venues { grid-template-columns: repeat(3, 1fr); } }
+html.et .choice[aria-invalid] { background: none; }
+.choice[aria-invalid] span { border-color: var(--warn); }
+.venue-box { margin-bottom: 24px; }
+.venue-box .f-err { margin-top: 8px; }
+.venue-set { font-size: 19px; font-weight: 600; margin: 6px 0 0; }
 .choice input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* bill photo */
@@ -102,6 +109,8 @@ html[lang="th"] #app .et-drawer h2, .et-drawer h2 { font-family: var(--body); fo
 .copy-facts dt { font-size: 14px; color: var(--dim); }
 .copy-facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .copy-facts .mini { min-height: 40px; }
+.copy-facts div.wide { grid-template-columns: 116px minmax(0, 1fr); }
+.copy-facts select { min-height: 44px; padding: 8px 10px; font-size: 16px; }
 .et-act { border: 1.5px solid var(--line); padding: 14px; margin: 16px 0; display: grid; gap: 12px; }
 .et-act .choice { margin: 0; }
 .et-act .choice label { flex: 1 1 calc(50% - 8px); }

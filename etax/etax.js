@@ -1,18 +1,19 @@
-/* 24 BLVD — customer form to request an e-Tax invoice. Staff send the link (or print it as a QR); one link per venue: /etax/?venue=<id>
+/* 24 BLVD — customer form to request an e-Tax invoice. Staff send the link (or print it as a QR): /etax/ lets the customer
+   choose the venue on the bill, /etax/?venue=<id> has that venue chosen already.
    It only collects the details and a bill photo. Staff issue the e-Tax in their own system (see /etax/staff/).
    The rules are checked again by the server; this page checks first so people see mistakes straight away. */
 (function () {
   'use strict';
   var CFG = window.BOOKING_CONFIG || {}, X = window.ETAX, esc = X.esc;
   var app = document.getElementById('app'), q = new URLSearchParams(location.search);
-  var VENUE = q.get('venue') || '24-blvd', MAX_SIDE = 2000,
+  var LINK = q.get('venue') || '', MAX_SIDE = 2000,
     FIX = q.get('fix') || '';                                       // correction link from the email: opens the customer's own request, once, for 7 days
 
   var W = {
     th: {
       title: 'ขอใบกำกับภาษี', title_a: 'ขอ', title_b: 'ใบกำกับภาษี', label: 'ใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax)', intro: 'กรอกข้อมูลและแนบรูปบิล พนักงานจะตรวจสอบและส่งใบกำกับภาษีให้ทางอีเมล',
       seller: 'สำหรับบิลของ {venue} ออกโดย {seller}', test: 'โหมดทดสอบ: คำขอที่ส่งตอนนี้ใช้ทดสอบเท่านั้น จะไม่มีการออกใบกำกับภาษี',
-      s1: 'บิลของคุณ', s2: 'ข้อมูลลูกค้า', s3: 'ส่งคำขอ',
+      s1: 'บิลของคุณ', venue: 'ร้านที่ออกบิล', any_venue: 'ร้าน', any_seller: 'บริษัทผู้ออกบิล', invalid_venue: 'เลือกร้านที่ออกบิล', s2: 'ข้อมูลลูกค้า', s3: 'ส่งคำขอ',
       take: 'ถ่ายรูปบิล', pick: 'เลือกรูปจากเครื่อง', retake: 'ถ่ายใหม่', photo_hint: 'ถ่ายให้เห็นทั้งใบ อ่านเลขที่บิล วันที่ และยอดรวมได้ชัด', photo_alt: 'รูปบิลที่แนบ', reading: 'กำลังเปิดรูป…',
       receipt_no: 'เลขที่บิล / ใบเสร็จ', receipt_date: 'วันที่ในบิล', date_hint: 'ย้อนหลังได้ไม่เกิน {n} วัน', date_today: 'เฉพาะบิลของวันนี้', total: 'ยอดรวมในบิล (บาท)',
       buyer_type: 'ออกใบกำกับภาษีในนาม', company: 'บริษัท / นิติบุคคลไทย', person: 'บุคคลธรรมดา',
@@ -40,7 +41,7 @@
     en: {
       title: 'Tax invoice', title_a: 'Tax', title_b: 'invoice.', label: 'e-Tax invoice request', intro: 'Add your details and a photo of your bill. Our staff check it and email your tax invoice.',
       seller: 'For {venue} bills, issued by {seller}', test: 'Test mode: requests sent now are only for testing. No tax invoice will be issued.',
-      s1: 'Your bill', s2: 'Guest Information', s3: 'Send',
+      s1: 'Your bill', venue: 'Venue on the bill', any_venue: 'the venue', any_seller: 'the company that issued my bill', invalid_venue: 'Choose the venue your bill is from.', s2: 'Guest Information', s3: 'Send',
       take: 'Take a photo of the bill', pick: 'Choose a photo', retake: 'Take it again', photo_hint: 'Show the whole bill. The bill number, date and total must be easy to read.', photo_alt: 'Your bill photo', reading: 'Opening the photo…',
       receipt_no: 'Bill / receipt number', receipt_date: 'Date on the bill', date_hint: 'Up to {n} days ago', date_today: 'Today’s bills only', total: 'Total on the bill (THB)',
       buyer_type: 'Issue the tax invoice to', company: 'Thai company', person: 'Person',
@@ -74,12 +75,17 @@
   // {n}, {venue} … filled in
   function t(k, v) { var s = W[lang][k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
 
-  var S = { form: null, view: 'load', photo: null, busy: false, errs: {}, alert: '', sent: null, lastSend: null,
-    f: { receipt_no: '', receipt_date: '', total: '', buyer_type: 'company', name: '', tax_id: '', office: 'head', branch: '', address: '', postcode: '', email: '', phone: '', agree: false, website: '' } };
-  function seller() { return (lang === 'th' && S.form.seller_name_th) || S.form.seller_name || S.form.name; }
-  function words() { return { venue: S.form.name, seller: seller(), n: S.form.max_days, fix: S.form.fix_days }; }
+  var S = { form: null, list: [], today: '', view: 'load', photo: null, busy: false, errs: {}, alert: '', sent: null, lastSend: null,
+    f: { venue: '', receipt_no: '', receipt_date: '', total: '', buyer_type: 'company', name: '', tax_id: '', office: 'head', branch: '', address: '', postcode: '', email: '', phone: '', agree: false, website: '' } };
+  function setVenue(id) {
+    S.f.venue = id;
+    S.form = S.list.filter(function (v) { return v.venue === id; })[0] ||       // nothing chosen yet: the widest limit, so no date is refused too early
+      { venue: '', name: '', mode: S.list.every(function (v) { return v.mode === 'test'; }) ? 'test' : 'on', max_days: Math.max.apply(null, S.list.map(function (v) { return v.max_days; })), fix_days: S.list[0].fix_days };
+  }
+  function seller() { return S.form.venue ? (lang === 'th' && S.form.seller_name_th) || S.form.seller_name || S.form.name : t('any_seller'); }
+  function words() { return { venue: S.form.name || t('any_venue'), seller: seller(), n: S.form.max_days, fix: S.form.fix_days }; }
   // Bangkok date; the page may have been opened before midnight, so the phone's clock can move it forward (the server has the last word)
-  function today() { var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return d > S.form.today ? d : S.form.today; }
+  function today() { var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return d > S.today ? d : S.today; }
   function daysBefore(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
 
   // ---------- drawing ----------
@@ -102,10 +108,15 @@
       (opt.area ? '>' + esc(v) + '</textarea>' : ' value="' + esc(v) + '">') +
       (opt.hint ? '<small id="h-' + name + '">' + esc(opt.hint) + '</small>' : '') + '<p class="f-err" id="e-' + name + '">' + esc(err || '') + '</p></div>';
   }
-  function choice(name, legend, opts) {
-    return '<fieldset class="choice"><legend>' + esc(legend) + STAR + '</legend>' + opts.map(function (o) {
+  function choice(name, legend, opts, cls, attrs) {
+    return '<fieldset class="choice' + (cls ? ' ' + cls : '') + '"' + (attrs || '') + '><legend>' + esc(legend) + STAR + '</legend>' + opts.map(function (o) {
       return '<label><input type="radio" name="' + name + '" data-f="' + name + '" value="' + o[0] + '"' + (S.f[name] === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>';
     }).join('') + '</fieldset>';
+  }
+  function venueBox() {
+    if (FIX) return '<div class="venue-box"><p class="label dim">' + esc(t('venue')) + '</p><p class="venue-set">' + esc(S.form.name) + '</p></div>';
+    return '<div class="venue-box">' + choice('venue', t('venue'), S.list.map(function (v) { return [v.venue, v.name]; }), 'venues', ' id="f-venue" tabindex="-1" aria-describedby="e-venue"' + (S.errs.venue ? ' aria-invalid="true"' : '')) +
+      '<p class="f-err" id="e-venue">' + esc(S.errs.venue || '') + '</p></div>';
   }
   function photoBox() {
     return '<p class="label dim photo-label">' + esc(t('photo')) + (S.keepPhoto ? '' : STAR) + '</p>' + (S.photo ? '<div class="photo-prev"><img src="' + S.photo + '" alt="' + esc(t('photo_alt')) + '"></div>' : S.reading ? '<p class="loading">' + esc(t('reading')) + '</p>' : '') +
@@ -134,13 +145,13 @@
     if (S.view === 'sent') {
       var r = S.sent, row = function (a, b) { return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; };
       shell('<section class="done" id="sent" tabindex="-1"><span class="label">' + esc(S.form.name) + '</span><h2>' + esc(t(FIX ? 'fix_done' : 'done')) + '</h2><span class="label dim">' + esc(t('ref')) + '</span><p class="ref">' + esc(r.ref) + '</p>' + test +
-        '<dl class="facts sent-facts">' + row(t('f_name'), r.name) + row(t('f_bill'), r.receipt_no + ' · ' + X.day(r.receipt_date)) + row(t('f_total'), X.money(r.total) + ' ' + t('baht')) + '</dl>' +
+        '<dl class="facts sent-facts">' + row(t('venue'), S.form.name) + row(t('f_name'), r.name) + row(t('f_bill'), r.receipt_no + ' · ' + X.day(r.receipt_date)) + row(t('f_total'), X.money(r.total) + ' ' + t('baht')) + '</dl>' +
         '<p>' + esc(t('done_text', { email: r.email })) + '</p><p class="note">' + esc(t('keep')) + '</p>' +
         (FIX ? '' : '<button class="btn ghost" type="button" data-act="again">' + esc(t('again')) + '</button>') + '</section>');
       return;
     }
-    shell(hero(esc(t(FIX ? 'fix_a' : 'title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t(FIX ? 'fix_b' : 'title_b')) + '</em>', esc(t(FIX ? 'fix_intro' : 'intro')) + '<span class="seller">' + esc(t('seller', w)) + '</span>') + test + (FIX ? '<div class="conditions fix-box"><h3>' + esc(t('fix_what')) + '</h3><p class="what">' + esc(S.fix.note) + '</p><p>' + esc(t('fix_by', { until: X.day(S.fix.until), ref: S.fix.ref })) + '</p></div>' : '') +
-      '<form id="form" novalidate style="margin-top:20px"><p class="need-all">' + esc(t('need_all')) + '</p><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2><div class="photo" id="photo">' + photoBox() + '</div>' +
+    shell(hero(esc(t(FIX ? 'fix_a' : 'title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t(FIX ? 'fix_b' : 'title_b')) + '</em>', esc(t(FIX ? 'fix_intro' : 'intro')) + (S.form.venue ? '<span class="seller">' + esc(t('seller', w)) + '</span>' : '')) + test + (FIX ? '<div class="conditions fix-box"><h3>' + esc(t('fix_what')) + '</h3><p class="what">' + esc(S.fix.note) + '</p><p>' + esc(t('fix_by', { until: X.day(S.fix.until), ref: S.fix.ref })) + '</p></div>' : '') +
+      '<form id="form" novalidate style="margin-top:20px"><p class="need-all">' + esc(t('need_all')) + '</p><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2>' + venueBox() + '<div class="photo" id="photo">' + photoBox() + '</div>' +
       '<div class="fields two">' + box('receipt_no', t('receipt_no'), 'maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"', { wide: true }) +
       box('receipt_date', t('receipt_date'), 'type="date" ' + (FIX ? '' : 'min="' + daysBefore(today(), S.form.max_days) + '" ') + 'max="' + today() + '"', { hint: FIX ? '' : S.form.max_days ? t('date_hint', w) : t('date_today') }) +
       box('total', t('total'), 'inputmode="decimal" maxlength="15" autocomplete="off" placeholder="0.00"') + '</div></section>' +
@@ -185,6 +196,7 @@
     var f = S.f, co = f.buyer_type === 'company', v = X.arabic(f[name]).trim();
     if (!v && ['tax_id', 'postcode', 'email'].indexOf(name) >= 0) return t('empty');
     switch (name) {
+      case 'venue': return S.form.venue ? '' : t('invalid_venue');
       case 'photo': return S.photo || S.keepPhoto ? '' : t('invalid_photo');
       case 'receipt_no': return /[0-9A-Za-z\u0E00-\u0E7F]/.test(v) ? '' : t('invalid_receipt_no');
       case 'receipt_date': return !/^\d{4}-\d\d-\d\d$/.test(v) ? t('invalid_receipt_date') : v > today() ? t('bill_in_future') : !FIX && v < daysBefore(today(), S.form.max_days) ? t('bill_too_old', words()) : '';
@@ -201,10 +213,10 @@
     }
     return '';
   }
-  var ORDER = ['photo', 'receipt_no', 'receipt_date', 'total', 'name', 'tax_id', 'branch', 'address', 'postcode', 'phone', 'email', 'agree'];
+  var ORDER = ['venue', 'photo', 'receipt_no', 'receipt_date', 'total', 'name', 'tax_id', 'branch', 'address', 'postcode', 'phone', 'email', 'agree'];
   function focusOn(name) {
     var el = document.getElementById('f-' + name); if (!el) return;
-    el.focus({ preventScroll: true }); (el.closest('.field, .photo, .check') || el).scrollIntoView({ block: 'center' });
+    el.focus({ preventScroll: true }); (el.closest('.field, .photo, .check, .venue-box') || el).scrollIntoView({ block: 'center' });
   }
 
   function send() {
@@ -213,7 +225,7 @@
     ORDER.forEach(function (n) { S.errs[n] = check(n); drawErr(n); if (S.errs[n] && !first) first = n; });
     if (first) { S.alert = t('e_fix'); drawAlert(); return focusOn(first); }
     var f = S.f, co = f.buyer_type === 'company';
-    var data = { venue: VENUE, lang: lang, buyer_type: f.buyer_type, name: f.name, tax_id: f.tax_id, branch: co ? (f.office === 'head' ? '00000' : f.branch) : '', address: f.address, postcode: f.postcode,
+    var data = { venue: S.form.venue, lang: lang, buyer_type: f.buyer_type, name: f.name, tax_id: f.tax_id, branch: co ? (f.office === 'head' ? '00000' : f.branch) : '', address: f.address, postcode: f.postcode,
       email: f.email, phone: X.arabic(f.phone), receipt_no: f.receipt_no, receipt_date: f.receipt_date, total: String(X.amount(f.total)), agree: true, fix: FIX || undefined, website: f.website, photo: S.photo ? S.photo.slice(S.photo.indexOf(',') + 1) : undefined };
     // Same details sent again (lost connection) keep the same id, so the server answers with the same reference instead of a second request.
     var same = JSON.stringify(data);
@@ -242,6 +254,10 @@
   app.addEventListener('input', function (e) {
     var n = e.target.getAttribute('data-f'); if (!n) return;
     S.f[n] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (n === 'venue') {                                           // another company, perhaps another day limit: draw again, everything typed stays
+      setVenue(e.target.value); S.errs.venue = ''; if (S.errs.receipt_date || S.f.receipt_date) S.errs.receipt_date = S.f.receipt_date ? check('receipt_date') : S.errs.receipt_date;
+      render(); var vr = document.querySelector('input[name="venue"]:checked'); if (vr) vr.focus({ preventScroll: true }); return;
+    }
     if (n === 'buyer_type' || n === 'office') {
       ['name', 'tax_id', 'branch', 'postcode'].forEach(function (k) { S.errs[k] = ''; });
       document.getElementById('buyer').innerHTML = buyerBox();
@@ -278,9 +294,16 @@
   }
   function load() {
     S.view = 'load'; render();
-    Promise.all([call('etax_form', { p_venue: VENUE }), FIX ? call('etax_fix_form', { p_token: FIX }) : null]).then(function (r) {
-      var f = S.form = r[0], x = S.fix = r[1];
-      S.view = !f || f.mode === 'off' ? 'closed' : FIX && (!x || x.venue !== VENUE) ? 'gone' : 'form';
+    Promise.all([call('etax_forms', {}), FIX ? call('etax_fix_form', { p_token: FIX }) : null]).then(function (r) {
+      var all = r[0].venues, x = S.fix = r[1], only = function (f) { return all.filter(f); }, on = only(function (v) { return v.mode === 'on'; }), link = only(function (v) { return v.venue === (x ? x.venue : LINK); })[0];
+      S.today = r[0].today;
+      // customers see the venues that are On; those in Test only through their own link, or while none is On yet
+      if (FIX || link && link.mode === 'off') S.list = link && link.mode !== 'off' ? [link] : [];
+      else if (!on.length || link && link.mode === 'test') S.list = only(function (v) { return v.mode !== 'off'; });
+      else S.list = on;
+      S.view = FIX && !x ? 'gone' : S.list.length ? 'form' : 'closed';
+      if (S.view === 'gone') S.form = { fix_days: all.length ? all[0].fix_days : 7 };
+      if (S.view === 'form') setVenue(link ? link.venue : S.list.length === 1 ? S.list[0].venue : '');
       if (S.view === 'form' && FIX) {
         ['buyer_type', 'name', 'address', 'postcode', 'email', 'phone', 'receipt_no', 'receipt_date'].forEach(function (k) { S.f[k] = x[k] || ''; });
         S.f.tax_id = X.taxIdShow(x.tax_id); S.f.total = X.money(x.total); S.keepPhoto = x.has_photo;
