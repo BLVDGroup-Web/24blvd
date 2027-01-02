@@ -1,0 +1,132 @@
+/* The 24 BLVD look for staff and e-Tax pages. Load after /book/booking.css and /book/staff/staff.css, with <html class="et">. */
+
+/* The home page's look (www.24blvd.com, morning): cream ground, black headlines, red for everything that carries the brand.
+   The shared booking styles are built on these names, so changing them here recolours every page with <html class="et">: the e-Tax pages and all of /book/staff/. */
+html.et {
+  --ember: #EFE4D1;      /* ground */
+  --ink: #141210;        /* headlines, text */
+  --gold: #B3231B;       /* accent: the home page red */
+  --paper: #FFF7E8;
+  --warn: #B3231B;
+  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  --dim: color-mix(in srgb, var(--ink) 72%, transparent);
+  --ok: #1E6A3B;
+  color-scheme: light;
+}
+html.et .bar { color: var(--gold); border-bottom-color: color-mix(in srgb, var(--gold) 22%, transparent); }
+html.et .bar .in { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+html.et .logo { height: 52px; }
+@media (max-width: 420px) { html.et .logo { height: 42px; } }
+html.et .pill:hover { background: var(--gold); color: var(--ember); }
+html.et main { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+
+/* rounded like the home page: pill buttons, softly rounded boxes */
+html.et :is(.btn, .mini, .choice span) { border-radius: 999px; }
+html.et :is(input, select, textarea, .alert, .test-note, .card, .et-act, .bill, .photo-prev img, .toast, .et-qr, .conditions, .plan-card, .plan-scroll, .inbox, .prof-menu, .pc-bk, .guest-msg, .tl-bk) { border-radius: 6px; }
+html.et input[type="search"] { border-radius: 999px; padding-inline: 20px; }
+html.et .seg button:first-child { border-radius: 999px 0 0 999px; }
+html.et .seg button:last-child { border-radius: 0 999px 999px 0; }
+html.et :is(input, select, textarea) { background: var(--paper); }
+html.et input[type="checkbox"] { border-radius: 0; }
+html.et ::placeholder { color: color-mix(in srgb, var(--ink) 55%, transparent); opacity: 1; }
+html.et .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--ember); }
+html.et .btn.ghost { color: var(--gold); }
+html.et .btn.ghost:hover { background: var(--gold); border-color: var(--gold); color: var(--ember); }
+html.et .photo-btns label:focus-within { border-radius: 999px; }
+html.et .tabs .in { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 641px) { html.et .tabs { top: calc(73px + env(safe-area-inset-top, 0px)); } }      /* right under the taller bar */
+
+/* the staff menu (nav.js): Bookings, Messages, e-Tax, Settings */
+html.et .tabs .in { overflow: visible; flex-wrap: wrap; }
+html.et .tabs .in > * { flex: 0 0 auto; }
+html.et .tabs .in > :first-child { margin-left: -12px; }
+.nav-g { position: relative; }
+html.et .tabs :is(.in > button, .in > a, .nav-g > button) { display: flex; align-items: center; gap: 7px; min-height: 52px; padding: 14px 12px 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); cursor: pointer;
+  font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+html.et .tabs :is(.in > button, .in > a, .nav-g > button):hover { color: var(--ink); }
+html.et .tabs :is(.in > button, .in > a, .nav-g > button):is([aria-current], [aria-expanded="true"]) { color: var(--ink); }
+html.et .tabs :is(.in > button, .in > a, .nav-g > button)[aria-current] { border-bottom-color: var(--gold); }
+html.et .tabs .badge { margin: 0; min-width: 20px; font-family: var(--mono); font-size: 11px; line-height: 18px; }
+html.et .tabs .badge[hidden] { display: none; }
+.caret { width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+[aria-expanded="true"] > .caret { transform: translateY(2px) rotate(225deg); }
+.nav-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; min-width: 230px; padding: 6px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; box-shadow: 0 14px 34px rgba(20, 18, 16, .18); }
+.nav-menu[hidden] { display: none; }
+html.et .nav-menu > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 9px 12px; background: none; border: 0; border-radius: 4px; color: var(--ink); cursor: pointer;
+  font-family: var(--body); font-size: 16px; letter-spacing: 0; text-transform: none; text-align: left; text-decoration: none; }
+html.et .nav-menu > *:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+html.et .nav-menu > *:focus-visible { outline-offset: -2px; }
+html.et .nav-menu > [aria-current] { color: var(--gold); font-weight: 600; }
+.nav-menu small { display: block; color: var(--dim); font-size: 13px; font-weight: 400; }
+@media (max-width: 640px) {
+  html.et .tabs .in > :first-child { margin-left: 0; }
+  html.et .tabs .in { justify-content: space-between; gap: 0; padding-inline: 18px; }
+  html.et .tabs :is(.in > button, .in > a, .nav-g > button) { font-family: var(--body); font-size: 14px; letter-spacing: 0; text-transform: none; padding-inline: 6px; gap: 4px; }
+  html.et .tabs .badge { min-width: 18px; padding-inline: 4px; }
+  .nav-g { position: static; }                                    /* the menu then opens across the whole screen width */
+  .nav-menu { left: 18px; right: 18px; }
+}
+/* errors: the brand is already red, so a mistake also gets a fill and heavier text */
+html.et [aria-invalid="true"] { border-width: 2px; background: color-mix(in srgb, var(--warn) 9%, var(--paper)); }
+html.et .f-err { font-weight: 600; }
+html.et .alert { background: color-mix(in srgb, var(--warn) 9%, var(--paper)); }
+
+html.et .drawer { box-shadow: -20px 0 40px rgba(20, 18, 16, .18); }
+html.et .toast { background: var(--ink); color: var(--paper); box-shadow: 0 10px 30px rgba(20, 18, 16, .25); }
+html.et .toast.err { background: var(--gold); }
+/* the closing footer stays black, exactly as on the home page */
+html.et .site-close { --gold: #E6B45C; color-scheme: dark; }
+html.et .site-close .wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 480px) { html.et .bar .grow.solo { display: none; } }      /* keeps the staff header on one line */
+
+/* Big Shoulders has no Thai letters, and Thai needs room above and below for vowels and tone marks */
+html[lang="th"] #app :is(h1, h2, h3) { font-family: var(--body); font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+html[lang="th"] #app :is(.label, .field > span, .choice legend, .tabs button, .tabs a, .seg button, .mini) { letter-spacing: 0; font-size: 15px; font-family: var(--body); }
+html[lang="th"] #app .btn { letter-spacing: 0; font-size: 17px; font-family: var(--body); }
+html[lang="th"] #app .chipstatus { letter-spacing: 0; font-size: 13px; font-family: var(--body); }
+
+/* ---------- bookings and messages (/book/staff/) ----------
+   One colour per meaning, the same in the day view, the lists and the floor plan:
+   red = booked, green = seated, black dashed = no-show, grey = finished, cancelled or blocked. */
+html.et :is(.sq, .k-t span) { border-radius: 999px; }
+html.et .m-bubble { border-radius: 14px; }
+html.et .av { border-radius: 50%; }
+html.et .badge { border-radius: 999px; }
+html.et :is(.ch, .chipstatus) { border-radius: 999px; }
+html.et .chipstatus { padding-inline: 10px; }
+html.et .authbox h1 em { font-style: normal; color: var(--gold); }
+
+html.et .chipstatus.requested { background: var(--gold); border-color: var(--gold); color: var(--ember); }
+html.et .chipstatus.seated { color: var(--ok); }
+html.et .chipstatus:is(.no_show, .cancelled, .declined) { color: var(--dim); }
+html.et .tl-bk.seated { background: var(--ok); }
+html.et .tl-bk.no_show { color: var(--ink); outline-color: var(--ink); }
+html.et .tl-now { background: var(--ink); }
+html.et .tl-bk small { opacity: 1; }
+
+html.et .list td.row { display: table-cell; } html.et .list td.row > * + * { margin-left: 8px; }      /* keeps the row lines level */
+
+html.et .m-item.unread .m-item-top b { color: var(--ink); }
+html.et .m.out.bot .m-bubble { background: var(--paper); border-color: var(--gold); color: var(--ink); }
+html.et .m.out.bot .m-bubble a { color: inherit; }
+html.et .ch-line { color: #17552F; } html.et .ch-whatsapp { color: #0E6558; } html.et .ch-messenger { color: #1F4FA8; } html.et .ch-instagram { color: #9C2C62; }
+
+/* floor plan: the drawings are white lines, so they sit on the home page's black */
+html.et .plan-map { background: #09090B !important; }
+html.et :is(.lg, .pc-now).free { --c: var(--ink); } html.et .spot.free > * { --c: #FFF7E8; }
+html.et :is(.lg, .pc-now).booked { --c: var(--gold); } html.et .spot.booked > * { --c: #E5392E; }
+html.et :is(.lg, .pc-now).seated { --c: var(--ok); } html.et .spot.seated > * { --c: #2FA866; }
+html.et :is(.lg, .pc-now).blocked { --c: #77706A; } html.et .spot.blocked > * { --c: #9A948E; }
+html.et .lg { border-radius: 4px; }
+html.et .lg:is(.booked, .seated, .blocked) { background: var(--c); }
+html.et .lg.free { background: none; border-style: dashed; }
+html.et .spot.blocked > * { fill: color-mix(in srgb, #9A948E 35%, transparent); }
+html.et .spot.sel > * { stroke: #FFF7E8; }
+
+@media (max-width: 899px) { html.et .inbox { border-radius: 0; margin-inline: calc(-1 * max(24px, env(safe-area-inset-left, 0px))); } }
+/* filters that wrap on a phone: each one becomes its own pill */
+@media (max-width: 640px) {
+  html.et .g-tools .seg { gap: 6px; }
+  html.et .g-tools .seg button { border: 1.5px solid var(--line); border-radius: 999px; }
+  html.et .g-tools .seg button[aria-pressed="true"] { border-color: var(--gold); }
+}

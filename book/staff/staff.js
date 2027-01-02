@@ -4,6 +4,8 @@
    All dates and times are venue time (Bangkok, UTC+7, no daylight saving). A "day" runs 06:00 to 06:00. */
 (function () {
   'use strict';
+  // a browser still holding the old page (without the shared menu) fetches the new one, once
+  if (!window.STAFFNAV && !/[?&]r=1/.test(location.search)) { location.replace(location.pathname + '?r=1' + location.search.replace('?', '&')); return; }
   var CFG = window.BOOKING_CONFIG || {};
   var TZ = CFG.timezone || 'Asia/Bangkok', OFF = '+07:00';
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'blvd-bookings-auth' } });
@@ -19,14 +21,14 @@
     bkView: 'upcoming', bkRows: [], bkSearch: '', bkLimit: 100, reqView: 'waiting', reqRows: [], reqLimit: 100,
     drawer: null, events: [], toast: null, authMode: 'signin', authMsg: '', newCode: null, channel: null, sound: true, busy: false,
     // messages
-    accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
+    etaxVenues: [], allEtax: [], accounts: [], convs: [], convId: null, msgs: [], msgsLoading: false, msgFilter: 'open', msgSearch: '', draft: {},
     media: {}, guestBookings: [], sending: false, stickBottom: false, nearBottom: true, prefill: null,
     // owner tools, alerts, sharing
     allVenues: [], allSettings: [], allAccounts: [], allStaff: [], alerts: [], lineGroups: [], share: null, pwFor: null,
     // LINE bot, guest profiles
     blockDrawer: null, floors: [], floorId: null, planTime: null, planDate: null, planTable: null, bot: null, faqs: [], app: {}, convGuest: null, guestRows: [], guestSearch: '', guestFilter: 'all', guestDrawer: null, gBookings: [], winKind: ''
   };
-  var BOOK_TABS = ['today', 'requests', 'add', 'blocks'], ETAX_URL = '/etax/staff/';
+  var BOOK_TABS = ['today', 'bookings', 'requests', 'add', 'blocks', 'payments'], SET_TABS = ['settings', 'team', 'bot'], TABS = BOOK_TABS.concat(SET_TABS, ['messages', 'guests', 'venues', 'staff']), ETAX_URL = '/etax/staff/';
   ST.view = window.innerWidth < 640 ? 'list' : 'timeline';
   (function () { try { ST.view = localStorage.getItem('blvd_bk_view') || ST.view; } catch (e) {} })();
 
@@ -96,7 +98,7 @@
   function renderAuth() {
     var signup = ST.authMode === 'signup';
     app.innerHTML = '<header class="bar"><div class="in"><a class="mark" href="/" aria-label="24 BLVD home"><span class="logo"></span></a><span class="label">Bookings · Messages · e-Tax</span></div></header>' +
-      '<main><section class="authbox"><span class="label">24 BLVD</span><h1>' + (signup ? 'Create account' : 'Staff sign in') + '</h1>' +
+      '<main><section class="authbox"><span class="label">24 BLVD</span><h1>' + (signup ? 'Create<br><em>account.</em>' : 'Staff<br><em>sign in.</em>') + '</h1>' +
       '<form id="auth-form" class="fields" novalidate>' +
       (signup ? '<label class="field" for="a-code"><span>Invite code (from your venue admin)</span><input id="a-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + esc(ST.authCode || '') + '"></label>' : '') +
       '<label class="field" for="a-email"><span>Email</span><input id="a-email" type="email" autocomplete="email" required value="' + esc(ST.authEmail || '') + '"></label>' +
@@ -216,7 +218,7 @@
   function loadMe() {
     app.innerHTML = '<p class="loading" style="padding:24px">Loading…</p>';
     return Promise.all([rpc('booking_me'), rpc('etax_me').then(null, function () { return { venues: [] }; })]).then(function (r) {
-      var me = r[0]; ST.me = me; ST.etax = r[1].venues.length > 0;
+      var me = r[0]; ST.me = me; ST.etaxVenues = r[1].venues; ST.etax = ST.etaxVenues.length > 0;
       // One sign-in for bookings and e-Tax: people with e-Tax access only, or who came from the e-Tax page, go straight there.
       if (ST.etax && (!me.venues.length || (/[?&]next=etax\b/.test(location.search) && !ST.pw))) return location.replace(ETAX_URL + (ST.pw ? '?pw=1' : ''));
       loadAppSettings(); countEtax();
@@ -224,6 +226,8 @@
       var saved = null; try { saved = localStorage.getItem('blvd_bk_venue'); } catch (e) {}
       var ids = me.venues.map(function (v) { return v.id; });
       var firstOn = me.venues.filter(function (v) { return v.enabled; })[0];
+      var want = (/[?&]tab=([a-z]+)\b/.exec(location.search) || [])[1];                  // from the menu on the e-Tax page
+      if (want) { if (TABS.indexOf(want) >= 0) ST.tab = want; history.replaceState(null, '', location.pathname); }
       ST.venueId = ids.indexOf(ST.venueId) >= 0 ? ST.venueId : ids.indexOf(saved) >= 0 ? saved : (firstOn || me.venues[0]).id;
       return loadVenue();
     }, function (e) { ST.authMsg = esc(errMsg(e)); renderAuth(); });
@@ -232,11 +236,9 @@
   function countEtax() {
     if (!ST.me || !ST.etax) return;
     sb.from('etax_requests').select('id', { count: 'exact', head: true }).eq('status', 'new').then(function (r) {
-      if (r.error) return; ST.etaxNew = r.count || 0;
-      var b = document.querySelector('.tabs [data-act="etax"]'); if (b) b.innerHTML = etaxLabel();
+      if (r.error) return; ST.etaxNew = r.count || 0; STAFFNAV.badge('etax', ST.etaxNew);
     }, function () {});
   }
-  function etaxLabel() { return 'e-Tax' + (ST.etaxNew ? '<span class="badge">' + ST.etaxNew + '</span>' : ''); }
   // Settings shared by every venue (the LINE guest form), readable by all staff.
   function loadAppSettings() {
     return q(sb.from('app_settings').select('key,value')).then(function (rows) {
@@ -245,7 +247,7 @@
   }
   function formLink(venueId) { return ST.app.line_liff_id ? 'https://liff.line.me/' + ST.app.line_liff_id + '?venue=' + encodeURIComponent(venueId) : ''; }
   function renderInvite(msg) {
-    app.innerHTML = topBar(true) + '<main><section class="authbox"><span class="label">Signed in as ' + esc(ST.me && ST.me.email) + '</span><h1>Invite code</h1>' +
+    app.innerHTML = topBar(true) + '<main><section class="authbox"><span class="label">Signed in as ' + esc(ST.me && ST.me.email) + '</span><h1>Invite<br><em>code.</em></h1>' +
       '<p class="note" style="padding-top:0">Your account isn’t linked to a venue yet. Enter the 8-letter code from your venue admin.</p>' +
       '<form id="invite-form" class="fields" novalidate><label class="field" for="invite-code"><span>Code</span><input id="invite-code" autocomplete="off" autocapitalize="characters" required></label>' +
       (msg ? '<div class="alert" role="alert">' + msg + '</div>' : '') +
@@ -264,7 +266,8 @@
     ST.drawer = null; ST.blockDrawer = null;
     if (ST.inboxVenue !== v) { ST.inboxVenue = v; ST.convId = null; ST.msgs = []; ST.convs = []; ST.accounts = []; ST.guestBookings = []; ST.prefill = null; ST.convGuest = null; ST.guestRows = []; ST.guestDrawer = null; }
     var cfg = venue() && venue().configured;
-    if (ST.tab === 'settings' && !canManage()) ST.tab = cfg ? 'today' : 'messages';
+    if (SET_TABS.indexOf(ST.tab) >= 0 && !canManage()) ST.tab = cfg ? 'today' : 'messages';
+    if (ST.tab === 'settings' && !cfg) ST.tab = 'team';
     if ((ST.tab === 'venues' || ST.tab === 'staff') && !(ST.me && ST.me.admin)) ST.tab = cfg ? 'today' : 'messages';
     if (!cfg && BOOK_TABS.indexOf(ST.tab) >= 0) ST.tab = 'messages';
     if (!cfg) {
@@ -325,7 +328,7 @@
       });
     } else if (ST.tab === 'blocks') {
       p = q(sb.from('booking_blocks').select('*').eq('venue_id', v).gt('ends_at', new Date().toISOString()).order('starts_at')).then(function (r) { ST.blocks = r || []; });
-    } else if (ST.tab === 'settings') {
+    } else if (SET_TABS.indexOf(ST.tab) >= 0) {
       var cfgd = !!(venue() && venue().configured), nowIso = new Date().toISOString();
       p = Promise.all([
         q(sb.from('booking_staff').select('*').eq('venue_id', v).order('role').order('email')),
@@ -354,8 +357,9 @@
       p = Promise.all([
         q(sb.from('booking_staff').select('*').order('email')),
         q(sb.from('inbox_venues').select('id,name,active,sort_order').order('sort_order').order('name')),
-        q(sb.from('booking_invites').select('*').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }))
-      ]).then(function (r) { ST.allStaff = r[0] || []; ST.allVenues = r[1] || []; ST.invites = r[2] || []; });
+        q(sb.from('booking_invites').select('*').is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false })),
+        q(sb.from('etax_access').select('*').order('email'))
+      ]).then(function (r) { ST.allStaff = r[0] || []; ST.allVenues = r[1] || []; ST.invites = r[2] || []; ST.allEtax = r[3] || []; });
     } else p = Promise.resolve();
     return p.then(render, function (e) { toast(esc(errMsg(e)), true); render(); });
   }
@@ -393,21 +397,9 @@
       '<div class="tools">' + (minimal ? '<button class="pill" type="button" data-act="signout">Sign out</button>'
         : '<button class="pill" type="button" data-act="profile">Profile</button>') + '</div></div></header>';
   }
-  function tabs() {
-    var v = venue(), cfg = !!(v && v.configured), list = [];
-    if (cfg) list.push(['today', 'Day'], ['bookings', 'Bookings'], ['requests', 'Requests']);
-    list.push(['messages', 'Messages']);
-    if (cfg) list.push(['add', 'Add booking'], ['blocks', 'Blocks']);
-    if (cfg && ST.settings && ST.settings.deposit_requests) list.push(['payments', 'Payments']);
-    list.push(['guests', 'Booking list']);
-    if (canManage()) list.push(['settings', cfg ? 'Settings' : 'Team']);
-    if (ST.me && ST.me.admin) list.push(['venues', 'Venues'], ['staff', 'Staff']);
-    var unread = unreadTotal();
-    return '<nav class="tabs" aria-label="Sections"><div class="in">' + list.map(function (x) {
-      var badge = x[0] === 'requests' && ST.requests.length ? '<span class="badge">' + ST.requests.length + '</span>' :
-        x[0] === 'messages' && unread ? '<span class="badge">' + unread + '</span>' : '';
-      return '<button type="button" data-tab="' + x[0] + '"' + (ST.tab === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + badge + '</button>';
-    }).join('') + (ST.etax ? '<button type="button" data-act="etax">' + etaxLabel() + '</button>' : '') + '</div></nav>';
+  function tabs() {                                                  // the menu itself is in nav.js, shared with the e-Tax page
+    return STAFFNAV.html({ page: 'book', tab: ST.tab, lang: 'en', admin: !!(ST.me && ST.me.admin), venue: venue(), payments: !!(ST.settings && ST.settings.deposit_requests),
+      etax: ST.etax, etaxManage: ST.etaxVenues.some(function (x) { return x.manage; }), n: { requests: ST.requests.length, messages: unreadTotal(), etax: ST.etaxNew } });
   }
   function render() {
     if (!ST.me) return renderAuth();
@@ -417,8 +409,10 @@
     else if (ST.tab === 'guests') body = viewGuests();
     else if (ST.tab === 'venues') body = viewVenues();
     else if (ST.tab === 'staff') body = viewStaffAdmin();
+    else if (ST.tab === 'team') body = viewTeam();
+    else if (ST.tab === 'bot') body = '<section class="panel"><h2>Messages · ' + esc(v.name) + '</h2>' + botSection() + '</section>';
     else if (!v.configured) {
-      body = ST.tab === 'settings' ? viewTeam() : '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
+      body = '<section class="panel"><h2>' + esc(v.name) + '</h2><p class="note">Online booking isn’t set up for this venue yet.' +
         (ST.me.admin ? ' Switch it on in <button class="linkbtn" type="button" data-tab="venues">Venues</button>.' : ' Ask an admin to switch it on.') + '</p></section>';
     } else {
       body = { today: viewDay, bookings: viewBookings, requests: viewRequests, add: viewAdd, blocks: viewBlocks, settings: viewSettings, payments: viewPayments }[ST.tab]();
@@ -508,7 +502,7 @@
     });
     var lost = shown.filter(function (b) { return !b.table_id || !ST.tables.some(function (t) { return t.id === b.table_id && t.active; }); });
     if (lost.length) rows += '<div class="tl-area">No table</div><div class="tl-row tl-lost" data-table=""><div class="tl-name">—</div><div class="tl-track" style="--n:' + hours + '">' + bks(lost) + '</div></div>';
-    if (!ST.tables.length) return '<p class="note">No tables yet. ' + (canManage() ? 'Add them in Settings.' : 'Ask your venue admin to add them.') + '</p>';
+    if (!ST.tables.length) return '<p class="note">No tables yet. ' + (canManage() ? 'Add them in Settings → Bookings.' : 'Ask your venue admin to add them.') + '</p>';
     return '<div class="tl"><div class="tl-inner"><div class="tl-head"><div></div><div class="tl-track" style="--n:' + hours + '">' + ticks + '</div></div>' + rows + '</div></div>' +
       (dayWindow().closed ? '<p class="note">Closed on this weekday by opening hours.</p>' : '');
   }
@@ -739,7 +733,7 @@
   }
   function viewBookings() {
     var rows = ST.bkRows, past = ST.bkView === 'past';
-    return '<section class="panel"><h2>Bookings</h2><div class="g-tools">' + segBar('bkview', ST.bkView, [['upcoming', 'Upcoming'], ['past', 'Past']]) +
+    return '<section class="panel"><h2>All bookings</h2><div class="g-tools">' + segBar('bkview', ST.bkView, [['upcoming', 'Upcoming'], ['past', 'Past']]) +
       '<input id="bk-search" type="search" placeholder="Search name, phone, reference" aria-label="Search bookings" autocomplete="off" value="' + esc(ST.bkSearch) + '"></div>' +
       '<p class="note" style="padding-top:0">' + (past ? 'Before today, newest first.' : 'From today on, soonest first.') + ' Requests waiting for an answer are in Requests.</p>' +
       (rows.length ? historyTable(rows, 'bk-hist') +
@@ -1043,7 +1037,7 @@
 
   // ---------- blocks ----------
   function viewBlocks() {
-    return '<section class="panel"><h2>Blocks</h2><p class="note" style="padding-top:0">Close tables, a time, or the whole venue (events, private hire, repairs, a walk-in party). Guests can’t book blocked tables online. ' +
+    return '<section class="panel"><h2>Blocked tables</h2><p class="note" style="padding-top:0">Close tables, a time, or the whole venue (events, private hire, repairs, a walk-in party). Guests can’t book blocked tables online. ' +
       'You can also block from the Day page: tap a table name, or <b>Block tables</b>.</p>' + blockForm([]) +
       '<h3>Coming up</h3>' + (ST.blocks.length ? '<div class="scroll-x"><table class="list"><thead><tr><th>When</th><th>What</th><th>Reason</th><th></th></tr></thead><tbody>' +
         ST.blocks.map(function (k) {
@@ -1116,7 +1110,7 @@
     var txt = function (k, label) { return '<label class="field"><span>' + label + '</span><input data-set="' + k + '" value="' + esc(s[k] || '') + '"></label>'; };
     var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     var guestUrl = location.origin + ((CFG.pages && CFG.pages[v.id]) || '/book/?venue=' + encodeURIComponent(v.id));
-    return '<section class="panel"><h2>Settings · ' + esc(v.name) + '</h2>' +
+    return '<section class="panel"><h2>Booking settings · ' + esc(v.name) + '</h2>' +
       '<p class="note" style="padding-top:0">Guest booking page: <a href="' + esc(guestUrl) + '" target="_blank" rel="noopener">' + esc(guestUrl) + '</a>' +
       (s.testing && !s.enabled ? ' · <b>Test mode</b>: it opens only for staff signed in to this site in the same browser.' : '') + '</p>' +
       '<div class="section"><h3>Venue</h3><form id="set-form" novalidate><div class="grid2">' +
@@ -1152,23 +1146,20 @@
       '<div class="scroll-x"><table class="edit-table" id="tables-edit"><thead><tr><th>Name</th><th>Area</th><th>Min</th><th>Max</th><th>Order</th><th>On</th></tr></thead><tbody>' +
       ST.tables.map(tableRow).join('') + '</tbody></table></div><div class="row"><button class="mini" type="button" data-act="add-table">+ Add table</button></div>' +
       '<button class="btn" type="button" data-act="save-tables">Save tables</button></div>' +
-      '<div class="section"><h3>Staff</h3>' + staffList() +
-      '<div class="row" style="margin-top:14px">' + roleSelect() +
-      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div>' +
-      alertsSection() + botSection() + '</section>';
+      alertsSection() + '</section>';
   }
   function roleSelect() {
     return '<select id="inv-role" style="width:auto"><option value="host">Host (bookings + messages)</option>' +
       (role() === 'admin' ? '<option value="manager">Admin (also settings + invite codes)</option>' : '') + '</select>';
   }
-  // Venues without online booking yet: the venue admin still invites the hosts who answer its messages.
+  // A venue admin's own staff (the owner has every venue in viewStaffAdmin).
   function viewTeam() {
     var v = venue();
-    return '<section class="panel"><h2>Team · ' + esc(v.name) + '</h2>' +
+    return '<section class="panel"><h2>Staff accounts · ' + esc(v.name) + '</h2>' +
       '<p class="note" style="padding-top:0">Staff added here only see ' + esc(v.name) + '. The owner sees every venue.</p>' +
       '<div class="section"><h3>Staff</h3>' + staffList() +
       '<div class="row" style="margin-top:14px">' + roleSelect() +
-      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div>' + botSection() + '</section>';
+      '<button class="mini primary" type="button" data-act="invite">Create invite code</button></div>' + inviteBox() + '</div></section>';
   }
   function tableRow(t) {
     return '<tr data-id="' + esc(t.id || '') + '"><td><input class="t-name" value="' + esc(t.name || '') + '" maxlength="40"></td><td><select class="t-area">' + AREAS.map(function (a) {
@@ -1319,14 +1310,16 @@
 
   // Owner: everyone's access, across venues. One choice = venue + role; admins cover every venue.
   // Names people see. The database keeps host / manager / admin: a venue's 'manager' is shown as Admin, the all-venues 'admin' as Owner.
-  var ROLE_NAME = { host: 'Host', manager: 'Admin', admin: 'Owner' };
+  var ROLE_NAME = { host: 'Host', manager: 'Admin', admin: 'Owner', accounts: 'Accounts' };
   var STAFF_ERR = {
     invalid_email: 'Check the email address.', password_needed: 'This email has no account yet. Add a temporary password (8+ characters).',
     weak_password: 'Use a password of at least 8 characters.', not_yourself: 'You can’t change your own access here.',
     already_there: 'This person is already linked to that venue.', workspace_user: 'This person also uses BLVD Workspace, so their password is changed there.',
+    guest_account: 'This email belongs to a guest account. Use another email for staff.', other_account: 'This person also uses other parts of the system. They can use “Forgot password” on the sign-in page.',
     forbidden: 'Only the owner can do that.', not_signed_in: 'Please sign in again.', invalid_input: 'Please check the details.'
   };
-  function accessOptions(sel) {
+  // Accounts staff live in etax_access, not booking_staff: they see e-Tax requests and nothing else.
+  function accessOptions(sel, adding) {
     var opts = '<option value="admin|"' + (sel === 'admin|' ? ' selected' : '') + '>All venues · Owner</option>';
     ST.allVenues.forEach(function (v) {
       ['manager', 'host'].forEach(function (r) {
@@ -1334,11 +1327,12 @@
         opts += '<option value="' + esc(val) + '"' + (sel === val ? ' selected' : '') + '>' + esc(v.name) + ' · ' + ROLE_NAME[r] + (v.active ? '' : ' (hidden)') + '</option>';
       });
     });
+    if (adding) ST.etaxVenues.forEach(function (v) { opts += '<option value="accounts|' + esc(v.id) + '">' + esc(v.name) + ' · Accounts (e-Tax requests only)</option>'; });
     return opts;
   }
   function viewStaffAdmin() {
     var vname = function (id) { var v = ST.allVenues.filter(function (x) { return x.id === id; })[0]; return v ? v.name : id; };
-    var rows = ST.allStaff.slice().sort(function (a, b) {
+    var rows = ST.allStaff.concat(ST.allEtax.map(function (x) { return { id: x.id, user_id: x.user_id, email: x.email, venue_id: x.venue_id, role: 'accounts', active: x.active }; })).sort(function (a, b) {
       return (a.venue_id ? vname(a.venue_id) : '').localeCompare(b.venue_id ? vname(b.venue_id) : '') || String(a.email).localeCompare(String(b.email));
     });
     var table = !rows.length ? '<p class="note">No staff yet.</p>' :
@@ -1346,18 +1340,18 @@
       rows.map(function (s) {
         var me = ST.me && s.user_id === ST.me.user_id, val = s.role + '|' + (s.venue_id || '');
         return '<tr data-strow="' + esc(s.id) + '"' + (s.active ? '' : ' class="cancelled"') + '><td>' + esc(s.email || '—') + (me ? ' <small class="dim">(you)</small>' : '') + '</td>' +
-          '<td>' + (me ? esc((s.venue_id ? vname(s.venue_id) : 'All venues') + ' · ' + ROLE_NAME[s.role]) : '<select class="st-access" aria-label="Venue and role">' + accessOptions(val) + '</select>') + '</td>' +
+          '<td>' + (me || s.role === 'accounts' ? esc((s.venue_id ? vname(s.venue_id) : 'All venues') + ' · ' + ROLE_NAME[s.role]) : '<select class="st-access" aria-label="Venue and role">' + accessOptions(val) + '</select>') + '</td>' +
           '<td>' + (s.active ? 'Active' : 'Removed') + '</td><td><div class="row">' + (me ? '' :
-            '<button class="mini" type="button" data-stsave="' + esc(s.id) + '">Save</button>' +
-            '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-staff="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>' +
+            (s.role === 'accounts' ? '' : '<button class="mini" type="button" data-stsave="' + esc(s.id) + '">Save</button>') +
+            '<button class="mini' + (s.active ? ' danger' : '') + '" type="button" data-' + (s.role === 'accounts' ? 'accset' : 'staff') + '="' + esc(s.id) + '" data-active="' + (!s.active) + '">' + (s.active ? 'Remove' : 'Restore') + '</button>' +
             (s.role !== 'admin' ? '<button class="mini" type="button" data-stpw="' + esc(s.id) + '">New password</button>' : '')) + '</div></td></tr>' +
           (ST.pwFor === s.id ? '<tr class="pw-row"><td colspan="4"><div class="row"><input type="text" id="st-pw" autocomplete="off" placeholder="New temporary password (8+ characters)" style="width:auto;flex:1;min-height:44px">' +
             '<button class="mini primary" type="button" data-stpwsave="' + esc(s.id) + '">Set password</button><button class="mini" type="button" data-stpw="">Cancel</button></div></td></tr>' : '');
       }).join('') + '</tbody></table></div>';
-    return '<section class="panel"><h2>Staff</h2><p class="note" style="padding-top:0">Link each person to their venue. Hosts handle bookings and messages. Admins also change their venue’s settings and send invite codes for hosts. Owners see every venue.</p>' +
+    return '<section class="panel"><h2>Staff accounts</h2><p class="note" style="padding-top:0">Link each person to their venue. Hosts handle bookings and messages. Admins also see e-Tax requests, change their venue’s settings and send invite codes for hosts. Accounts staff see and handle e-Tax requests only. Owners see every venue.</p>' +
       table + '<div class="section"><h3>Add staff</h3><form id="staff-form" novalidate><div class="grid3">' +
       '<label class="field"><span>Email</span><input id="ns-email" type="email" autocomplete="off" required maxlength="200"></label>' +
-      '<label class="field"><span>Venue and role</span><select id="ns-access">' + accessOptions('host|' + (ST.venueId || '')) + '</select></label>' +
+      '<label class="field"><span>Venue and role</span><select id="ns-access">' + accessOptions('host|' + (ST.venueId || ''), true) + '</select></label>' +
       '<label class="field"><span>Temporary password</span><input id="ns-pass" type="text" autocomplete="off" maxlength="72" placeholder="Only for a new account"></label></div>' +
       '<p class="note">New account: they sign in at ' + esc(location.origin) + '/book/staff/ with this email and the temporary password. Already has an account: leave the password empty.</p>' +
       '<div class="row"><button class="btn" type="submit" style="width:auto;flex:1">Add staff</button>' +
@@ -1381,7 +1375,8 @@
     var email = document.getElementById('ns-email').value.trim(), a = splitAccess(document.getElementById('ns-access').value);
     var pass = document.getElementById('ns-pass').value;
     if (!email) return toast('Add their email.', true);
-    callFn('staff-admin', { action: 'add', email: email, role: a.role, venue_id: a.venue, password: pass || undefined }).then(function (j) {
+    (a.role === 'accounts' ? callFn('etax-staff', { action: 'access_add', email: email, venue: a.venue, password: pass || undefined })
+      : callFn('staff-admin', { action: 'add', email: email, role: a.role, venue_id: a.venue, password: pass || undefined })).then(function (j) {
       toast(j.created ? 'Account created. Send them the email and temporary password.' : 'Added. They sign in with their existing password.');
       loadTab();
     }, function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
@@ -1394,7 +1389,8 @@
   function setStaffPassword(id) {
     var pw = document.getElementById('st-pw').value;
     if (pw.length < 8) return toast(STAFF_ERR.weak_password, true);
-    callFn('staff-admin', { action: 'password', id: id, password: pw }).then(function () { ST.pwFor = null; toast('Password set. Send it to them.'); render(); },
+    var acc = ST.allEtax.some(function (x) { return x.id === id; });
+    callFn(acc ? 'etax-staff' : 'staff-admin', { action: acc ? 'access_password' : 'password', id: id, password: pw }).then(function () { ST.pwFor = null; toast('Password set. Send it to them.'); render(); },
       function (e) { toast(esc(STAFF_ERR[e.message] || errMsg(e)), true); });
   }
 
@@ -1880,8 +1876,7 @@
     inboxTimer = setTimeout(function () { if (ST.tab === 'messages') render(); else updateBadge(); }, 120);
   }
   function updateBadge() {
-    var b = document.querySelector('.tabs button[data-tab="messages"]'); if (!b) return;
-    var n = unreadTotal(); b.innerHTML = 'Messages' + (n ? '<span class="badge">' + n + '</span>' : '');
+    STAFFNAV.badge('messages', unreadTotal());
   }
   function viewingChat(id) { return ST.tab === 'messages' && ST.convId === id && document.visibilityState === 'visible'; }
   function onConv(p) {
@@ -2167,7 +2162,6 @@
     var act = el.getAttribute('data-act');
     if (act === 'forgot') return forgotPw();
     if (act === 'profile') return openPw(false);
-    if (act === 'etax') { location.href = ETAX_URL; return; }
     if (act === 'pw-close') { ST.pw = null; return render(); }
     if (act === 'authmode') { ST.authMode = ST.authMode === 'signup' ? 'signin' : 'signup'; ST.authMsg = ''; return renderAuth(); }
     if (act === 'signout') {
@@ -2232,7 +2226,8 @@
     if (el.hasAttribute('data-stsave')) return saveStaffRow(el.getAttribute('data-stsave'));
     if (el.hasAttribute('data-stpw')) { ST.pwFor = el.getAttribute('data-stpw') || null; render(); var pw = document.getElementById('st-pw'); if (pw) pw.focus(); return; }
     if (el.hasAttribute('data-stpwsave')) return setStaffPassword(el.getAttribute('data-stpwsave'));
-    if (act === 'st-invite') { var acc = splitAccess(document.getElementById('ns-access').value); return createInvite(acc.venue, acc.role); }
+    if (el.hasAttribute('data-accset')) return callFn('etax-staff', { action: 'access_set', id: el.getAttribute('data-accset'), active: el.getAttribute('data-active') === 'true' }).then(function () { toast('Updated.'); loadTab(); }, function (x) { toast(esc(STAFF_ERR[x.message] || errMsg(x)), true); });
+    if (act === 'st-invite') { var acc = splitAccess(document.getElementById('ns-access').value); if (acc.role === 'accounts') return toast('Accounts staff don’t use invite codes. Add their email and a temporary password.', true); return createInvite(acc.venue, acc.role); }
     // LINE alerts
     if (act === 'al-add') return addAlert();
     if (el.hasAttribute('data-alsave')) return alertAction(el.closest('[data-alert]'), 'save');

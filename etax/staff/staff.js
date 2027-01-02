@@ -3,6 +3,8 @@
    Everything a customer typed goes through esc() before it is shown. */
 (function () {
   'use strict';
+  // a browser still holding the old page (without the shared menu) fetches the new one, once
+  if (!window.STAFFNAV && !/[?&]r=1/.test(location.search)) { location.replace(location.pathname + '?r=1' + location.search.replace('?', '&')); return; }
   var CFG = window.BOOKING_CONFIG || {}, X = window.ETAX, esc = X.esc, TZ = 'Asia/Bangkok';
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'blvd-bookings-auth' } });
   var app = document.getElementById('app'), PAGE = 50, SIGNIN = '/book/staff/';
@@ -10,7 +12,7 @@
   var W = {
     en: {
       title: 'e-Tax requests', retry: 'Try again', load_fail: 'The page didn’t load', bookings: 'Bookings',
-      no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner or your venue admin to add you under Settings → Who can see requests.',
+      no_access: 'No access yet', no_access_text: 'You’re signed in as {email}, but this account can’t see e-Tax requests. Ask the owner to add you under Settings → Staff accounts.',
       signout: 'Sign out', profile: 'Profile', close: 'Close', requests: 'Requests', settings: 'Settings', venue: 'Venue',
       new: 'New', need_info: 'Incorrect info', issued: 'Issued', rejected: 'Rejected', to_need_info: 'Reject: incorrect info', to_rejected: 'Reject: final', all: 'All', search: 'Bill no., name, tax ID, e-Tax no.', search_l: 'Search',
       none_new: 'No new requests. They appear here as soon as a customer sends the form.', none: 'Nothing here.', none_search: 'No request matches “{q}”.', more: 'Show more',
@@ -26,14 +28,14 @@
       link_h: 'Customer link', link_text: 'Staff send this link in LINE or WhatsApp. The same link works as a printed QR.', copy_link: 'Copy link', open_form: 'Open form', qr_dl: 'Download QR (PNG)',
       form_h: 'Form', mode: 'Customers can send requests', off: 'Off', testm: 'Test', on: 'On', days: 'Accept bills up to this many days old (0 = same day only)', seller_en: 'Seller company name (English)', seller_th: 'Seller company name (Thai)', save_set: 'Save settings', set_saved: 'Settings saved.', e_days: 'Days must be between 0 and 60.',
       clear_h: 'Test requests', clear_text: 'Delete every request marked Test, with its photos. Real requests stay.', clear: 'Delete test requests', clear_sure: 'Tap again to delete', cleared: '{n} test requests deleted.',
-      acc_h: 'Who can see requests', acc_text: 'The owner and this venue’s Admins always can. Add accounts staff here: they see e-Tax requests only, not bookings or messages. Hosts can’t see requests.', acc_none: 'Nobody added yet.', acc_email: 'Email', acc_pass: 'Temporary password', acc_pass_ph: 'Only for a new account (8+ characters)', acc_add: 'Give access', acc_new: 'Account made. Send them the email, the temporary password and this page’s link.', acc_old: 'Access given. They sign in with the password they already have.',
+      acc_h: 'Who can see requests', acc_text: 'The owner, this venue’s Admins and accounts staff can see and handle requests. Add each accounts staff member here. They see e-Tax requests only, not bookings or messages. Hosts can’t see requests.', acc_none: 'Nobody added yet.', acc_email: 'Email', acc_pass: 'Temporary password', acc_pass_ph: 'Only for a new account (8+ characters)', acc_add: 'Give access', acc_new: 'Account made. Send them the email, the temporary password and this page’s link.', acc_old: 'Access given. They sign in with the password they already have.',
       remove: 'Remove', restore: 'Restore', removed: 'removed', newpass: 'New password', setpass: 'Set password', cancel: 'Cancel', pass_set: 'New password set. Send it to them.',
       a_invalid_email: 'Check the email address.', a_password_needed: 'This email has no account yet. Add a temporary password (8+ characters).', a_weak_password: 'Use a stronger password of at least 8 characters.', a_guest_account: 'This email belongs to a guest account. Use a different email for staff.', a_other_account: 'This person also uses the booking page or BLVD Workspace. Change their password there.', a_forbidden: 'You don’t have access to do that.',
       change_pass: 'Change password', new_pass: 'New password (8+ characters)', again_pass: 'Type it again', save_pass: 'Save new password', pass_short: 'Use at least 8 characters.', pass_diff: 'The two passwords don’t match.', pass_saved: 'New password saved.'
     },
     th: {
       title: 'คำขอใบกำกับภาษี', retry: 'ลองอีกครั้ง', load_fail: 'เปิดหน้านี้ไม่ได้', bookings: 'การจอง',
-      no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบหรือแอดมินของร้านให้เพิ่มคุณที่ ตั้งค่า → ผู้ที่เห็นคำขอ',
+      no_access: 'ยังไม่มีสิทธิ์', no_access_text: 'คุณเข้าสู่ระบบด้วย {email} แต่บัญชีนี้ยังดูคำขอใบกำกับภาษีไม่ได้ แจ้งเจ้าของระบบให้เพิ่มคุณที่ ตั้งค่า → บัญชีพนักงาน',
       signout: 'ออกจากระบบ', profile: 'โปรไฟล์', close: 'ปิด', requests: 'คำขอ', settings: 'ตั้งค่า', venue: 'ร้าน',
       new: 'ใหม่', need_info: 'ข้อมูลไม่ถูกต้อง', issued: 'ออกแล้ว', rejected: 'ปฏิเสธ', to_need_info: 'ปฏิเสธ: ข้อมูลไม่ถูกต้อง', to_rejected: 'ปฏิเสธ: ไม่ออกให้', all: 'ทั้งหมด', search: 'เลขที่บิล ชื่อ เลขผู้เสียภาษี เลข e-Tax', search_l: 'ค้นหา',
       none_new: 'ไม่มีคำขอใหม่ เมื่อลูกค้าส่งแบบฟอร์ม คำขอจะขึ้นที่นี่ทันที', none: 'ไม่มีรายการ', none_search: 'ไม่พบคำขอที่ตรงกับ “{q}”', more: 'แสดงเพิ่ม',
@@ -48,7 +50,7 @@
       link_h: 'ลิงก์สำหรับลูกค้า', link_text: 'พนักงานส่งลิงก์นี้ทาง LINE หรือ WhatsApp ลิงก์เดียวกันใช้พิมพ์เป็น QR ได้', copy_link: 'คัดลอกลิงก์', open_form: 'เปิดแบบฟอร์ม', qr_dl: 'ดาวน์โหลด QR (PNG)',
       form_h: 'แบบฟอร์ม', mode: 'ลูกค้าส่งคำขอได้', off: 'ปิด', testm: 'ทดสอบ', on: 'เปิด', days: 'รับบิลย้อนหลังได้กี่วัน (0 = เฉพาะวันเดียวกัน)', seller_en: 'ชื่อบริษัทผู้ขาย (อังกฤษ)', seller_th: 'ชื่อบริษัทผู้ขาย (ไทย)', save_set: 'บันทึกการตั้งค่า', set_saved: 'บันทึกแล้ว', e_days: 'จำนวนวันต้องอยู่ระหว่าง 0 ถึง 60',
       clear_h: 'คำขอทดสอบ', clear_text: 'ลบคำขอที่มีป้าย ทดสอบ ทั้งหมดพร้อมรูป คำขอจริงไม่ถูกลบ', clear: 'ลบคำขอทดสอบ', clear_sure: 'กดอีกครั้งเพื่อลบ', cleared: 'ลบคำขอทดสอบแล้ว {n} รายการ',
-      acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบและแอดมินของร้านนี้เห็นเสมอ เพิ่มพนักงานบัญชีได้ที่นี่ โดยจะเห็นเฉพาะคำขอใบกำกับภาษี ไม่เห็นการจองหรือข้อความ พนักงานต้อนรับ (Host) ไม่เห็นคำขอ', acc_none: 'ยังไม่ได้เพิ่มใคร', acc_email: 'อีเมล', acc_pass: 'รหัสผ่านชั่วคราว', acc_pass_ph: 'เฉพาะบัญชีใหม่ (8 ตัวขึ้นไป)', acc_add: 'ให้สิทธิ์', acc_new: 'สร้างบัญชีแล้ว ส่งอีเมล รหัสผ่านชั่วคราว และลิงก์หน้านี้ให้พนักงาน', acc_old: 'ให้สิทธิ์แล้ว เข้าสู่ระบบด้วยรหัสผ่านเดิมได้เลย',
+      acc_h: 'ผู้ที่เห็นคำขอ', acc_text: 'เจ้าของระบบ แอดมินของร้านนี้ และพนักงานบัญชีเห็นและจัดการคำขอได้ เพิ่มพนักงานบัญชีแต่ละคนได้ที่นี่ โดยจะเห็นเฉพาะคำขอใบกำกับภาษี ไม่เห็นการจองหรือข้อความ พนักงานต้อนรับ (Host) ไม่เห็นคำขอ', acc_none: 'ยังไม่ได้เพิ่มใคร', acc_email: 'อีเมล', acc_pass: 'รหัสผ่านชั่วคราว', acc_pass_ph: 'เฉพาะบัญชีใหม่ (8 ตัวขึ้นไป)', acc_add: 'ให้สิทธิ์', acc_new: 'สร้างบัญชีแล้ว ส่งอีเมล รหัสผ่านชั่วคราว และลิงก์หน้านี้ให้พนักงาน', acc_old: 'ให้สิทธิ์แล้ว เข้าสู่ระบบด้วยรหัสผ่านเดิมได้เลย',
       remove: 'ยกเลิกสิทธิ์', restore: 'คืนสิทธิ์', removed: 'ยกเลิกแล้ว', newpass: 'รหัสผ่านใหม่', setpass: 'ตั้งรหัสผ่าน', cancel: 'ยกเลิก', pass_set: 'ตั้งรหัสผ่านใหม่แล้ว กรุณาส่งให้พนักงาน',
       a_invalid_email: 'ตรวจสอบอีเมลอีกครั้ง', a_password_needed: 'อีเมลนี้ยังไม่มีบัญชี กรุณาใส่รหัสผ่านชั่วคราว (8 ตัวขึ้นไป)', a_weak_password: 'ใช้รหัสผ่านที่เดายากขึ้น อย่างน้อย 8 ตัว', a_guest_account: 'อีเมลนี้เป็นบัญชีลูกค้า กรุณาใช้อีเมลอื่นสำหรับพนักงาน', a_other_account: 'คนนี้ใช้หน้าระบบจองหรือ BLVD Workspace ด้วย กรุณาเปลี่ยนรหัสผ่านที่นั่น', a_forbidden: 'คุณไม่มีสิทธิ์ทำรายการนี้',
       change_pass: 'เปลี่ยนรหัสผ่าน', new_pass: 'รหัสผ่านใหม่ (8 ตัวขึ้นไป)', again_pass: 'พิมพ์อีกครั้ง', save_pass: 'บันทึกรหัสผ่านใหม่', pass_short: 'ใช้อย่างน้อย 8 ตัว', pass_diff: 'รหัสผ่านสองช่องไม่ตรงกัน', pass_saved: 'บันทึกรหัสผ่านใหม่แล้ว'
@@ -114,13 +116,11 @@
   }
   function render() {
     ST.view = 'main'; var v = venue();
-    var tabs = [['requests', t('requests')]].concat(v.manage ? [['settings', t('settings')]] : []);
-    frame(bar() + (v.manage || ST.booker ? '<nav class="tabs" aria-label="' + esc(t('title')) + '"><div class="in">' + (ST.booker ? '<button type="button" data-act="bookings">← ' + esc(t('bookings')) + '</button>' : '') + tabs.map(function (x) {
-      return '<button type="button" data-tab="' + x[0] + '"' + (ST.tab === x[0] ? ' aria-current="page"' : '') + '>' + esc(x[1]) + (x[0] === 'requests' ? '<span id="tab-n">' + tabBadge() + '</span>' : '') + '</button>';
-    }).join('') + '</div></nav>' : '') + '<main>' + (ST.tab === 'settings' ? settingsHtml() : listShell()) + '</main><div id="side"></div>');
+    // accounts staff have nothing else to open, so they get no menu
+    frame(bar() + (v.manage || ST.booker ? STAFFNAV.html({ page: 'etax', tab: ST.tab, lang: lang, admin: ST.me.admin, venue: ST.booker, payments: ST.payments, etax: true, etaxManage: v.manage, n: { etax: ST.counts.new } }) : '') +
+      '<main>' + (ST.tab === 'settings' ? settingsHtml() : listShell()) + '</main><div id="side"></div>');
     if (ST.tab === 'requests') drawList(); drawSide();
   }
-  function tabBadge() { return ST.counts.new ? '<span class="badge">' + ST.counts.new + '</span>' : ''; }
 
   // ---------- list ----------
   function listShell() {
@@ -129,7 +129,7 @@
       '<div class="et-filters"><div class="seg" id="filters"></div><input type="search" id="search" aria-label="' + esc(t('search_l')) + '" placeholder="' + esc(t('search')) + '" value="' + esc(ST.search) + '" autocomplete="off" spellcheck="false"></div><div id="list" aria-live="polite"></div></section>';
   }
   function drawList() {
-    title(); var tn = $('tab-n'); if (tn) tn.innerHTML = tabBadge();
+    title(); STAFFNAV.badge('etax', ST.counts.new);
     var f = $('filters'), l = $('list'); if (!f || !l) return;
     f.innerHTML = STATUSES.concat('all').map(function (s) {
       return '<button type="button" data-filter="' + s + '" aria-pressed="' + (ST.filter === s) + '">' + esc(t(s)) + (ST.counts[s] && (s === 'new' || s === 'need_info') ? ' <b>' + ST.counts[s] + '</b>' : '') + '</button>';
@@ -370,12 +370,19 @@
 
   // ---------- start ----------
   function start() {
-    // booking_me only decides whether to show the way back to Bookings
-    Promise.all([q(sb.rpc('etax_me')), sb.rpc('booking_me').then(function (r) { return !r.error && r.data.venues.length > 0; }, function () { return false; })]).then(function (r) {
-      ST.me = r[0].data; ST.booker = r[1]; var ids = ST.me.venues.map(function (v) { return v.id; }), saved = null; try { saved = localStorage.getItem('blvd_etax_venue'); } catch (e) {}
+    // booking_me is only for the menu: which venue's bookings it leads to (the one last used there)
+    Promise.all([q(sb.rpc('etax_me')), sb.rpc('booking_me').then(function (r) {
+      var vs = r.error ? [] : r.data.venues, last = null; try { last = localStorage.getItem('blvd_bk_venue'); } catch (e) {}
+      return vs.filter(function (v) { return v.id === last; })[0] || vs.filter(function (v) { return v.enabled; })[0] || vs[0] || null;
+    }, function () { return null; })]).then(function (r) {
+      ST.me = r[0].data; ST.booker = r[1];
+      if (ST.booker && ST.booker.configured) sb.from('booking_settings').select('deposit_requests').eq('venue_id', ST.booker.id).maybeSingle().then(function (x) { if (x.data && x.data.deposit_requests) { ST.payments = true; if (ST.view === 'main' && ST.tab === 'requests' && !ST.open && !ST.panel) render(); } }, function () {});
+      var ids = ST.me.venues.map(function (v) { return v.id; }), saved = null; try { saved = localStorage.getItem('blvd_etax_venue'); } catch (e) {}
       if (!ids.length) return renderNone();
       if (/[?&]pw=1\b/.test(location.search)) { ST.panel = 'profile'; history.replaceState(null, '', location.pathname); }   // from a "forgot password" email: straight to the new password
-      ST.venue = ids.indexOf(saved) >= 0 ? saved : ids[0]; ST.tab = 'requests'; ST.filter = 'new'; render(); load();
+      ST.venue = ids.indexOf(saved) >= 0 ? saved : ids[0]; ST.filter = 'new';
+      ST.tab = /[?&]tab=settings\b/.test(location.search) && venue().manage ? 'settings' : 'requests'; if (location.search) history.replaceState(null, '', location.pathname);
+      render(); load(); if (ST.tab === 'settings') loadAccess();
     }).catch(renderFail);
   }
   function toSignIn() { location.replace(SIGNIN + '?next=etax'); }
