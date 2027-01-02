@@ -16,7 +16,7 @@
       take: 'ถ่ายรูปบิล', pick: 'เลือกรูปจากเครื่อง', retake: 'ถ่ายใหม่', photo_hint: 'ถ่ายให้เห็นทั้งใบ อ่านเลขที่บิล วันที่ และยอดรวมได้ชัด', photo_alt: 'รูปบิลที่แนบ', reading: 'กำลังเปิดรูป…',
       receipt_no: 'เลขที่บิล / ใบเสร็จ', receipt_date: 'วันที่ในบิล', date_hint: 'ย้อนหลังได้ไม่เกิน {n} วัน', date_today: 'เฉพาะบิลของวันนี้', total: 'ยอดรวมในบิล (บาท)',
       buyer_type: 'ออกใบกำกับภาษีในนาม', company: 'บริษัท / นิติบุคคลไทย', person: 'บุคคลธรรมดา',
-      c_name: 'ชื่อบริษัท (ตามที่จดทะเบียน)', p_name: 'ชื่อ-นามสกุล', c_tax: 'เลขประจำตัวผู้เสียภาษี (13 หลัก)', p_tax: 'เลขบัตรประชาชน 13 หลัก (ไม่บังคับ)', p_tax_hint: 'กรอกหากต้องการให้แสดงในใบกำกับภาษี',
+      c_name: 'ชื่อบริษัท (ตามที่จดทะเบียน)', p_name: 'ชื่อ-นามสกุล', c_tax: 'เลขประจำตัวผู้เสียภาษี (13 หลัก)', p_tax: 'เลขบัตรประชาชน (13 หลัก)', photo: 'รูปบิล', need_all: 'กรุณากรอกทุกช่องที่มีเครื่องหมาย *', empty: 'กรุณากรอกช่องนี้',
       branch: 'สำนักงาน', head: 'สำนักงานใหญ่', branch_opt: 'สาขา', branch_no: 'เลขที่สาขา (ตัวเลขไม่เกิน 5 หลัก)',
       address: 'ที่อยู่ (ตามที่ต้องการให้แสดงในใบกำกับภาษี)', postcode: 'รหัสไปรษณีย์', email: 'อีเมลสำหรับรับใบกำกับภาษี', phone: 'เบอร์โทร',
       cond: 'เงื่อนไข', c1: 'ข้อมูลที่ลูกค้ากรอกต้องถูกต้อง หากเกิน {n} วันนับจากวันที่ในบิล จะไม่สามารถออกใบกำกับภาษีได้', c1_today: 'ข้อมูลที่ลูกค้ากรอกต้องถูกต้อง และออกใบกำกับภาษีได้เฉพาะบิลของวันนี้เท่านั้น',
@@ -32,7 +32,7 @@
       e_fix: 'กรุณาแก้ไขช่องที่แจ้งไว้ แล้วส่งอีกครั้ง',
       invalid_photo: 'กรุณาแนบรูปบิล', photo_bad: 'เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่ หรือเลือกไฟล์ JPG หรือ PNG', invalid_receipt_no: 'กรอกเลขที่บิลตามที่พิมพ์ในบิล', invalid_receipt_date: 'เลือกวันที่ในบิล',
       bill_in_future: 'วันที่ในบิลเป็นวันในอนาคต กรุณาตรวจสอบ', bill_too_old: 'บิลนี้เกิน {n} วันแล้ว กรุณาติดต่อพนักงาน', invalid_total: 'กรอกยอดรวมเป็นตัวเลข เช่น 1,250.00',
-      invalid_name: 'กรอกชื่อที่จะแสดงในใบกำกับภาษี', invalid_tax_id: 'เลข 13 หลักไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', invalid_person_id: 'เลขไม่ถูกต้อง กรุณาตรวจสอบ หรือเว้นว่างไว้', invalid_branch: 'กรอกเลขที่สาขา เช่น 00001',
+      invalid_name: 'กรอกชื่อที่จะแสดงในใบกำกับภาษี', invalid_tax_id: 'เลข 13 หลักไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', invalid_person_id: 'เลขบัตรประชาชนไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', invalid_branch: 'กรอกเลขที่สาขา เช่น 00001',
       invalid_address: 'กรอกที่อยู่ให้ครบ', invalid_postcode: 'รหัสไปรษณีย์ไม่ถูกต้อง', invalid_email: 'อีเมลไม่ถูกต้อง', invalid_phone: 'กรอกเบอร์โทรที่ติดต่อได้', invalid_agree: 'กรุณายืนยันข้อมูลและยอมรับเงื่อนไข',
       form_closed: 'แบบฟอร์มปิดแล้ว กรุณาสอบถามพนักงาน', too_many: 'มีการส่งหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่ หรือแจ้งพนักงาน', photo_failed: 'ส่งรูปไม่สำเร็จ กรุณากดส่งอีกครั้ง',
       offline: 'เชื่อมต่อไม่ได้ ข้อมูลที่กรอกยังอยู่ กรุณากดส่งอีกครั้ง', server_error: 'ระบบขัดข้อง กรุณากดส่งอีกครั้ง หรือแจ้งพนักงาน'
@@ -44,7 +44,7 @@
       take: 'Take a photo of the bill', pick: 'Choose a photo', retake: 'Take it again', photo_hint: 'Show the whole bill. The bill number, date and total must be easy to read.', photo_alt: 'Your bill photo', reading: 'Opening the photo…',
       receipt_no: 'Bill / receipt number', receipt_date: 'Date on the bill', date_hint: 'Up to {n} days ago', date_today: 'Today’s bills only', total: 'Total on the bill (THB)',
       buyer_type: 'Issue the tax invoice to', company: 'Thai company', person: 'Person',
-      c_name: 'Registered company name', p_name: 'Full name', c_tax: 'Tax ID (13 digits)', p_tax: 'Thai ID number (13 digits, optional)', p_tax_hint: 'Add it if you want it shown on the tax invoice.',
+      c_name: 'Registered company name', p_name: 'Full name', c_tax: 'Tax ID (13 digits)', p_tax: 'Thai ID number (13 digits)', photo: 'Bill photo', need_all: 'Please fill in every box marked *.', empty: 'Please fill this in.',
       branch: 'Office', head: 'Head office', branch_opt: 'Branch', branch_no: 'Branch number (up to 5 digits)',
       address: 'Address (as it should appear on the invoice)', postcode: 'Postcode', email: 'Email for the tax invoice', phone: 'Phone',
       cond: 'Conditions', c1: 'All the information you enter must be correct. We can’t issue a tax invoice more than {n} days after the date on the bill.', c1_today: 'All the information you enter must be correct. We can only issue a tax invoice on the date of the bill.',
@@ -60,7 +60,7 @@
       e_fix: 'Please fix the marked boxes, then send again.',
       invalid_photo: 'Add a photo of your bill.', photo_bad: 'We can’t open that photo. Take a new one, or choose a JPG or PNG.', invalid_receipt_no: 'Enter the number printed on the bill.', invalid_receipt_date: 'Choose the date on the bill.',
       bill_in_future: 'That date is in the future. Please check it.', bill_too_old: 'This bill is more than {n} days old. Please contact our staff.', invalid_total: 'Enter the total as a number, like 1,250.00.',
-      invalid_name: 'Enter the name to show on the invoice.', invalid_tax_id: 'That 13-digit number isn’t valid. Please check it.', invalid_person_id: 'That number doesn’t look right. Check it, or leave it empty.', invalid_branch: 'Enter the branch number, like 00001.',
+      invalid_name: 'Enter the name to show on the invoice.', invalid_tax_id: 'That 13-digit number isn’t valid. Please check it.', invalid_person_id: 'That ID number isn’t valid. Please check it.', invalid_branch: 'Enter the branch number, like 00001.',
       invalid_address: 'Enter the full address.', invalid_postcode: 'That postcode doesn’t look right.', invalid_email: 'That email doesn’t look right.', invalid_phone: 'Enter a phone number we can reach you on.', invalid_agree: 'Please confirm your details and accept the conditions.',
       form_closed: 'The form has just closed. Please ask our staff.', too_many: 'Too many requests from this connection. Wait a while and try again, or tell our staff.', photo_failed: 'The photo didn’t go through. Please press send again.',
       offline: 'No connection. Your details are still here: press send again.', server_error: 'Something went wrong. Press send again, or tell our staff.'
@@ -92,22 +92,23 @@
   function toTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
   function hero(h, p) {                                            // h and p are HTML: escape what goes in
     return '<section class="et-hero"><span class="label">' + esc(t('label')) + '</span><h1>' + h + '</h1><p class="tag">' + p + '</p></section>'; }
+  var STAR = '<b class="req" aria-hidden="true"> *</b>';            // every box is required
   // one box: label, input, hint, error
   function box(name, label, attrs, opt) {
     opt = opt || {};
     var id = 'f-' + name, v = S.f[name], tag = opt.area ? 'textarea' : 'input', err = S.errs[name];
-    return '<div class="field' + (opt.wide ? ' wide' : '') + '"><span id="l-' + name + '"><label for="' + id + '">' + esc(label) + '</label></span>' +
-      '<' + tag + ' id="' + id + '" data-f="' + name + '" ' + attrs + ' aria-describedby="e-' + name + (opt.hint ? ' h-' + name : '') + '"' + (err ? ' aria-invalid="true"' : '') +
+    return '<div class="field' + (opt.wide ? ' wide' : '') + '"><span id="l-' + name + '"><label for="' + id + '">' + esc(label) + STAR + '</label></span>' +
+      '<' + tag + ' id="' + id + '" data-f="' + name + '" aria-required="true" ' + attrs + ' aria-describedby="e-' + name + (opt.hint ? ' h-' + name : '') + '"' + (err ? ' aria-invalid="true"' : '') +
       (opt.area ? '>' + esc(v) + '</textarea>' : ' value="' + esc(v) + '">') +
       (opt.hint ? '<small id="h-' + name + '">' + esc(opt.hint) + '</small>' : '') + '<p class="f-err" id="e-' + name + '">' + esc(err || '') + '</p></div>';
   }
   function choice(name, legend, opts) {
-    return '<fieldset class="choice"><legend>' + esc(legend) + '</legend>' + opts.map(function (o) {
+    return '<fieldset class="choice"><legend>' + esc(legend) + STAR + '</legend>' + opts.map(function (o) {
       return '<label><input type="radio" name="' + name + '" data-f="' + name + '" value="' + o[0] + '"' + (S.f[name] === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>';
     }).join('') + '</fieldset>';
   }
   function photoBox() {
-    return (S.photo ? '<div class="photo-prev"><img src="' + S.photo + '" alt="' + esc(t('photo_alt')) + '"></div>' : S.reading ? '<p class="loading">' + esc(t('reading')) + '</p>' : '') +
+    return '<p class="label dim photo-label">' + esc(t('photo')) + (S.keepPhoto ? '' : STAR) + '</p>' + (S.photo ? '<div class="photo-prev"><img src="' + S.photo + '" alt="' + esc(t('photo_alt')) + '"></div>' : S.reading ? '<p class="loading">' + esc(t('reading')) + '</p>' : '') +
       '<div class="photo-btns"><label class="btn' + (S.photo || S.keepPhoto ? ' ghost' : '') + '">' + esc(t(S.photo ? 'retake' : 'take')) + '<input type="file" id="f-photo" data-photo accept="image/*" capture="environment" aria-describedby="e-photo"></label>' +
       '<label class="btn ghost">' + esc(t('pick')) + '<input type="file" data-photo accept="image/*" aria-describedby="e-photo"></label></div>' +
       '<p class="hint">' + esc(t(S.keepPhoto && !S.photo ? 'fix_photo' : 'photo_hint')) + '</p><p class="f-err" id="e-photo">' + esc(S.errs.photo || '') + '</p>';
@@ -116,7 +117,7 @@
     var co = S.f.buyer_type === 'company';
     return '<div class="fields two">' +
       box('name', t(co ? 'c_name' : 'p_name'), 'autocomplete="' + (co ? 'organization' : 'name') + '" maxlength="200"', { wide: true }) +
-      box('tax_id', t(co ? 'c_tax' : 'p_tax'), 'inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false"', { wide: true, hint: co ? '' : t('p_tax_hint') }) + '</div>' +
+      box('tax_id', t(co ? 'c_tax' : 'p_tax'), 'inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false"', { wide: true }) + '</div>' +
       (co ? '<div style="margin-top:14px">' + choice('office', t('branch'), [['head', t('head')], ['branch', t('branch_opt')]]) + '</div>' +
         (S.f.office === 'branch' ? '<div class="fields" style="margin-bottom:14px">' + box('branch', t('branch_no'), 'inputmode="numeric" maxlength="5" autocomplete="off" placeholder="00001"') + '</div>' : '') : '<div style="height:14px"></div>') +
       '<div class="fields two">' + box('address', t('address'), 'rows="3" maxlength="500" autocomplete="street-address"', { area: true, wide: true }) +
@@ -139,14 +140,14 @@
       return;
     }
     shell(hero(esc(t(FIX ? 'fix_a' : 'title_a')) + (lang === 'th' ? '' : '<br>') + '<em>' + esc(t(FIX ? 'fix_b' : 'title_b')) + '</em>', esc(t(FIX ? 'fix_intro' : 'intro')) + '<span class="seller">' + esc(t('seller', w)) + '</span>') + test + (FIX ? '<div class="conditions fix-box"><h3>' + esc(t('fix_what')) + '</h3><p class="what">' + esc(S.fix.note) + '</p><p>' + esc(t('fix_by', { until: X.day(S.fix.until), ref: S.fix.ref })) + '</p></div>' : '') +
-      '<form id="form" novalidate style="margin-top:20px"><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2><div class="photo" id="photo">' + photoBox() + '</div>' +
+      '<form id="form" novalidate style="margin-top:20px"><p class="need-all">' + esc(t('need_all')) + '</p><section class="step"><h2><span class="num">01</span>' + esc(t('s1')) + '</h2><div class="photo" id="photo">' + photoBox() + '</div>' +
       '<div class="fields two">' + box('receipt_no', t('receipt_no'), 'maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"', { wide: true }) +
       box('receipt_date', t('receipt_date'), 'type="date" ' + (FIX ? '' : 'min="' + daysBefore(today(), S.form.max_days) + '" ') + 'max="' + today() + '"', { hint: FIX ? '' : S.form.max_days ? t('date_hint', w) : t('date_today') }) +
       box('total', t('total'), 'inputmode="decimal" maxlength="15" autocomplete="off" placeholder="0.00"') + '</div></section>' +
       '<section class="step"><h2><span class="num">02</span>' + esc(t('s2')) + '</h2>' + choice('buyer_type', t('buyer_type'), [['company', t('company')], ['person', t('person')]]) + '<div id="buyer">' + buyerBox() + '</div></section>' +
       '<section class="step"><h2><span class="num">03</span>' + esc(t('s3')) + '</h2>' +
       '<div class="conditions"><h3>' + esc(t('cond')) + '</h3><ol><li>' + esc(t(S.form.max_days ? 'c1' : 'c1_today', w)) + '</li><li>' + esc(t('c2', w)) + '</li></ol></div>' +
-      '<label class="check"><input type="checkbox" id="f-agree" data-f="agree" aria-describedby="e-agree"' + (S.f.agree ? ' checked' : '') + '><span>' + esc(t('agree', w)) + '</span></label><p class="f-err" id="e-agree" style="margin-top:8px">' + esc(S.errs.agree || '') + '</p>' +
+      '<label class="check"><input type="checkbox" id="f-agree" data-f="agree" aria-describedby="e-agree"' + (S.f.agree ? ' checked' : '') + '><span>' + esc(t('agree', w)) + STAR + '</span></label><p class="f-err" id="e-agree" style="margin-top:8px">' + esc(S.errs.agree || '') + '</p>' +
       '<details class="privacy"><summary>' + esc(t('privacy')) + '</summary><p>' + esc(t('privacy_text', w)) + '</p></details>' +
       '<div class="hp" aria-hidden="true"><label>Website<input data-f="website" tabindex="-1" autocomplete="off"></label></div>' +
       '<div id="alert" role="alert">' + alertHtml() + '</div><button class="btn" id="send" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(t(S.busy ? 'sending' : FIX ? 'fix_send' : 'send')) + '</button></section></form>');
@@ -182,6 +183,7 @@
   // ---------- checks ----------
   function check(name) {
     var f = S.f, co = f.buyer_type === 'company', v = X.arabic(f[name]).trim();
+    if (!v && ['tax_id', 'postcode', 'email'].indexOf(name) >= 0) return t('empty');
     switch (name) {
       case 'photo': return S.photo || S.keepPhoto ? '' : t('invalid_photo');
       case 'receipt_no': return /[0-9A-Za-z\u0E00-\u0E7F]/.test(v) ? '' : t('invalid_receipt_no');
@@ -189,7 +191,7 @@
       case 'total': return X.amount(v) ? '' : t('invalid_total');
       case 'name': return v.length >= 2 ? '' : t('invalid_name');
       case 'tax_id':
-        return X.taxIdOk(v) || (!co && !v) ? '' : t(co ? 'invalid_tax_id' : 'invalid_person_id');
+        return X.taxIdOk(v) ? '' : t(co ? 'invalid_tax_id' : 'invalid_person_id');
       case 'branch': return !co || f.office === 'head' || /^\d{1,5}$/.test(v) ? '' : t('invalid_branch');
       case 'address': return v.length >= 8 ? '' : t('invalid_address');
       case 'postcode': return /^\d{5}$/.test(v) ? '' : t('invalid_postcode');

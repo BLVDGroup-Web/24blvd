@@ -90,6 +90,9 @@ html[lang="th"] #app .step h2 { font-size: clamp(24px, 5vw, 32px); }
 .photo-prev { display: grid; gap: 12px; margin-bottom: 12px; justify-items: start; }
 .photo-prev img { max-height: 420px; width: auto; border: 1.5px solid var(--line); background: var(--paper); }
 .step .hint + .fields, .photo + .fields { margin-top: 20px; }
+.req { color: var(--gold); font-weight: 600; }
+.need-all { color: var(--dim); font-size: 15px; margin: 0 0 16px; }
+.photo-label { margin: 0 0 10px; }
 
 .field { align-content: start; }
 .photo .f-err { margin-top: 8px; }
